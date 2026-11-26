@@ -1,4 +1,4 @@
-import type { Frequency, Task, Workspace, TeamUser, ModuleId, Page } from './types';
+import type { Frequency, Task, Workspace, TeamUser, ModuleId, Page, MaintenanceRecord } from './types';
 
 export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Cordoba', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 export const parseDate = (s: string) => new Date(`${s}T12:00:00`);
@@ -15,6 +15,14 @@ export function initials(name: string) { return name.trim().split(/\s+/).slice(0
 export function safeHttpsUrl(value: string) { try { const url = new URL(value); return url.protocol === 'https:' ? url.toString() : undefined; } catch { return undefined; } }
 export function allowed(user: TeamUser, module: ModuleId) { return user.active && (user.role === 'Administrador' || user.modules.includes(module)); }
 export const canManage = (user: TeamUser) => user.active && user.role === 'Administrador';
+export const canModifyRecord = (user: TeamUser, record: MaintenanceRecord) => record.status === 'active' && allowed(user, record.module) && (canManage(user) || (user.role === 'Enfermería' && record.userId === user.id));
+/** Reopened occurrences are independent of the next regular recurrence. */
+export function pendingTaskInstances(tasks: Task[]): Task[] {
+  return tasks.flatMap(task => [
+    ...(task.reopenedDates ?? []).filter(date => !isCancelledDate(task, date)).map(due => ({ ...task, due, active: true })),
+    ...(task.active && !task.reopenedDates?.includes(task.due) ? [task] : []),
+  ]);
+}
 export const canPlan = (user: TeamUser) => user.active && (user.role === 'Administrador' || user.role === 'Supervisor');
 export function canAccessPage(user: TeamUser, page: Page) {
   if (page === 'public-training') return true;
@@ -23,7 +31,7 @@ export function canAccessPage(user: TeamUser, page: Page) {
 }
 export function visibleData(data: Workspace, user: TeamUser) { return { ...data, equipment: data.equipment.filter(x => allowed(user, x.module)), tasks: data.tasks.filter(x => allowed(user, x.module)), records: data.records.filter(x => allowed(user, x.module)) }; }
 export const monthTitle = (date: Date) => date.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
-export function occurrences(task: Task, start: string, end: string): string[] { if (!task.active) return []; const dates: string[] = []; let date = task.due; for (let i = 0; i < 2000 && date <= end; i++) { if (date >= start && !isCancelledDate(task, date)) dates.push(date); if (task.frequency === 'Única') break; date = nextTaskDate(task, date); } return dates; }
+export function occurrences(task: Task, start: string, end: string): string[] { const dates = (task.reopenedDates ?? []).filter(date => date >= start && date <= end && !isCancelledDate(task, date)); let date = task.due; if (task.active) for (let i = 0; i < 2000 && date <= end; i++) { if (date >= start && !isCancelledDate(task, date)) dates.push(date); if (task.frequency === 'Única') break; date = nextTaskDate(task, date); } return [...new Set(dates)].sort(); }
 
 export function isCancelledDate(task: Task, date: string) { return Boolean((task.cancelledFrom && date >= task.cancelledFrom) || task.cancellations?.some(item => item.date === date)); }
 export function nextTaskDate(task: Task, date: string): string {

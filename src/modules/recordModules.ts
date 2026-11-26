@@ -28,10 +28,10 @@ export const recordModuleMeta: Partial<Record<ModuleId, RecordModuleMeta>> = {
   },
 };
 
-export function controlOptions(field: Field, moduleId: ModuleId) {
+export function controlOptions(field: Field, _moduleId: ModuleId) {
   if (field.type === 'check') return field.optional ? ['OK', 'MAL', 'No aplica'] : ['OK', 'MAL'];
-  if (field.type === 'switch') return moduleId === 'loop' ? ['START', 'STOP'] : ['ON', 'OFF'];
-  return ['Sí', 'No', 'No aplica'];
+  if (field.type === 'switch') return ['START', 'STOP'];
+  return field.optional ? ['Sí', 'No', 'No aplica'] : ['Sí', 'No'];
 }
 
 export function evidenceCategories(moduleId: ModuleId) {
@@ -40,7 +40,7 @@ export function evidenceCategories(moduleId: ModuleId) {
     { label: 'Bombas del lazo', category: 'Bombas lazo' },
     { label: 'Otra evidencia', category: 'Otra evidencia' },
   ];
-  if (moduleId === 'osmosis') return [{ label: 'Foto del control de ósmosis', category: 'Control de ósmosis' }];
-  return [{ label: 'Evidencia fotográfica', category: 'Evidencia general' }];
+  if (moduleId === 'osmosis') return [{ label: 'Archivos del control de ósmosis', category: 'Control de ósmosis' }];
+  return [{ label: 'Archivos de respaldo', category: 'Evidencia general' }];
 }
 

@@ -254,3 +254,23 @@
  .profile-dropdown { max-height:70dvh;overflow-y:auto; }
 }
 .calendar-event.completed { color:#1e6652;background:#e3f3eb; }
+.inline-create-actions, .form-builder-actions { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin:16px 0; }
+.form-builder { border-top:1px solid var(--border, #dfe6ed); padding-top:20px; margin-top:24px; }
+.form-builder-section { min-inline-size:0; border:1px solid var(--border, #dfe6ed); border-radius:12px; padding:16px; margin:20px 0; }
+.form-builder-section legend { padding:0 8px; font-weight:700; }
+.form-builder-field { padding:16px 0; border-bottom:1px solid var(--border, #dfe6ed); }
+.attachment-download { display:flex; flex-direction:column; gap:8px; padding:12px; min-width:0; width:100%; }
+.attachment-download > span { overflow-wrap:anywhere; font-size:13px; }
+.attachment-download .text-button { align-self:flex-start; }
+.evidence-slot-heading small { max-width:360px; }
+.evidence-slot-heading input[type=file] { display:block; position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+.evidence-slot-heading label:focus-within { outline:2px solid #248e8b; outline-offset:3px; }
+.evidence-thumbnails .attachment-download button { position:static; width:auto; height:auto; border-radius:0; box-shadow:none; color:inherit; }
+.evidence-thumbnails > div:has(.attachment-download) { width:min(100%,260px); padding-right:12px; }
+@media (max-width:600px) {
+  .module-admin-row { flex-wrap:wrap; }
+  .module-admin-row>div { flex-basis:calc(100% - 60px); }
+  .form-builder-section { padding:12px; }
+  .evidence-slot-heading { flex-wrap:wrap; }
+  .form-builder .form-grid { grid-template-columns:1fr; }
+}

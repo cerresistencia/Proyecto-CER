@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Avatar, Field, Icon, Modal, ModuleIcon, Photo } from '../../components';
 import { moduleById, workspaceModules } from '../../data';
-import { allowed, formatDate, today, uid } from '../../domain';
+import { allowed, canModifyRecord, pendingTaskInstances, formatDate, today, uid } from '../../domain';
 import { controlOptions, evidenceCategories, recordModuleMeta } from '../../modules/recordModules';
 import { useApp } from '../../store';
 import type { Attachment, Field as ControlField, FormSection, MaintenanceRecord, ModuleId, Task, Values } from '../../types';
@@ -50,9 +50,9 @@ function VerificationSection({ section, moduleId, values, onChange }: { section:
     : <section className="verification-section"><header>{header}</header><div>{fields}</div></section>;
 }
 
-function EvidenceUpload({ label, category, photos, onAdd, onRemove }: { label: string; category: string; photos: Attachment[]; onAdd: (files: FileList | null, category: string) => void; onRemove: (id: string) => void }) {
+function EvidenceUpload({ label, category, photos, onAdd, onRemove }: { label: string; category: string; photos: Attachment[]; onAdd: (files: FileList | File[] | null, category: string) => void; onRemove: (id: string) => void }) {
   const selected = photos.filter(photo => photo.category === category);
-  return <div className="evidence-slot"><div className="evidence-slot-heading"><span><Icon name="Camera" size={18} /></span><div><strong>{label}</strong><small>JPG, PNG o WebP · máximo 5 MB</small></div><label className="button secondary small">Agregar<input type="file" aria-label={`Agregar ${label.toLowerCase()}`} accept="image/jpeg,image/png,image/webp" multiple onChange={event => { onAdd(event.target.files, category); event.target.value = ''; }} /></label></div>{selected.length > 0 && <div className="evidence-thumbnails">{selected.map(photo => <div key={photo.id}><Photo attachment={photo} /><button type="button" aria-label={`Quitar ${photo.name}`} onClick={() => onRemove(photo.id)}><Icon name="X" size={13} /></button></div>)}</div>}</div>;
+  return <div className="evidence-slot" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); onAdd(event.dataTransfer.files, category); }}><div className="evidence-slot-heading"><span><Icon name="Camera" size={18} /></span><div><strong>{label}</strong><small>Cualquier formato · hasta 5 MB por archivo · también podés arrastrarlos</small></div><label className="button secondary small">Agregar<input type="file" aria-label={`Agregar ${label.toLowerCase()}`} multiple onChange={event => { onAdd(event.target.files, category); event.target.value = ''; }} /></label></div>{selected.length > 0 && <div className="evidence-thumbnails">{selected.map(photo => <div key={photo.id}><Photo attachment={photo} /><button type="button" aria-label={`Quitar ${photo.name}`} onClick={() => onRemove(photo.id)}><Icon name="X" size={13} /></button></div>)}</div>}</div>;
 }
 
 export function OperationalRecordForm({ initialModule, initialEquipment, task, sourceRecord, onClose }: { initialModule?: ModuleId; initialEquipment?: string; task?: Task; sourceRecord?: MaintenanceRecord; onClose: () => void }) {
@@ -69,6 +69,7 @@ export function OperationalRecordForm({ initialModule, initialEquipment, task, s
   const meta = recordModuleMeta[moduleId] ?? { form: 'Registro de control', title: module.name, cadence: task?.frequency ?? module.frequency, guidance: module.description };
   const [equipmentId, setEquipmentId] = useState(initialEquipmentId);
   const [taskId, setTaskId] = useState(initialTaskId);
+  const [scheduledFor, setScheduledFor] = useState(sourceRecord?.scheduledFor ?? task?.due ?? '');
   const [date, setDate] = useState(initialDate);
   const [values, setValues] = useState<Values>(sourceRecord?.values ?? {});
   const [notes, setNotes] = useState(sourceRecord?.notes ?? '');
@@ -187,13 +188,14 @@ export function OperationalRecordForm({ initialModule, initialEquipment, task, s
       setError('Confirmá que este control es independiente de los registros existentes para la misma fecha.');
       return;
     }
-    if (sourceRecord && sourceRecord.status !== 'active') {
+    if (sourceRecord && !canModifyRecord(user, sourceRecord)) {
       setError('Este registro ya no es la versión vigente y no puede rectificarse nuevamente.');
       return;
     }
     submitLock.current = true;
     setSubmitting(true);
-    const record = {...createMaintenanceRecord({ module: moduleId, equipmentId, taskId: taskId || undefined, date, userId: user.id, hasIssue, values, notes, photos }, sourceRecord,new Date(),recordId.current),duplicateApproved};
+    const linkedTask = pendingTaskInstances(data.tasks).find(item => item.id === taskId && (!scheduledFor || item.due === scheduledFor));
+    const record = {...createMaintenanceRecord({ module: moduleId, equipmentId, taskId: taskId || undefined, scheduledFor: sourceRecord?.scheduledFor ?? linkedTask?.due, date, userId: user.id, hasIssue, values, notes, photos }, sourceRecord,new Date(),recordId.current),duplicateApproved};
     const saved = await update(workspace => registerRecordInWorkspace(workspace, record, sourceRecord));
     if (!saved) {
       submitLock.current = false;
@@ -205,13 +207,13 @@ export function OperationalRecordForm({ initialModule, initialEquipment, task, s
     onClose();
   }
 
-  function addPhotos(files: FileList | null, category: string) {
+  function addPhotos(files: FileList | File[] | null, category: string) {
     if (!files) return;
     const incoming = Array.from(files);
     const { accepted, rejected, exceedsLimit } = selectValidEvidence(incoming, photos);
-    if (rejected) setError('Usá imágenes JPG, PNG o WebP de hasta 5 MB cada una.');
+    setError(rejected ? 'Algunos archivos están vacíos, superan los 5 MB o tienen nombres demasiado largos (máximo 200 caracteres).' : '');
     if (exceedsLimit) {
-      setError('Podés adjuntar hasta 6 fotografías por control.');
+      setError('Podés adjuntar hasta 6 archivos por control.');
       return;
     }
     setPhotos(current => [...current, ...accepted.map(file => ({ id: uid('photo'), name: file.name, type: file.type, data: file, category }))]);
@@ -232,8 +234,8 @@ export function OperationalRecordForm({ initialModule, initialEquipment, task, s
             <div className="record-context-strip"><ModuleIcon module={moduleId} small /><div><strong>{task?.title ?? equipment?.name ?? module.name}</strong><small>{formatDate(date)} · {user.name}</small></div><button type="button" className="text-button" aria-expanded={identificationOpen} onClick={() => setIdentificationOpen(value => !value)}>{identificationOpen ? 'Ocultar datos' : 'Ver datos'}</button></div>
             {task?.notes && <p className="task-instructions preserve-lines">{task.notes}</p>}
             <div className="record-identification" hidden={!identificationOpen}>
-              {pendingModule && <div className="module-change-confirmation" role="alert"><strong>¿Cambiar a {moduleById(pendingModule, data.modules).name}?</strong><p>Las verificaciones, observaciones y fotos de este borrador se descartarán. Los registros guardados se conservan.</p><div><button type="button" className="button secondary small" onClick={() => setPendingModule(null)}>Seguir con este control</button><button type="button" className="button secondary small" onClick={() => applyModule(pendingModule)}>Cambiar formulario</button></div></div>}
-              <div className="form-grid operational-grid"><Field label="Módulo" required><select value={moduleId} disabled={Boolean(task || sourceRecord)} onChange={event => changeModule(event.target.value as ModuleId)}>{available.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field><Field label="Fecha del control" required><input type="date" required max={today()} disabled={Boolean(sourceRecord)} value={date} onChange={event => { setDate(event.target.value); setDuplicateApproved(false); }} /></Field><Field label="Equipo o sector" required><select required value={equipmentId} disabled={Boolean(task || sourceRecord)} onChange={event => { setEquipmentId(event.target.value); setTaskId(''); setDuplicateApproved(false); }}><option value="">Seleccionar equipo</option>{data.equipment.filter(item => item.module === moduleId).map(item => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</select></Field><Field label="Tarea programada" hint={sourceRecord ? 'La rectificación conserva la vinculación original.' : 'Si la vinculás, su próxima fecha se actualizará al guardar.'}><select value={taskId} disabled={Boolean(sourceRecord)} onChange={event => { setTaskId(event.target.value); setDuplicateApproved(false); }}><option value="">Control fuera de programación</option>{data.tasks.filter(item => item.active && item.module === moduleId && item.equipmentId === equipmentId).map(item => <option key={item.id} value={item.id}>{item.title} · {formatDate(item.due)}</option>)}</select></Field></div>
+              {pendingModule && <div className="module-change-confirmation" role="alert"><strong>¿Cambiar a {moduleById(pendingModule, data.modules).name}?</strong><p>Las verificaciones, observaciones y archivos de este borrador se descartarán. Los registros guardados se conservan.</p><div><button type="button" className="button secondary small" onClick={() => setPendingModule(null)}>Seguir con este control</button><button type="button" className="button secondary small" onClick={() => applyModule(pendingModule)}>Cambiar formulario</button></div></div>}
+              <div className="form-grid operational-grid"><Field label="Módulo" required><select value={moduleId} disabled={Boolean(task || sourceRecord)} onChange={event => changeModule(event.target.value as ModuleId)}>{available.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field><Field label="Fecha del control" required><input type="date" required max={today()} disabled={Boolean(sourceRecord)} value={date} onChange={event => { setDate(event.target.value); setDuplicateApproved(false); }} /></Field><Field label="Equipo o sector" required><select required value={equipmentId} disabled={Boolean(task || sourceRecord)} onChange={event => { setEquipmentId(event.target.value); setTaskId(''); setDuplicateApproved(false); }}><option value="">Seleccionar equipo</option>{data.equipment.filter(item => item.module === moduleId).map(item => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</select></Field><Field label="Tarea programada" hint={sourceRecord ? 'La rectificación conserva la vinculación original.' : 'Si la vinculás, su próxima fecha se actualizará al guardar.'}><select value={taskId ? `${taskId}|${scheduledFor || pendingTaskInstances(data.tasks).find(item => item.id === taskId)?.due || ''}` : ''} disabled={Boolean(sourceRecord || task)} onChange={event => { const [id, due] = event.target.value.split('|'); setTaskId(id); setScheduledFor(due ?? ''); setDuplicateApproved(false); }}><option value="">Control fuera de programación</option>{pendingTaskInstances(data.tasks).filter(item => item.module === moduleId && item.equipmentId === equipmentId).map(item => <option key={`${item.id}-${item.due}`} value={`${item.id}|${item.due}`}>{item.title} · {formatDate(item.due)}</option>)}</select></Field></div>
               {equipment && <div className="equipment-identity"><div><Icon name="Wrench" size={18} /><span><small>Equipo seleccionado</small><strong>{equipment.name}</strong></span></div><dl><div><dt>Código</dt><dd>{equipment.code}</dd></div><div><dt>Modelo</dt><dd>{equipment.model || 'Pendiente'}</dd></div><div><dt>Número</dt><dd>{equipment.serial || 'Pendiente'}</dd></div><div><dt>Ubicación</dt><dd>{equipment.location}</dd></div></dl></div>}
               <div className="responsible-card"><Avatar initials={user.initials} /><div><small>Quedará identificado como responsable del registro</small><strong>{user.name}</strong><span>{user.role}</span></div><Icon name="ShieldCheck" /></div>
               {sourceRecord && <div className="inline-notice soft"><Icon name="History" /><span>Estás creando la revisión {sourceRecord.revision + 1}. El registro original {sourceRecord.id} quedará preservado y marcado como rectificado.</span></div>}
@@ -241,13 +243,13 @@ export function OperationalRecordForm({ initialModule, initialEquipment, task, s
             </div>
 
               <div className="workspace-heading"><div><h3>Completá el control</h3><p>{moduleId === 'loop' ? 'Indicá el estado final observado en cada bomba.' : 'Completá cada verificación con el valor observado.'}</p></div><strong aria-live="polite">{completedRequired}/{requiredFields.length}</strong></div>
-              <div className="operational-sections">{module.sections.map(section => <VerificationSection key={`${moduleId}-${section.title}`} section={section} moduleId={moduleId} values={values} onChange={(id, value) => setValues(current => ({ ...current, [id]: value }))} />)}</div>
+              <div className="operational-sections">{module.sections.map((section, sectionIndex) => <VerificationSection key={`${moduleId}-${sectionIndex}`} section={section} moduleId={moduleId} values={values} onChange={(id, value) => setValues(current => ({ ...current, [id]: value }))} />)}</div>
 
             <section className="record-closure" aria-label="Resultado y observaciones">
               <div className="result-selector"><span><Icon name={hasIssue ? 'TriangleAlert' : 'CheckCircle2'} /><div><small>Resultado general</small><strong>{hasIssue ? 'Con observaciones' : 'Conforme'}</strong></div></span><select aria-label="Resultado general" value={Object.values(values).includes('MAL') ? 'Con observaciones' : result} disabled={Object.values(values).includes('MAL')} onChange={event => setResult(event.target.value as typeof result)}><option>Conforme</option><option>Con observaciones</option></select></div>
               <Field label="Observaciones" hint={hasIssue ? 'Obligatorio porque el control contiene una observación.' : 'Describí hallazgos, acciones realizadas o información para el próximo control.'}><textarea rows={4} placeholder="Escribí una observación clara para el equipo…" value={notes} onChange={event => setNotes(event.target.value)} /></Field>
               {duplicates.length > 0 && <div className="duplicate-warning" role="alert"><Icon name="Copy" size={20} /><div><strong>Ya existe {duplicates.length === 1 ? 'un control' : `${duplicates.length} controles`} para este equipo y fecha</strong><span>{duplicates.map(item => item.id).join(' · ')}</span><label><input type="checkbox" checked={duplicateApproved} onChange={event => setDuplicateApproved(event.target.checked)} />Confirmo que este es un control independiente y deseo conservar ambos.</label></div></div>}
-              <details className="evidence-section compact-evidence" open={photos.length > 0 || undefined}><summary><Icon name="Camera" size={18} />Fotos del control{photos.length > 0 ? ` (${photos.length})` : ' · Si corresponde'}<Icon name="ChevronDown" size={16} /></summary>{evidenceCategories(moduleId).map(item => <EvidenceUpload key={item.category} {...item} photos={photos} onAdd={addPhotos} onRemove={id => setPhotos(current => current.filter(photo => photo.id !== id))} />)}</details>
+              <details className="evidence-section compact-evidence" open={photos.length > 0 || undefined}><summary><Icon name="Camera" size={18} />Archivos del control{photos.length > 0 ? ` (${photos.length})` : ' · Si corresponde'}<Icon name="ChevronDown" size={16} /></summary>{evidenceCategories(moduleId).map(item => <EvidenceUpload key={item.category} {...item} photos={photos} onAdd={addPhotos} onRemove={id => setPhotos(current => current.filter(photo => photo.id !== id))} />)}</details>
               <p className="record-save-note">{taskId ? 'El control quedará vinculado a la tarea y actualizará su próxima fecha.' : 'Se guardará en el historial como control fuera de programación.'}</p>
             </section>
             {error && <p className="form-error operational-error" role="alert"><Icon name="TriangleAlert" size={16} />{error}</p>}

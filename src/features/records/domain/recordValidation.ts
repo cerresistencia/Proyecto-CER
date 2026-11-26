@@ -1,6 +1,5 @@
 import type { Attachment, Field, Module, Values } from '../../../types';
 
-export const ACCEPTED_EVIDENCE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export const MAX_EVIDENCE_SIZE = 5 * 1024 * 1024;
 export const MAX_EVIDENCE_COUNT = 6;
 
@@ -22,8 +21,7 @@ export function validateClosure(hasIssue: boolean, notes: string) {
 
 export function selectValidEvidence(files: File[], existing: Attachment[]) {
   const accepted = files.filter(file =>
-    ACCEPTED_EVIDENCE_TYPES.includes(file.type as typeof ACCEPTED_EVIDENCE_TYPES[number])
-    && file.size <= MAX_EVIDENCE_SIZE,
+    file.size > 0 && file.size <= MAX_EVIDENCE_SIZE && file.name.length <= 200,
   );
   return {
     accepted,

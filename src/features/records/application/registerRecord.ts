@@ -1,5 +1,5 @@
 import { moduleById } from '../../../data';
-import { advanceTask, isCancelledDate, uid } from '../../../domain';
+import { advanceTask, canModifyRecord, isCancelledDate, uid } from '../../../domain';
 import type { Attachment, MaintenanceRecord, ModuleId, Values, Workspace } from '../../../types';
 import { auditEvent } from '../../../workspace';
 
@@ -7,6 +7,7 @@ export interface RecordDraft {
   module: ModuleId;
   equipmentId: string;
   taskId?: string;
+  scheduledFor?: string;
   date: string;
   userId: string;
   hasIssue: boolean;
@@ -26,6 +27,7 @@ export function createMaintenanceRecord(
     module: draft.module,
     equipmentId: draft.equipmentId,
     taskId: draft.taskId,
+    scheduledFor: sourceRecord?.scheduledFor ?? draft.scheduledFor,
     date: draft.date,
     createdAt: now.toISOString(),
     userId: draft.userId,
@@ -40,18 +42,30 @@ export function createMaintenanceRecord(
 }
 
 export function registerRecordInWorkspace(workspace: Workspace, record: MaintenanceRecord, sourceRecord?: MaintenanceRecord): Workspace {
-  if (!sourceRecord && record.taskId) { const task = workspace.tasks.find(item => item.id === record.taskId); if (!task?.active || isCancelledDate(task, record.date)) throw new Error('Ese control fue cancelado o su programación ya no está activa. Actualizá la planificación.'); }
+  if (sourceRecord) {
+    const current = workspace.records.find(item => item.id === sourceRecord.id);
+    const actor = workspace.users.find(item => item.id === record.userId);
+    if (!current || !actor || !canModifyRecord(actor, current)) throw new Error('No tenés permiso para rectificar este registro vigente.');
+  }
+  const linked = workspace.tasks.find(item => item.id === record.taskId);
+  const scheduledFor = sourceRecord ? sourceRecord.scheduledFor : record.taskId ? record.scheduledFor ?? linked?.due : undefined;
+  if (!sourceRecord && record.taskId) {
+    if (!linked || (!linked.active && !linked.reopenedDates?.includes(scheduledFor!)) || isCancelledDate(linked, scheduledFor!) || isCancelledDate(linked, record.date)) throw new Error('Ese control fue cancelado o su programación ya no está activa. Actualizá la planificación.');
+    if (scheduledFor !== linked.due && !linked.reopenedDates?.includes(scheduledFor!)) throw new Error('La fecha prevista ya no está pendiente. Actualizá la planificación.');
+  }
   return {
     ...workspace,
     records: [
-      { ...record, formDefinition: sourceRecord?.formDefinition ?? moduleById(record.module, workspace.modules) },
+      { ...record, scheduledFor, formDefinition: sourceRecord?.formDefinition ?? moduleById(record.module, workspace.modules) },
       ...workspace.records.map(item => item.id === sourceRecord?.id
         ? { ...item, status: 'superseded' as const, supersededById: record.id }
         : item),
     ],
     tasks: sourceRecord
       ? workspace.tasks
-      : workspace.tasks.map(item => item.id === record.taskId ? advanceTask(item, record.date) : item),
+      : workspace.tasks.map(item => item.id !== record.taskId ? item : item.reopenedDates?.includes(scheduledFor!)
+        ? { ...item, reopenedDates: item.reopenedDates.filter(date => date !== scheduledFor) }
+        : advanceTask(item, record.date)),
     auditEvents: [
       auditEvent(
         record.userId,

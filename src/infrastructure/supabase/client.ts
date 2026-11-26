@@ -9,6 +9,9 @@ export const supabase=backendMode==='supabase' && url && key ? createClient(url,
 export function backendMessage(error:unknown):string {
  const message=error && typeof error==='object' && 'message' in error ? String(error.message) : '';
  const code=error && typeof error==='object' && 'code' in error ? String(error.code) : '';
+ if(/RECORD_NOT_CURRENT/.test(message))return 'Este registro ya fue rectificado o anulado. Recargá los datos para consultar su versión vigente.';
+ if(/INVALID_FORM_DEFINITION/.test(message))return 'Revisá las secciones, nombres y tipos de campo del formulario. No se guardaron los cambios.';
+ if(/TOO_MANY_PHOTOS/.test(message))return 'Podés adjuntar hasta 6 archivos por control.';
  if(/CONTROL_CANCELLED|TASK_INACTIVE/.test(message))return 'Ese control fue cancelado o ya no está activo. Actualizá la planificación.';
  if(/CONTROL_ALREADY_RECORDED/.test(message))return 'Ese control ya tiene registros realizados. Consultá el historial; no se eliminaron datos.';
  if(/INVALID_ASSIGNEE/.test(message))return 'Elegí un responsable activo con acceso al módulo.';

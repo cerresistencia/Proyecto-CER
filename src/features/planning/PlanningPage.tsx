@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { AppActions } from '../../app/actions';
 import { Badge, Empty, Icon, ModuleIcon, PageHeader } from '../../components';
 import { moduleById } from '../../data';
-import { addDays, canPlan, formatDate, iso, monthTitle, parseDate, taskStatus, today } from '../../domain';
+import { addDays, canPlan, formatDate, iso, monthTitle, parseDate, pendingTaskInstances, taskStatus, today } from '../../domain';
 import { useVisibleWorkspace } from '../../shared/hooks/useVisibleWorkspace';
 import { ModuleSelect, SearchField } from '../../shared/ui/filters';
 import { SectionTabs } from '../../shared/ui/SectionTabs';
@@ -24,20 +24,21 @@ export function PlanningPage({ actions, initialView, onViewChange }: { actions: 
   const [query, setQuery] = useState('');
   const [month, setMonth] = useState(parseDate(today()));
   const [expandedDay, setExpandedDay] = useState('');
-  const baseTasks = data.tasks.filter(task => task.active && (module === 'all' || task.module === module) && `${task.title} ${data.equipment.find(item => item.id === task.equipmentId)?.name ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const baseTasks = data.tasks.filter(task => (task.active || task.reopenedDates?.length) && (module === 'all' || task.module === module) && `${task.title} ${data.equipment.find(item => item.id === task.equipmentId)?.name ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()));
   const effectiveStatus = view === 'list' && status === 'Realizado' ? 'all' : status;
-  const tasks = baseTasks.filter(task => effectiveStatus === 'all' || taskStatus(task, data.settings.advanceDays) === effectiveStatus).sort((a, b) => a.due.localeCompare(b.due));
+  const pendingTasks = pendingTaskInstances(baseTasks);
+  const tasks = pendingTasks.filter(task => effectiveStatus === 'all' || taskStatus(task, data.settings.advanceDays) === effectiveStatus).sort((a, b) => a.due.localeCompare(b.due));
   const year = month.getFullYear();
   const start = new Date(year, month.getMonth(), 1);
   const calendarStart = new Date(start);
   calendarStart.setDate(1 - (start.getDay() + 6) % 7);
   const calendarDays = Array.from({ length: 42 }, (_, index) => addDays(iso(calendarStart), index));
   const allCalendarEvents = calendarControls(data, baseTasks, calendarDays[0], calendarDays[41], true, module, query);
-  const eventStatus = (event: typeof allCalendarEvents[number]) => event.record ? 'Realizado' : taskStatus({ ...event.task!, due: event.date }, data.settings.advanceDays);
+  const eventStatus = (event: typeof allCalendarEvents[number]) => event.record ? 'Realizado' : taskStatus({ ...event.task!, due: event.date, active: true }, data.settings.advanceDays);
   const events = allCalendarEvents.filter(event => effectiveStatus === 'all' || eventStatus(event) === effectiveStatus);
   const monthControls = allCalendarEvents.filter(event => parseDate(event.date).getMonth() === month.getMonth());
   const visibleStatuses = view === 'calendar' ? [...statuses, 'Realizado'] : statuses;
-  const countStatus = (item: string) => view === 'calendar' ? monthControls.filter(event => item === 'all' || eventStatus(event) === item).length : baseTasks.filter(task => item === 'all' || taskStatus(task, data.settings.advanceDays) === item).length;
+  const countStatus = (item: string) => view === 'calendar' ? monthControls.filter(event => item === 'all' || eventStatus(event) === item).length : pendingTasks.filter(task => item === 'all' || taskStatus(task, data.settings.advanceDays) === item).length;
   const monthEvents = events.filter(event => parseDate(event.date).getMonth() === month.getMonth());
 
   return <>
@@ -48,7 +49,7 @@ export function PlanningPage({ actions, initialView, onViewChange }: { actions: 
     {view === 'annual' ? <ReportsPage actions={actions} /> : <section className="panel planning-workspace">
       <div className="filter-bar"><SearchField value={query} onChange={setQuery} placeholder="Buscar control o sector…" /><ModuleSelect value={module} onChange={setModule} /></div>
       <div className="queue-filters" aria-label="Estado de los controles">{visibleStatuses.map(item => <button key={item} aria-pressed={effectiveStatus === item} onClick={() => setStatus(item)}>{statusLabels[item]}<span>{countStatus(item)}</span></button>)}</div>
-      {view === 'list' ? <div className="planning-task-list">{tasks.length ? tasks.map(task => <article className="planning-task-row" key={task.id}>
+      {view === 'list' ? <div className="planning-task-list">{tasks.length ? tasks.map(task => <article className="planning-task-row" key={`${task.id}-${task.due}`}>
         <ModuleIcon module={task.module} small />
         <div className="planning-task-copy"><button className="task-title-link" onClick={() => actions.viewTask(task)}>{task.title}</button><p>{data.equipment.find(item => item.id === task.equipmentId)?.name ?? 'Sin sector'} · {task.frequency} · {responsibleName(data, task.assignedTo)}</p></div>
         <div className="planning-task-date"><strong>{formatDate(task.due)}</strong><Badge>{taskStatus(task, data.settings.advanceDays)}</Badge></div>

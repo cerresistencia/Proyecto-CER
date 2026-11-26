@@ -7,6 +7,7 @@ export function workspaceCommands(before:Workspace,after:Workspace):WorkspaceCom
  if(before.modules?.some(old=>!after.modules?.some(item=>item.id===old.id)))throw new Error('No se permite eliminar módulos con su historial.');
  const records=after.records.filter(r=>!before.records.some(old=>old.id===r.id));
  const advanced=new Set(records.filter(r=>!r.supersedesId).map(r=>r.taskId));
+ for(const r of after.records)if(before.records.some(old=>old.id===r.id && old.status==='active') && r.status==='voided')advanced.add(r.taskId);
  for(const [key,kind] of [['equipment','equipment'],['tasks','task'],['users','profile'],['training','training']] as const){
   if(before[key].some(old=>!after[key].some(item=>item.id===old.id)))throw new Error('No se permite eliminar entidades desde este formulario.');
   for(const item of after[key])if(changed(before[key].find(row=>row.id===item.id),item) && !(key==='tasks' && advanced.has(item.id))){

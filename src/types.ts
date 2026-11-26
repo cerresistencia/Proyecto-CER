@@ -10,6 +10,9 @@ export type Values = Record<string, string>;
 export interface Workspace { serverRevision?: number; }
 export interface MaintenanceRecord { duplicateApproved?: boolean; }
 export interface MaintenanceRecord { formDefinition?: Module; }
+export interface MaintenanceRecord { scheduledFor?: string; }
+export interface Task { reopenedDates?: string[]; }
+export interface Attachment { compression?: 'gzip'; }
 export interface ScheduleCancellation { date: string; reason: string; cancelledAt: string; cancelledBy: string; }
 export interface Task { startsOn?: string; anchorDay?: number; cancellations?: ScheduleCancellation[]; cancelledFrom?: string; cancellationReason?: string; cancelledAt?: string; cancelledBy?: string; scheduleBasis?: 'planned' | 'completion'; }
 export interface Attachment { storagePath?: string; }

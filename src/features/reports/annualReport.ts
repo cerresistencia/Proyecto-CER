@@ -79,7 +79,7 @@ export function annualOccurrences(task: Task, year: number) {
     if (next === cursor) break;
     cursor = next;
   }
-  return dates;
+  return [...new Set([...dates, ...(task.reopenedDates ?? []).filter(date => date >= start && date <= end && !isCancelledDate(task, date))])].sort();
 }
 
 function cellState(planned: number, recorded: number, attention: number, overdue: number): AnnualCellState {
@@ -91,7 +91,7 @@ function cellState(planned: number, recorded: number, attention: number, overdue
 
 function recordsForTask(records: MaintenanceRecord[], taskId: string, year: number, month: number) {
   const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
-  return records.filter(record => record.status === 'active' && record.taskId === taskId && record.date.startsWith(prefix));
+  return records.filter(record => record.status === 'active' && record.taskId === taskId && (record.scheduledFor ?? record.date).startsWith(prefix));
 }
 
 export function buildAnnualReport(data: Workspace, tasks: Task[], year: number) {

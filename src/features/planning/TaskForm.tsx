@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { Field, Icon, Modal } from '../../components';
 import { frequencies, workspaceModules } from '../../data';
-import { allowed, parseDate, today, uid } from '../../domain';
+import { allowed, canManage, parseDate, today, uid } from '../../domain';
 import { usePersistentSave } from '../../hooks/usePersistentSave';
 import { useApp } from '../../store';
 import type { ModuleId, Task } from '../../types';
 import { defaultResponsible } from '../modules/moduleResponsibility';
+import { EquipmentForm } from '../equipment/EquipmentForm';
+import { ModuleForm } from '../modules/ModuleForm';
 
 export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }) {
   const { data, toast, user, remote } = useApp();
@@ -16,6 +18,7 @@ export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }
   const [draft, setDraft] = useState<Task>(task ?? { id: uid('task'), title: '', module: first, equipmentId: firstEquipment, assignedTo: defaultResponsible(data, first, firstEquipment), frequency: 'Mensual', due: today(), notes: '', active: true });
   const set = <K extends keyof Task>(key: K, value: Task[K]) => setDraft(current => ({ ...current, [key]: value }));
   const eligible = data.users.filter(member => allowed(member, draft.module));
+  const [creating, setCreating] = useState<'equipment' | 'module' | null>(null);
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (!draft.title.trim() || !draft.equipmentId) { reportError('Completá el nombre y el equipo del control.'); return; }
@@ -29,6 +32,8 @@ export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }
     const equipmentId = data.equipment.find(item => item.module === module)?.id ?? '';
     setDraft(current => ({ ...current, module, equipmentId, assignedTo: defaultResponsible(data, module, equipmentId), frequency: catalog.find(item => item.id === module)?.frequency ?? 'Mensual' }));
   }
+  if (creating === 'equipment') return <EquipmentForm initialModule={draft.module} onSaved={equipment => setDraft(current => ({ ...current, module: equipment.module, equipmentId: equipment.id, assignedTo: equipment.responsibleId ?? defaultResponsible(data, equipment.module) }))} onClose={() => setCreating(null)} />;
+  if (creating === 'module') return <ModuleForm onSaved={module => setDraft(current => ({ ...current, module: module.id, equipmentId: '', assignedTo: module.responsibleId ?? '', frequency: module.frequency }))} onClose={() => setCreating(null)} />;
   return <Modal title={task ? 'Editar control programado' : 'Programar control'} subtitle="Elegí el equipo, la fecha y la persona responsable." onClose={onClose}><form onSubmit={submit}><div className="modal-body">
     <Field label="Nombre del control" required><input required maxLength={120} value={draft.title} onChange={event => set('title', event.target.value)} placeholder="Ej. Control mensual del grupo electrógeno" /></Field>
     <div className="form-grid">
@@ -39,6 +44,9 @@ export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }
       <Field label="Próxima fecha" required><input type="date" required value={draft.due} onChange={event => set('due', event.target.value)} /></Field>
     </div>
     {remote && draft.frequency !== 'Única' && <Field label="Regla de próxima fecha confirmada por CER" required hint="Quincenal equivale a cada 15 días. Si CER usa fechas fijas, no confirmar esta regla."><select required value={draft.scheduleBasis ?? ''} onChange={event => set('scheduleBasis', event.target.value as Task['scheduleBasis'])}><option value="">Elegir regla confirmada</option><option value="planned">Desde la fecha prevista</option><option value="completion">Desde la fecha realizada</option></select></Field>}
+    {canManage(user) && <div className="inline-create-actions"><button type="button" className="text-button" onClick={() => setCreating('module')}><Icon name="Plus" size={15} />Crear módulo</button><button type="button" className="text-button" onClick={() => setCreating('equipment')}><Icon name="Plus" size={15} />Crear equipo o sector</button></div>}
+    {!data.equipment.some(item => item.module === draft.module) && <p className="inline-notice" role="status">Este módulo todavía no tiene equipos o sectores. Creá uno para poder programar el control.</p>}
+    {eligible.length <= 1 && <p className="muted small-text">Para asignar otra persona, habilitá su acceso a este módulo en Administración → Personas y permisos.</p>}
     <Field label="Indicaciones"><textarea rows={3} value={draft.notes} onChange={event => set('notes', event.target.value)} /></Field>
     {task?.cancelledFrom && <p className="inline-notice">Programación cancelada desde {task.cancelledFrom}. Sus registros anteriores se conservan.</p>}
     {saveError && <p className="form-error" role="alert">{saveError}</p>}

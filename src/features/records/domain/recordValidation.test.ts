@@ -22,9 +22,10 @@ describe('validación de controles operativos', () => {
 
   it('separa evidencias inválidas y limita la cantidad', () => {
     const valid = new File(['image'], 'equipo.webp', { type: 'image/webp' });
-    const invalid = new File(['text'], 'nota.txt', { type: 'text/plain' });
-    const result = selectValidEvidence([valid, invalid], []);
-    expect(result.accepted).toEqual([valid]);
+    const document = new File(['text'], 'nota.txt', { type: 'text/plain' });
+    const invalid = new File([], 'vacio.txt', { type: 'text/plain' });
+    const result = selectValidEvidence([valid, document, invalid], []);
+    expect(result.accepted).toEqual([valid, document]);
     expect(result.rejected).toBe(true);
     expect(result.exceedsLimit).toBe(false);
   });

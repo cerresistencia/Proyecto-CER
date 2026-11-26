@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MaintenanceRecord, Task, Workspace } from '../../types';
 import { buildAnnualReport } from './annualReport';
+import { createSeed } from '../../data';
 
 const task = (id: string, due: string): Task => ({
   id,
@@ -33,6 +34,19 @@ const record = (id: string, taskId: string, result: MaintenanceRecord['result'])
 afterEach(() => vi.useRealTimers());
 
 describe('convención anual confirmada por CER', () => {
+  it('imputa un control realizado tarde a su fecha prevista y vuelve a marcarlo pendiente al anular', () => {
+    vi.useFakeTimers(); vi.setSystemTime(new Date('2026-11-20T15:00:00Z'));
+    const workspace = createSeed();
+    const planned = { ...task('late', '2026-12-01'), startsOn: '2026-10-01', reopenedDates: ['2026-10-01'] };
+    workspace.tasks = [planned];
+    workspace.records = [{ ...record('late-record', planned.id, 'ok'), date: '2026-11-02', scheduledFor: '2026-10-01' }];
+    const row = buildAnnualReport(workspace, workspace.tasks, 2026).groups[0].rows[0];
+    expect(row.months[9]).toMatchObject({ recorded: 1, state: 'compliant', overdue: 0 });
+    expect(row.months[10]).toMatchObject({ recorded: 0, state: 'alert' });
+    workspace.records[0].status = 'voided';
+    const reopened = buildAnnualReport(workspace, workspace.tasks, 2026).groups[0].rows[0];
+    expect(reopened.months[9]).toMatchObject({ recorded: 0, state: 'alert', overdue: 1 });
+  });
   it('distingue pendiente, conforme y alerta por atraso o falla', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-10-20T15:00:00.000Z'));

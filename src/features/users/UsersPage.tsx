@@ -9,7 +9,7 @@ const roleDescriptions = [
   ['Administrador', 'Control de perfiles, activos y configuración.', 'ShieldCheck'],
   ['Supervisor', 'Consulta, planificación y registro de controles.', 'Users'],
   ['Operador', 'Realización y consulta de controles en sus módulos habilitados.', 'Wrench'],
-  ['Enfermería', 'Realización y consulta de mantenimientos en sus módulos asignados.', 'Wrench'],
+  ['Enfermería', 'Realización y consulta en sus módulos asignados. Puede rectificar o anular sus propios registros vigentes.', 'Wrench'],
 ] as const;
 
 export function UsersPage({ actions, embedded = false }: { actions: AppActions; embedded?: boolean }) {

@@ -24,7 +24,7 @@ export class SupabaseWorkspaceRepository implements WorkspaceRepository {
    const record=command.data as Workspace['records'][number];const photos:Attachment[]=[];
    for(const photo of record.photos){
     if(photo.storagePath){photos.push(photo);continue;}
-    if(!['image/jpeg','image/png','image/webp'].includes(photo.type) || photo.data.size>5242880)throw new Error('La foto no cumple el formato o tamaño permitido.');
+    if(!photo.data.size || photo.data.size>5242880 || photo.name.length>200)throw new Error('El archivo está vacío o excede el tamaño permitido (5 MB).');
     const body=new FormData();
     body.set('file',photo.data,photo.name);body.set('module',record.module);
     body.set('operationId',this.pending.operationId);body.set('photoId',photo.id);
@@ -34,8 +34,8 @@ export class SupabaseWorkspaceRepository implements WorkspaceRepository {
      if(error.context instanceof Response){const response=await error.context.json().catch(()=>null);if(typeof response?.message==='string')message=response.message;}
      throw new Error(message);
     }
-    if(typeof uploaded?.path!=='string' || !uploaded.path.startsWith(`${record.module}/${record.userId}/${this.pending.operationId}/`) || uploaded.mime!=='image/webp')throw new Error('El servidor no confirmó una fotografía válida. Conservá el formulario.');
-    photos.push({...photo,name:photo.name.replace(/\.[^.]+$/,'').slice(0,180)+'.webp',type:'image/webp',storagePath:uploaded.path});
+    if(typeof uploaded?.path!=='string' || !uploaded.path.startsWith(`${record.module}/${record.userId}/${this.pending.operationId}/`) || !['image/webp','application/gzip','application/octet-stream'].includes(uploaded.mime))throw new Error('El servidor no confirmó un archivo válido. Conservá el formulario.');
+    photos.push({...photo,name:uploaded.mime==='image/webp'?photo.name.replace(/\.[^.]+$/,'').slice(0,180)+'.webp':photo.name,type:uploaded.mime,compression:uploaded.compression,storagePath:uploaded.path});
    }
    command.data={...record,createdAt:undefined,photos};
   }

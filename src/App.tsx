@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { AppActions } from './app/actions';
 import { Icon } from './components';
-import { allowed, canAccessPage, canManage, canPlan, today, visibleData } from './domain';
+import { allowed, canAccessPage, canManage, canPlan, pendingTaskInstances, today, visibleData } from './domain';
 import { EquipmentForm } from './features/equipment/EquipmentForm';
 import { EquipmentPage } from './features/equipment/EquipmentPage';
 import { CancelControlForm } from './features/planning/CancelControlForm';
@@ -87,7 +87,7 @@ export default function App() {
   };
 
   const closeDialog = () => setDialog(null);
-  const overdue = visible.tasks.filter(task => task.active && task.due < today()).length;
+  const overdue = pendingTaskInstances(visible.tasks).filter(task => task.due < today()).length;
 
   function changeProfile(userId: string) {
     setUserId(userId);

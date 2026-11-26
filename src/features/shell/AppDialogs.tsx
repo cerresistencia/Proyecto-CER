@@ -5,25 +5,26 @@ import { canManage, formatDate, taskStatus, visibleData, occurrences } from '../
 import type { AppActions } from '../../app/actions';
 import { useApp } from '../../store';
 import { RecordsTable } from '../records/RecordsTable';
-import { annualOccurrences } from '../reports/annualReport';
 import { responsibleName, defaultResponsible } from '../modules/moduleResponsibility';
 import type { Equipment, MaintenanceRecord, Task } from '../../types';
 
 export function TaskDetail({ task, context, actions, onClose }: { task: Task; context?: { date?: string; month?: string }; actions: AppActions; onClose: () => void }) {
   const { data, user } = useApp();
   const equipment = data.equipment.find(item => item.id === task.equipmentId);
-  const records = data.records.filter(record => record.taskId === task.id && (!context?.date || record.date === context.date) && (!context?.month || record.date.startsWith(context.month))).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
-  const dates = !task.active ? [] : context?.date ? occurrences(task, task.due, context.date).filter(date => date === context.date) : context?.month ? annualOccurrences(task, Number(context.month.slice(0,4))).filter(date => date.startsWith(context.month!) && date >= task.due) : [task.due];
+  const records = data.records.filter(record => record.taskId === task.id && (!context?.date || (record.scheduledFor ?? record.date) === context.date) && (!context?.month || (record.scheduledFor ?? record.date).startsWith(context.month))).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+  const pendingStart = [...(task.reopenedDates ?? []), task.due].sort()[0];
+  const pendingTask = { ...task, due: pendingStart, active: task.active || Boolean(task.reopenedDates?.length) };
+  const dates = context?.date ? occurrences(task, pendingStart, context.date).filter(date => date === context.date) : context?.month ? occurrences(task, `${context.month}-01`, `${context.month}-31`) : [...new Set([...(task.reopenedDates ?? []), ...(task.active ? [task.due] : [])])].filter(date => !task.cancellations?.some(item => item.date === date)).sort();
   const cancelled = (task.cancellations ?? []).filter(item => (!context?.date || item.date === context.date) && (!context?.month || item.date.startsWith(context.month)));
   return <Modal title={task.title} subtitle={context?.date ? `Control del ${formatDate(context.date)}` : context?.month ? `Programación y registros · ${context.month}` : 'Programación y controles realizados'} onClose={onClose} wide>
-    <div className="modal-body"><div className="detail-summary"><ModuleIcon module={task.module} /><Badge>{task.active ? taskStatus(task, data.settings.advanceDays) : task.cancelledFrom || cancelled.length ? 'Cancelado' : 'Completado'}</Badge></div>
-      <div className="detail-metadata two"><div><span>Equipo o sector</span><strong>{equipment?.name ?? 'Sin equipo'}</strong></div><div><span>Periodicidad</span><strong>{task.frequency}</strong></div><div><span>Responsable asignado</span><strong>{responsibleName(data, task.assignedTo)}</strong></div><div><span>Próxima fecha</span><strong>{task.active ? formatDate(task.due) : 'Sin próximos controles'}</strong></div></div>
+    <div className="modal-body"><div className="detail-summary"><ModuleIcon module={task.module} /><Badge>{pendingTask.active ? taskStatus(pendingTask, data.settings.advanceDays) : task.cancelledFrom || cancelled.length ? 'Cancelado' : 'Completado'}</Badge></div>
+      <div className="detail-metadata two"><div><span>Equipo o sector</span><strong>{equipment?.name ?? 'Sin equipo'}</strong></div><div><span>Periodicidad</span><strong>{task.frequency}</strong></div><div><span>Responsable asignado</span><strong>{responsibleName(data, task.assignedTo)}</strong></div><div><span>Próxima fecha</span><strong>{pendingTask.active ? formatDate(pendingStart) : 'Sin próximos controles'}</strong></div></div>
       {task.notes && <p className="task-instructions preserve-lines">{task.notes}</p>}
       <section className="detail-section"><h3>Controles realizados{context?.month || context?.date ? ' en este período' : ''}</h3><RecordsTable records={records} actions={actions} />
       </section>
       <section className="detail-section"><h3>Controles previstos{context?.month || context?.date ? ' en este período' : ''}</h3>{dates.length ? dates.map(date => <div className="scheduled-date-row" key={date}><strong>{formatDate(date)}</strong>{canManage(user) && <button className="button secondary small" aria-label={`Cancelar control del ${date}`} onClick={() => actions.cancelTask(task, date)}>Cancelar control</button>}</div>) : <p className="muted">No hay controles pendientes en el período seleccionado.</p>}</section>
       {(cancelled.length > 0 || task.cancelledFrom) && <section className="detail-section cancellation-history"><h3>Cancelaciones</h3>{cancelled.map(item => <p key={item.date}><strong>{formatDate(item.date)}</strong> · {item.reason}<small>{responsibleName(data, item.cancelledBy)} · {formatDate(item.cancelledAt.slice(0,10))}</small></p>)}{task.cancelledFrom && <p>Programación cancelada desde {formatDate(task.cancelledFrom)}. {task.cancellationReason}<small>{responsibleName(data, task.cancelledBy)}{task.cancelledAt ? ` · ${formatDate(task.cancelledAt.slice(0,10))}` : ''}</small></p>}</section>}
-    </div><footer className="modal-footer"><button className="button secondary" onClick={onClose}>Cerrar</button>{canManage(user) && <button className="button secondary" onClick={() => actions.editTask(task)}><Icon name="Pencil" size={16} />Editar programación</button>}{task.active && dates.includes(task.due) && <button className="button primary" onClick={() => actions.newRecord(task.module, task)}>Realizar control</button>}</footer>
+    </div><footer className="modal-footer"><button className="button secondary" onClick={onClose}>Cerrar</button>{canManage(user) && <button className="button secondary" onClick={() => actions.editTask(data.tasks.find(item => item.id === task.id) ?? task)}><Icon name="Pencil" size={16} />Editar programación</button>}{dates.length > 0 && <button className="button primary" onClick={() => actions.newRecord(task.module, { ...task, due: dates[0], active: true })}>Realizar control</button>}</footer>
   </Modal>;
 }
 

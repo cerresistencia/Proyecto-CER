@@ -9,13 +9,13 @@ import { moduleById } from '../../data';
 import { responsibleName } from '../modules/moduleResponsibility';
 import type { Equipment, ModuleId } from '../../types';
 
-export function EquipmentForm({ equipment, onClose }: { equipment?: Equipment; onClose: () => void }) {
+export function EquipmentForm({ equipment, initialModule, onSaved, onClose }: { equipment?: Equipment; initialModule?: ModuleId; onSaved?: (equipment: Equipment) => void; onClose: () => void }) {
   const { data, toast } = useApp();
   const catalog = workspaceModules(data);
   const [addingModule, setAddingModule] = useState(false);
   const [error, setError] = useState('');
   const { save, submitting, saveError, reportError } = usePersistentSave();
-  const [draft, setDraft] = useState<Equipment>(equipment ?? { id: uid('equipment'), name: '', code: '', module: 'generator', location: '', model: '', serial: '', status: 'Operativo' });
+  const [draft, setDraft] = useState<Equipment>(equipment ?? { id: uid('equipment'), name: '', code: '', module: initialModule ?? 'generator', location: '', model: '', serial: '', status: 'Operativo' });
   const set = <K extends keyof Equipment>(key: K, value: Equipment[K]) => setDraft(current => ({ ...current, [key]: value }));
 
   async function submit(event: FormEvent) {
@@ -34,6 +34,7 @@ export function EquipmentForm({ equipment, onClose }: { equipment?: Equipment; o
     const normalized = { ...draft, code, name: draft.name.trim(), location: draft.location.trim(), model: draft.model.trim(), serial: draft.serial.trim() };
     if (!await save(workspace => ({ ...workspace, equipment: equipment ? workspace.equipment.map(item => item.id === equipment.id ? normalized : item) : [...workspace.equipment, normalized] }))) return;
     toast(equipment ? 'Equipo actualizado.' : 'Equipo incorporado al inventario.');
+    onSaved?.(normalized);
     onClose();
   }
 
