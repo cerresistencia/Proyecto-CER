@@ -1,0 +1,164 @@
+{
+  "checkedAt": "2026-11-26T16:49:15.426Z",
+  "projectRef": "pnqsvmtmkceznoswpgfz",
+  "name": "Proyecto-CER",
+  "targetOrganization": "wzwbzonojeigipapyzzj",
+  "status": "ACTIVE_HEALTHY",
+  "preview": {
+    "valid": true,
+    "warnings": [],
+    "errors": [],
+    "info": []
+  },
+  "before": [
+    {
+      "table_name": "public.cer_modules",
+      "row_count": 9,
+      "fingerprint": "3459c75c29f090e5f4ca7fd9aa4332e1"
+    },
+    {
+      "table_name": "public.cer_profiles",
+      "row_count": 4,
+      "fingerprint": "95e0bad814eb35d54f79b3c2e90b9fcd"
+    },
+    {
+      "table_name": "public.cer_settings",
+      "row_count": 1,
+      "fingerprint": "0ada5e36824d567084d912997e02e86c"
+    },
+    {
+      "table_name": "public.cer_equipment",
+      "row_count": 1,
+      "fingerprint": "460d92c2dd5db04de81a680d7f1b55ab"
+    },
+    {
+      "table_name": "public.cer_tasks",
+      "row_count": 1,
+      "fingerprint": "9ba4d117c82e210ab37a5ec4f0783bc2"
+    },
+    {
+      "table_name": "public.cer_records",
+      "row_count": 4,
+      "fingerprint": "487bc7862ab366ee6eaf11c97149f0a1"
+    },
+    {
+      "table_name": "public.cer_attachments",
+      "row_count": 3,
+      "fingerprint": "9d274f4f2b14ea7ae956f4f5970bd2b1"
+    },
+    {
+      "table_name": "public.cer_audit_events",
+      "row_count": 10,
+      "fingerprint": "e60b8406d43abfce66516e8ed916b02f"
+    },
+    {
+      "table_name": "public.cer_training",
+      "row_count": 0,
+      "fingerprint": "d751713988987e9331980363e24189ce"
+    },
+    {
+      "table_name": "cer_private.operations",
+      "row_count": 8,
+      "fingerprint": "0a4f62ccb14d7ee2e7bcfb36039560ca"
+    },
+    {
+      "table_name": "auth.users",
+      "row_count": 4,
+      "fingerprint": "aa6ee83c88a279a9b5de1b7ac3452aa7"
+    },
+    {
+      "table_name": "storage.objects",
+      "row_count": 1,
+      "fingerprint": "40d88d637fe79f89c460e5b89dc516d5"
+    },
+    {
+      "table_name": "storage.buckets",
+      "row_count": 1,
+      "fingerprint": "0e87fb4db06196631c24a878b47caab1"
+    },
+    {
+      "table_name": "supabase_migrations.schema_migrations",
+      "row_count": 8,
+      "fingerprint": "2b13b593a28d397f07fb78b5b32f8757"
+    }
+  ],
+  "after": [
+    {
+      "table_name": "public.cer_modules",
+      "row_count": 9,
+      "fingerprint": "3459c75c29f090e5f4ca7fd9aa4332e1"
+    },
+    {
+      "table_name": "public.cer_profiles",
+      "row_count": 4,
+      "fingerprint": "95e0bad814eb35d54f79b3c2e90b9fcd"
+    },
+    {
+      "table_name": "public.cer_settings",
+      "row_count": 1,
+      "fingerprint": "0ada5e36824d567084d912997e02e86c"
+    },
+    {
+      "table_name": "public.cer_equipment",
+      "row_count": 1,
+      "fingerprint": "460d92c2dd5db04de81a680d7f1b55ab"
+    },
+    {
+      "table_name": "public.cer_tasks",
+      "row_count": 1,
+      "fingerprint": "9ba4d117c82e210ab37a5ec4f0783bc2"
+    },
+    {
+      "table_name": "public.cer_records",
+      "row_count": 4,
+      "fingerprint": "487bc7862ab366ee6eaf11c97149f0a1"
+    },
+    {
+      "table_name": "public.cer_attachments",
+      "row_count": 3,
+      "fingerprint": "9d274f4f2b14ea7ae956f4f5970bd2b1"
+    },
+    {
+      "table_name": "public.cer_audit_events",
+      "row_count": 10,
+      "fingerprint": "e60b8406d43abfce66516e8ed916b02f"
+    },
+    {
+      "table_name": "public.cer_training",
+      "row_count": 0,
+      "fingerprint": "d751713988987e9331980363e24189ce"
+    },
+    {
+      "table_name": "cer_private.operations",
+      "row_count": 8,
+      "fingerprint": "0a4f62ccb14d7ee2e7bcfb36039560ca"
+    },
+    {
+      "table_name": "auth.users",
+      "row_count": 4,
+      "fingerprint": "aa6ee83c88a279a9b5de1b7ac3452aa7"
+    },
+    {
+      "table_name": "storage.objects",
+      "row_count": 1,
+      "fingerprint": "40d88d637fe79f89c460e5b89dc516d5"
+    },
+    {
+      "table_name": "storage.buckets",
+      "row_count": 1,
+      "fingerprint": "0e87fb4db06196631c24a878b47caab1"
+    },
+    {
+      "table_name": "supabase_migrations.schema_migrations",
+      "row_count": 8,
+      "fingerprint": "2b13b593a28d397f07fb78b5b32f8757"
+    }
+  ],
+  "allFingerprintsMatch": true,
+  "postTransferChecks": {
+    "existingAccountLogin": true,
+    "workspaceAndExistingRecords": true,
+    "privateFileDownloadExact": true,
+    "signOut": true
+  }
+}

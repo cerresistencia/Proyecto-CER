@@ -1,0 +1,24 @@
+{
+  "name": "CER-STORAGE-20261127T162100Z.tar.gz.age",
+  "createdAt": "2026-11-27T16:21:00.141Z",
+  "sha256": "f78bd572762b10889110e8532e01abfd3023f27f18fb43c05f634ba0ba735b76",
+  "verified": true,
+  "size": 1344,
+  "objects": 1,
+  "source": "pnqsvmtmkceznoswpgfz",
+  "generatedManually": true,
+  "localFilesystemRecovery": {
+    "storageRestored": true,
+    "objects": 1,
+    "downloadedFromDrive": true,
+    "inventoryAndBytesVerified": true,
+    "supabaseBucketRestored": false
+  },
+  "localSupabaseRecovery": {
+    "restored": true,
+    "objects": 1,
+    "privateReadAndExactBytes": true,
+    "moduleIsolation": true,
+    "anonymousDenied": true
+  }
+}

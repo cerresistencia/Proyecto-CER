@@ -1,6 +1,6 @@
 # Traspaso de CER al cliente
 
-Estado de preparación: 26/11/2026. El cliente todavía debe aceptar los últimos cambios. No se transfirieron proyectos ni se eliminaron datos de prueba.
+Estado: 27/11/2026. Supabase fue transferido a la organización CER Resistencia, propiedad de cerresistencia@gmail.com. Los respaldos SQL y archivos a su Google Drive están activos y sus primeras ejecuciones en GitHub se verificaron. El cliente todavía debe aceptar los últimos cambios de interfaz. Vercel y GitHub siguen bajo la cuenta del desarrollador: el usuario pidió transferirlos también al cliente en una etapa posterior. No se eliminaron datos de prueba.
 
 ## Responsables y cuentas
 
@@ -12,15 +12,28 @@ CER debe crear y custodiar sus propias cuentas con un correo que controle el cen
 
 | Servicio | Recurso CER | Destino previsto |
 | --- | --- | --- |
-| Supabase | Proyecto `Proyecto-CER`, referencia `pnqsvmtmkceznoswpgfz`, región São Paulo | Organización propiedad de CER; falta identificarla |
+| Supabase | Proyecto `Proyecto-CER`, referencia `pnqsvmtmkceznoswpgfz`, región São Paulo | Transferido a `CER Resistencia` (`wzwbzonojeigipapyzzj`), plan Free; propietaria `cerresistencia@gmail.com` |
 | Vercel | Proyecto `proyecto-cer`, ID `prj_fYR49IpoK0kaQbPyMQlLELfWCsYu` | Cuenta/equipo propiedad de CER; falta identificarlo |
 | GitHub | `polettolucciano/Proyecto-CER` | Cuenta u organización de CER; falta su nombre |
 | Web actual | `https://proyecto-cer.vercel.app` | Conservar acceso durante aceptación; revisar el dominio resultante al transferir |
-| Google Drive | Destino previsto `cerresistencia@gmail.com`, carpeta `Backups CER` | Custodia y recuperación a cargo del centro |
-| Google Cloud | Proyecto `cerresistencia`, cliente OAuth de escritorio para respaldos | Verificar propietario, consentimiento y acceso del responsable |
+| Google Drive | `cerresistencia@gmail.com`, carpeta privada `Backups CER`; copias SQL/archivos verificadas | Ya bajo identidad CER; entregar procedimiento de recuperación |
+| Google Cloud | Proyecto `cerresistencia`, OAuth propio con drive.file; Producción autorizada y conexión verificada | Cuenta CER con verificación en dos pasos activa; revisar custodia del segundo factor al entregar |
 | Cifrado | Identidad de recuperación age fuera del repositorio | Entrega por canal privado y copia offline custodiada por CER |
 
-Las organizaciones actuales de Supabase y Vercel contienen también proyectos ajenos a CER. Se debe transferir únicamente el proyecto CER, sin entregar las organizaciones completas ni acceso a otros clientes.
+Las organizaciones de origen contienen también proyectos ajenos a CER. Se transfiere únicamente el proyecto CER, sin entregar las organizaciones completas ni acceso a otros clientes.
+
+La cuenta GitHub `cerresistencia` ya está creada con el correo del centro; el repositorio aún no se transfirió. Vercel sigue en Lucciano Poletto: se canceló el registro al pedir teléfono, pero el usuario volvió a indicar que debe transferirse posteriormente. Completar ese acceso con el responsable sin compartir contraseñas personales. Revisar la integración GitHub/Vercel y la protección de previews al transferir.
+
+Los respaldos se ejecutan actualmente en GitHub Actions del repositorio del desarrollador. El token Supabase de la cuenta CER es exclusivo del proyecto y vence a los 90 días; sus secretos se guardan en environments limitados a main. Los horarios diarios son 03:17 para SQL y 03:47 para archivos (Argentina), con monitor cada seis horas. La recepción de notificaciones de fallo aún requiere comprobación. Rotación apagada. Al transferir GitHub, volver a comprobar secretos, environments, schedules, notificaciones y una ejecución real.
+
+## Transferencia de Supabase verificada
+
+- La cuenta `cerresistencia@gmail.com` es Owner de CER Resistencia. La cuenta técnica anterior `polettolucciano15@gmail.com` conserva el rol Developer para continuar la configuración autorizada.
+- La comprobación oficial de transferencia pasó sin advertencias ni errores. Se transfirió únicamente `pnqsvmtmkceznoswpgfz`, que quedó `ACTIVE_HEALTHY` en la organización de CER.
+- Se compararon cantidad de filas y huella del contenido de 14 tablas antes y después: todas coinciden, incluidos usuarios, registros, archivos y migraciones.
+- Se verificaron inicio de sesión con una cuenta técnica existente, lectura del espacio de trabajo y sus registros, descarga exacta del archivo privado y cierre de sesión.
+- Evidencia: `docs/evidence/supabase-transfer-2026-11-26.json`.
+- Supabase exigió desvincular la integración GitHub de CER para transferir. El repositorio se conserva; queda pendiente reconectar la integración al definir su custodia en la cuenta CER. La integración de VillaFabianaBox no se modificó.
 
 ## Secuencia de entrega
 

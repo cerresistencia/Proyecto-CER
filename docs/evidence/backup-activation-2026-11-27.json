@@ -1,0 +1,66 @@
+{
+  "checkedAt": "2026-11-27T16:48:41.111Z",
+  "mainCommit": "2ea7e4c2bcb270e0a86707f76216023bf79dd162",
+  "mainChangedFiles": [
+    ".github/workflows/backups.yml",
+    "scripts/backups/backup.mjs",
+    "supabase/migrations/20261125192733_evidence_files_storage.sql"
+  ],
+  "clientInterfaceChangesPublished": false,
+  "flags": [
+    {
+      "name": "CER_BACKUPS_ENABLED",
+      "value": "true"
+    },
+    {
+      "name": "CER_BACKUP_ROTATION_ENABLED",
+      "value": "false"
+    },
+    {
+      "name": "CER_RESTORE_TESTED",
+      "value": "true"
+    },
+    {
+      "name": "CER_STORAGE_BACKUP_ENABLED",
+      "value": "true"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "CER backup freshness",
+      "state": "active",
+      "path": ".github/workflows/backup-monitor.yml"
+    },
+    {
+      "name": "CER backups",
+      "state": "active",
+      "path": ".github/workflows/backups.yml"
+    },
+    {
+      "name": "CER Storage backup",
+      "state": "active",
+      "path": ".github/workflows/storage-backup.yml"
+    }
+  ],
+  "monitor": {
+    "conclusion": "success",
+    "headSha": "2ea7e4c2bcb270e0a86707f76216023bf79dd162",
+    "status": "completed",
+    "url": "https://github.com/polettolucciano/Proyecto-CER/actions/runs/46036391264"
+  },
+  "sqlRun": "https://github.com/polettolucciano/Proyecto-CER/actions/runs/46035922542",
+  "storageRun": "https://github.com/polettolucciano/Proyecto-CER/actions/runs/46036221107",
+  "schedulesArgentina": {
+    "sql": "03:17 daily",
+    "storage": "03:47 daily",
+    "monitor": "every 6 hours"
+  },
+  "rotationEnabled": false,
+  "notificationDeliveryTested": false,
+  "vercelProductionDeployment": {
+    "id": "dpl_Ce1rkz7Cay7r1LR76WWFuJKBsDZo",
+    "state": "READY",
+    "account": "Lucciano Poletto"
+  },
+  "credentialLifetimeDays": 90
+}

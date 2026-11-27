@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-11-27T16:48:03.256Z",
+  "commit": "2ea7e4c2bcb270e0a86707f76216023bf79dd162",
+  "results": [
+    {
+      "runId": 46035922542,
+      "url": "https://github.com/polettolucciano/Proyecto-CER/actions/runs/46035922542",
+      "storage": false,
+      "backup": "CER-20261127T164324Z.tar.gz.age",
+      "remoteHashVerified": true,
+      "sha256": "2f0b7acc026226433a2fed6479fb54d41d81db4b0b7a823b754231216b50352e"
+    },
+    {
+      "runId": 46036221107,
+      "url": "https://github.com/polettolucciano/Proyecto-CER/actions/runs/46036221107",
+      "storage": true,
+      "backup": "CER-STORAGE-20261127T164540Z.tar.gz.age",
+      "remoteHashVerified": true,
+      "sha256": "3d2e224bae2df228894671efabcc3481cb8dbea483c4c7a65d0db3b4fd8f6042"
+    }
+  ],
+  "rotationEnabled": false
+}

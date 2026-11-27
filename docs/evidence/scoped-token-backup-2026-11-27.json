@@ -1,0 +1,23 @@
+{
+  "name": "CER-20261127T163914Z.tar.gz.age",
+  "createdAt": "2026-11-27T16:39:14.249Z",
+  "size": 37472,
+  "sha256": "2699bf39d7c3da4ab0e7a334203f6cf6d946021d8c41c213bb442c353e9c8d13",
+  "verified": true,
+  "verification": "archive-structure-and-remote-hash",
+  "source": "pnqsvmtmkceznoswpgfz",
+  "expectedCounts": {
+    "authUsers": 4,
+    "profiles": 4,
+    "equipment": 1,
+    "tasks": 1,
+    "records": 4,
+    "attachments": 3,
+    "audit": 10,
+    "training": 0
+  },
+  "storageIncluded": false,
+  "scopedCredentialVerified": true,
+  "executedLocally": true,
+  "automaticScheduleEnabled": false
+}

@@ -17,17 +17,23 @@ async function manifests(folder='Diarios'){
  const result=[];for(const f of files.filter(f=>/^CER-\d{8}T\d{6}Z\.json$/.test(f.Name))){const m=JSON.parse(await run('rclone',['cat',remotePath(folder,f.Name)],{capture:true}));validateManifest(m,f.Name,{source:required('CER_SOURCE_PROJECT_REF')});result.push({...m,manifest:f.Name});}return result;
 }
 async function generate(){
- const db=required('CER_BACKUP_DATABASE_URL'),recipient=required('CER_BACKUP_AGE_RECIPIENT');
+ const db=process.env.CER_BACKUP_DATABASE_URL,recipient=required('CER_BACKUP_AGE_RECIPIENT');
+ const project=required('CER_SOURCE_PROJECT_REF');
+ if(!/^[a-z]{20}$/.test(project))throw new Error('Referencia de proyecto CER inválida.');
+ // A scoped CER token lets the CLI obtain short-lived database credentials.
+ // Keep the existing SQL URL option for installations that already use it.
+ if(!db)required('SUPABASE_ACCESS_TOKEN');
+ const source=db?['--db-url',db]:['--linked','--project-ref',project];
  const dir=await mkdtemp(join(tmpdir(),'cer-backup-')),createdAt=new Date().toISOString(),stamp=createdAt.replace(/[-:]/g,'').slice(0,15)+'Z';
  temporaryDirectories.push(dir);
  const cli=resolve('node_modules/.bin/supabase');
- await run(cli,['db','dump','--db-url',db,'--role-only','-f',join(dir,'roles.sql')]);
- await run(cli,['db','dump','--db-url',db,'-f',join(dir,'schema.sql')]);
- await run(cli,['db','dump','--db-url',db,'--data-only','--use-copy','-x','storage.buckets_vectors,storage.vector_indexes','-f',join(dir,'data.sql')]);
+ await run(cli,['db','dump',...source,'--role-only','-f',join(dir,'roles.sql')]);
+ await run(cli,['db','dump',...source,'-f',join(dir,'schema.sql')]);
+ await run(cli,['db','dump',...source,'--data-only','--use-copy','-x','storage.buckets_vectors,storage.vector_indexes','-f',join(dir,'data.sql')]);
  const expectedCounts=dumpCounts(await readFile(join(dir,'data.sql'),'utf8'));
  await writeFile(join(dir,'recovery_counts.json'),JSON.stringify(expectedCounts));
- await run(cli,['db','dump','--db-url',db,'--schema','supabase_migrations','-f',join(dir,'history_schema.sql')]);
- await run(cli,['db','dump','--db-url',db,'--schema','supabase_migrations','--data-only','--use-copy','-f',join(dir,'history_data.sql')]);
+ await run(cli,['db','dump',...source,'--schema','supabase_migrations','-f',join(dir,'history_schema.sql')]);
+ await run(cli,['db','dump',...source,'--schema','supabase_migrations','--data-only','--use-copy','-f',join(dir,'history_data.sql')]);
  const storagePolicies=await readFile('supabase/migrations/20261026194621_cer_storage.sql','utf8');
  const optimizationPolicy=await readFile('supabase/migrations/20261027034907_evidence_optimization.sql','utf8');
  const filePolicy=await readFile('supabase/migrations/20261125192733_evidence_files_storage.sql','utf8');

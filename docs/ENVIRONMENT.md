@@ -36,7 +36,7 @@ Variables **de repositorio** (los flags se evalúan antes de entrar al environme
 
 Secrets por environment:
 
-- `cer-backups`: `RCLONE_CONFIG_DRIVE`, `CER_BACKUP_DATABASE_URL` y `RCLONE_CONFIG_STORAGE`.
+- `cer-backups`: `RCLONE_CONFIG_DRIVE`, `RCLONE_CONFIG_STORAGE` y una de estas alternativas SQL: `CER_BACKUP_DATABASE_URL` o `CER_BACKUP_SUPABASE_TOKEN`.
 - `cer-backups-monitor`: `RCLONE_CONFIG_DRIVE`.
 - `cer-backup-rotation`: `RCLONE_CONFIG_DRIVE`, con environment protegido.
 - `CER_ALERT_WEBHOOK` HTTPS opcional en cada environment que deba notificar.
@@ -46,6 +46,10 @@ Secrets por environment:
 El mismo OAuth puede utilizarse en los tres environments. Esto **no** aísla lectura de escritura: drive.file permite modificar/borrar los archivos de la aplicación. El aislamiento de rotación es operativo, no un permiso separado del proveedor. No introducir tokens en el chat, en Git ni en variables VITE_.
 
 `RCLONE_CONFIG_STORAGE` contiene únicamente `[cer-source]`, tipo S3, con credenciales privadas de Supabase. Sus claves S3 generadas omiten RLS y acceden a todos sus buckets; mantenerlas solo en el environment protegido. Ver ejemplo en [ACTIVACION_DRIVE.md](ACTIVACION_DRIVE.md).
+
+`CER_BACKUP_SUPABASE_TOKEN` debe limitarse a Proyecto-CER, con Database Read-write (la CLI lo usa para obtener acceso SQL temporal) y Connection Pooling Read. No usar el token personal heredado del desarrollador ni un token de cuenta completa. El token se creó bajo la cuenta CER el 27/11/2026 con una duración de 90 días, se probó generando una copia cifrada y se guardó en el secreto correspondiente. Renovarlo antes de su vencimiento. El workflow lo entrega como `SUPABASE_ACCESS_TOKEN` y desactiva telemetría de la CLI. La URL SQL existente conserva prioridad si se configura.
+
+El origen de Storage verificado el 27/11/2026 usa autenticación S3 por JWT: access_key_id es la referencia pública del proyecto, secret_access_key es la clave anon heredada y session_token es la clave JWT service_role existente. Esta última es privilegiada y omite RLS; el proceso de respaldo solo lee el origen. Nunca entregar esa configuración al navegador ni publicarla en Git.
 
 El runner crea configuración 0600 mediante `configure-drive.mjs` y exporta automáticamente `CER_BACKUP_REMOTE=cer-drive:Backups CER`. No configurar destinos R2 ni secrets CER_R2_ en estos workflows. Los configuradores R2 se conservan como alternativa inactiva y no son invocados por Actions.
 

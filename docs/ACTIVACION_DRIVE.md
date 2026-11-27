@@ -1,12 +1,12 @@
 # Activar los respaldos en Google Drive personal
 
-Destino confirmado por el usuario el 03/11/2026: **cerresistencia@gmail.com**. No requiere contratar un plan de pago; el espacio disponible debe vigilarse. Este procedimiento aún requiere acreditar OAuth, primera copia y recuperación. La web de inspección continúa sin ingreso y con datos de demostración. Ninguna credencial se pega en el chat ni se sube a Git.
+Destino confirmado: **cerresistencia@gmail.com**. Estado actualizado al 27/11/2026: OAuth propio conectado, copias cifradas SQL/archivos verificadas en Drive y recuperación local comprobada con Auth, REST y Storage. La programación automática está activa; las primeras ejecuciones SQL, archivos y monitor en GitHub pasaron. La rotación sigue apagada. Ver [QA_BACKUPS_2026-11-27.md](QA_BACKUPS_2026-11-27.md). Ninguna credencial se pega en el chat ni se sube a Git.
 
-## Estado de espera solicitado por el usuario
+## Estado de activación
 
-El 03/11/2026 el usuario indicó que no hay datos reales y pidió dejar todo preparado **sin generar backups hasta una nueva instrucción expresa**. Los workflows están publicados en main pero deshabilitados manualmente en GitHub; los cuatro flags permanecen false. Las validaciones manuales de definición terminaron skipped y no generaron respaldos.
+El usuario autorizó retomar y generar los respaldos el 26–27/11/2026. Posteriormente autorizó subir exclusivamente tres archivos de respaldo a main y activar los workflows SQL, archivos y monitor. CER_BACKUPS_ENABLED, CER_STORAGE_BACKUP_ENABLED y CER_RESTORE_TESTED están true; CER_BACKUP_ROTATION_ENABLED permanece false. Hay evidencia tanto de copias y recuperación locales como de primeras ejecuciones satisfactorias en Actions.
 
-Cliente OAuth de CER creado con drive.file e información pública publicada. Google mantiene el cliente en Testing; cambiarlo a producción y completar OAuth requieren autorización específica pendiente. Tampoco se cargaron las credenciales privadas del origen SQL y fotografías. No presentar las conexiones de origen como terminadas.
+El cliente OAuth de CER está en Producción con autorización expresa y drive.file. Drive y el origen Storage están verificados; sus configuraciones privadas se guardaron en los environments correspondientes. El token Supabase se creó en la cuenta CER, se probó y se guardó como secreto. Las primeras copias y el monitor en Actions pasaron. Falta verificar la recepción de notificaciones y renovar el token antes de su vencimiento de 90 días.
 
 La identidad age está fuera del repositorio, en Documents/CER-Recuperacion/cer-backup-identity.txt, con permisos privados. Custodiar otra copia segura/offline antes de depender de los backups. GitHub solo contiene su destinatario público.
 
@@ -64,11 +64,11 @@ En Settings → Secrets and variables → Actions, crear las variables de reposi
 | CER_BACKUP_ROTATION_ENABLED | false |
 | CER_RESTORE_TESTED | false |
 
-En `cer-backups`: guardar `CER_BACKUP_DATABASE_URL` obtenida en Supabase Connect, con TLS `sslmode=require` y contraseña correctamente codificada. Guardar solo la sección `[cer-drive]` de la configuración privada de rclone en `RCLONE_CONFIG_DRIVE`: type=drive, scope=drive.file y token JSON con refresh_token. Incluir obligatoriamente client_id y client_secret propios de CER. No incluir otras opciones o remotes. La ubicación local se consulta con `rclone config file`; copiar su contenido directamente a GitHub, sin enviarlo por chat.
+En `cer-backups`: guardar `CER_BACKUP_SUPABASE_TOKEN` limitado a Proyecto-CER, con Database Read-write y Connection Pooling Read. La CLI usa ese token para obtener credenciales SQL temporales. No es un permiso de solo lectura: el usuario aprobó expresamente su alcance. Vencimiento elegido: 90 días; renovar antes de que venza. Como alternativa se mantiene `CER_BACKUP_DATABASE_URL`, obtenida en Supabase Connect, con TLS `sslmode=require` y contraseña correctamente codificada. Guardar solo la sección `[cer-drive]` de la configuración privada de rclone en `RCLONE_CONFIG_DRIVE`: type=drive, scope=drive.file y token JSON con refresh_token. Incluir obligatoriamente client_id y client_secret propios de CER. No incluir otras opciones o remotes. La ubicación local se consulta con `rclone config file`; copiar su contenido directamente a GitHub, sin enviarlo por chat.
 
 En `cer-backups-monitor` y `cer-backup-rotation`: `RCLONE_CONFIG_DRIVE`. El destino se calcula automáticamente como `cer-drive:Backups CER`; no se usan secretos ni variables de R2. Para Drive personal esas configuraciones pueden corresponder al mismo OAuth; el control de borrado depende del environment protegido. No declarar aislamiento de credenciales que Google no ofrece.
 
-Para fotos, configurar el remote S3 `cer-source` del bucket privado `cer-evidence` y guardar **solo esa sección** en `RCLONE_CONFIG_STORAGE` del environment `cer-backups`. Definir `CER_STORAGE_REMOTE=cer-source:cer-evidence`. Las claves S3 generadas por Supabase son privilegiadas y omiten RLS; el script solo lee la fuente, pero eso no limita los permisos de la clave. No usar una clave privilegiada en la web. Las credenciales de Storage se obtienen privadamente en Supabase; su configuración y acceso todavía deben verificarse.
+Para archivos, configurar el remote S3 `cer-source` del bucket privado `cer-evidence` y guardar **solo esa sección** en `RCLONE_CONFIG_STORAGE` del environment `cer-backups`. Definir `CER_STORAGE_REMOTE=cer-source:cer-evidence`. El origen verificado usa la modalidad JWT documentada: referencia del proyecto, clave anon heredada y service_role como session_token. Esta última es privilegiada y omite RLS; el proceso solo lee la fuente, pero eso no limita los permisos de la clave. No usar una clave privilegiada en la web. La lectura, el respaldo cifrado y la recuperación local de archivos ya se verificaron.
 
 ### Ejemplo de fuente S3 (ingresar valores reales privadamente)
 
@@ -108,6 +108,6 @@ Los horarios preparados son 03:17 de Argentina para SQL, 03:47 para archivos y u
 6. Reconfigurar Auth, SMTP, URLs y funciones de ese entorno desde su configuración segura. Probar acceso, equipos, tareas, historial y permisos con cuentas de prueba. Restaurar datos no recupera automáticamente secretos ni la configuración de proveedores.
 7. Solo con evidencia de recuperación completa, marcar `CER_RESTORE_TESTED=true` y autorizar `CER_BACKUP_ROTATION_ENABLED=true`. Se conservarán 30 diarios y 12 mensuales, con borrado condicionado a verificar una copia reciente.
 
-No se realizó aún esta restauración. Ante pérdida total se recuperan base, objetos, código y configuración por separado. La pérdida posible abarca desde el snapshot recuperado hasta el incidente; con copias diarias puede acercarse a 24 horas, o más si hubo fallos. No prometer un plazo menor sin otra política de respaldo.
+La recuperación aislada del 27/11/2026 está documentada en QA_BACKUPS_2026-11-27.md, incluyendo sus requisitos de compatibilidad y límites. Ante pérdida total se recuperan base, objetos, código y configuración por separado. La pérdida posible abarca desde el snapshot recuperado hasta el incidente; con las copias diarias activas puede acercarse a 24 horas, o más si hubo fallos. No prometer un plazo menor sin otra política de respaldo.
 
 Referencias: [rclone Drive](https://rclone.org/drive/), [alcances de Google Drive](https://developers.google.com/workspace/drive/api/guides/api-specific-auth), [recuperación de Supabase](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore).

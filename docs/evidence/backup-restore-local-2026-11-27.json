@@ -1,0 +1,278 @@
+{
+  "checkedAt": "2026-11-27T16:18:40.695Z",
+  "sourceProject": "pnqsvmtmkceznoswpgfz",
+  "destination": "isolated-local/cer_restore_20261127",
+  "managedSchemaBootstrap": true,
+  "allCopyContentsMatch": true,
+  "tables": [
+    {
+      "table": "\"auth\".\"audit_log_entries\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"custom_oauth_providers\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"flow_state\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"users\"",
+      "rows": 4,
+      "restoredRows": 4,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"identities\"",
+      "rows": 4,
+      "restoredRows": 4,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"instances\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"oauth_clients\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"sessions\"",
+      "rows": 3,
+      "restoredRows": 3,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"mfa_amr_claims\"",
+      "rows": 3,
+      "restoredRows": 3,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"mfa_factors\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"mfa_challenges\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"mfa_recovery_code_sets\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"mfa_recovery_codes\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"oauth_authorizations\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"oauth_client_states\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"oauth_consents\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"one_time_tokens\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"refresh_tokens\"",
+      "rows": 3,
+      "restoredRows": 3,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"sso_providers\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"saml_providers\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"saml_relay_states\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"scim_tokens\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"scim_users\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"sso_domains\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"webauthn_challenges\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"auth\".\"webauthn_credentials\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"public\".\"cer_profiles\"",
+      "rows": 4,
+      "restoredRows": 4,
+      "contentMatches": true
+    },
+    {
+      "table": "\"cer_private\".\"operations\"",
+      "rows": 8,
+      "restoredRows": 8,
+      "contentMatches": true
+    },
+    {
+      "table": "\"public\".\"cer_modules\"",
+      "rows": 9,
+      "restoredRows": 9,
+      "contentMatches": true
+    },
+    {
+      "table": "\"public\".\"cer_equipment\"",
+      "rows": 1,
+      "restoredRows": 1,
+      "contentMatches": true
+    },
+    {
+      "table": "\"public\".\"cer_tasks\"",
+      "rows": 1,
+      "restoredRows": 1,
+      "contentMatches": true
+    },
+    {
+      "table": "\"public\".\"cer_records\"",
+      "rows": 4,
+      "restoredRows": 4,
+      "contentMatches": true
+    },
+    {
+      "table": "\"public\".\"cer_attachments\"",
+      "rows": 3,
+      "restoredRows": 3,
+      "contentMatches": true
+    },
+    {
+      "table": "\"public\".\"cer_audit_events\"",
+      "rows": 10,
+      "restoredRows": 10,
+      "contentMatches": true
+    },
+    {
+      "table": "\"public\".\"cer_settings\"",
+      "rows": 1,
+      "restoredRows": 1,
+      "contentMatches": true
+    },
+    {
+      "table": "\"public\".\"cer_training\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"storage\".\"buckets\"",
+      "rows": 1,
+      "restoredRows": 1,
+      "contentMatches": true
+    },
+    {
+      "table": "\"storage\".\"bucket_lifecycle_states\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"storage\".\"buckets_analytics\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"storage\".\"lifecycle_abandoned_artifacts\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"storage\".\"objects\"",
+      "rows": 1,
+      "restoredRows": 1,
+      "contentMatches": true
+    },
+    {
+      "table": "\"storage\".\"s3_multipart_uploads\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    },
+    {
+      "table": "\"storage\".\"s3_multipart_uploads_parts\"",
+      "rows": 0,
+      "restoredRows": 0,
+      "contentMatches": true
+    }
+  ],
+  "sourceModified": false,
+  "applicationLoginTested": true,
+  "storageBytesRestored": true,
+  "encryptedBackup": "CER-20261127T162042Z.tar.gz.age",
+  "driveBytesVerified": true,
+  "decryptionMatchesRestoredInput": true,
+  "rlsModuleIsolationVerified": true,
+  "anonymousDenied": true,
+  "localServicesOnly": true,
+  "privateStorageReadVerified": true,
+  "storageModuleIsolationVerified": true
+}
