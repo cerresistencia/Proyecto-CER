@@ -42,6 +42,8 @@ jobs:
       - run: node scripts/backups/backup.mjs generate
         env:
           CER_BACKUP_DATABASE_URL: ${{ secrets.CER_BACKUP_DATABASE_URL }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.CER_BACKUP_SUPABASE_TOKEN }}
+          SUPABASE_TELEMETRY_DISABLED: '1'
       - name: Limpiar credenciales temporales
         if: always()
         run: rm -f -- "$RCLONE_CONFIG"
