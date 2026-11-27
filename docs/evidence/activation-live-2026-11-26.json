@@ -1,0 +1,25 @@
+{
+  "executedAt": "2026-11-26T16:23:35.580Z",
+  "project": "pnqsvmtmkceznoswpgfz",
+  "prefix": "qa-activation-d24b98bf",
+  "result": "OK",
+  "checks": {
+    "loginWithRealAuth": true,
+    "customFormEquipmentAndSchedule": true,
+    "moduleIsolationAndNoPrivilegeEscalation": true,
+    "serverCompressionAndExactPrivateDownload": true,
+    "privateStorageAndModuleIsolation": true,
+    "authorshipIdempotencyAndCrossSessionPersistence": true,
+    "ownCorrectionAndForeignRecordDenied": true,
+    "voidReopensAndRedoClosesSingleControl": true,
+    "concurrentWritesPreventOverwrite": true,
+    "noDirectRecordDeletion": true,
+    "signoutAndAnonymousDenied": true
+  },
+  "fixturesPreserved": true,
+  "file": {
+    "originalBytes": 78000,
+    "storedBytes": 549,
+    "sourceSha256": "88f0db3fd377d9a1194843cba8604b45269b6a41e839bf438e3b95fef5401ff0"
+  }
+}

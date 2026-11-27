@@ -13,6 +13,8 @@ before(async()=>{
  await db.exec("create function public.rls_auto_enable() returns event_trigger language plpgsql security definer as $$begin end$$;");
  await db.exec(await readFile(new URL('../supabase/migrations/20261102194118_security_validation.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('../supabase/migrations/20261105174159_maintenance_administration.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../supabase/migrations/20261125191527_client_requested_workflows.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../supabase/migrations/20261125192733_evidence_files_storage.sql',import.meta.url),'utf8'));
  await db.query(`insert into auth.users values($1,'admin@example.test'),($2,'nurse@example.test'),($3,'inactive@example.test')`,[admin,nurse,inactive]);
  await db.query(`insert into cer_profiles(id,name,email,role,modules,active) values($1,'Admin','admin@example.test','Administrador','{}',true),($2,'Nurse','nurse@example.test','Enfermería',array['generator'],true),($3,'Inactive','inactive@example.test','Enfermería',array['generator'],false)`,[admin,nurse,inactive]);
 });
@@ -44,14 +46,13 @@ test('idempotencia, duplicados y conflicto optimista',async()=>{
  await assert.rejects(()=>apply(admin,[equipment('CONFLICT','generator')],{revision:rev}),error=>error.code==='PT409' && /VERSION_CONFLICT/.test(error.message));
  assert.equal((await db.query(`select count(*)::int n from cer_records where id='r2'`)).rows[0].n,1);
 });
-test('rectificar y anular preserva originales; enfermería no puede rectificar',async()=>{
+test('enfermería rectifica sus registros y conserva las versiones e historial',async()=>{
  const correction={...record('r1-rev2',{supersedesId:'r1'}),duplicateApproved:true};
- await assert.rejects(()=>apply(nurse,[correction]),/ADMIN_REQUIRED/);
  // Una revisión conserva el contrato original aunque cambie el catálogo.
  const original=(await db.query(`select definition from cer_modules where id='generator'`)).rows[0].definition;
  const changed=structuredClone(original);changed.sections[0].fields.push({id:'new-field',label:'Nuevo campo',type:'text'});
  await db.query(`update cer_modules set definition=$1 where id='generator'`,[JSON.stringify(changed)]);
- await apply(admin,[correction]);
+ await apply(nurse,[correction]);
  assert.deepEqual((await db.query(`select form_definition from cer_records where id='r1-rev2'`)).rows[0].form_definition,original);
  await db.query(`update cer_modules set definition=$1 where id='generator'`,[JSON.stringify(original)]);
  assert.equal((await db.query(`select status from cer_records where id='r1'`)).rows[0].status,'superseded');
@@ -143,7 +144,7 @@ test('la función automática de RLS conserva su dueño pero no se ofrece como R
 const customModule='custom-00000000-0000-4000-8000-000000000004';
 const operator='00000000-0000-4000-8000-000000000004';
 test('módulos: solo admin crea, plantilla validada y responsable con acceso al módulo',async()=>{
- const command={kind:'module',data:{id:customModule,name:'Climatización de prueba',description:'Mantenimiento general',frequency:'Mensual',sections:[],responsibleId:admin}};
+ const command={kind:'module',data:{id:customModule,name:'Climatización de prueba',description:'Mantenimiento general',frequency:'Mensual',sections:[{title:'Registro de intervención',fields:[{id:'work',label:'Trabajo realizado',type:'text'}]}],responsibleId:admin}};
  await assert.rejects(()=>apply(nurse,[command]),/ADMIN_REQUIRED/);
  await apply(admin,[command]);
  const saved=(await db.query('select definition from cer_modules where id=$1',[customModule])).rows[0].definition;
@@ -176,4 +177,93 @@ test('cancelaciones: una fecha mantiene recurrencia, autoría, idempotencia y re
  saved=(await db.query('select data from cer_tasks where id=$1',[task.id])).rows[0];assert.equal(saved.data.active,false);
  assert.equal((await db.query("select count(*)::int n from cer_records where id='custom-completed'")).rows[0].n,1);
  assert.equal((await db.query("select count(*)::int n from cer_audit_events where entity_id=$1 and action='task.cancelled'",[task.id])).rows[0].n,3);
+});
+
+test('autoría: enfermería no edita ni anula registros ajenos, ni actúa sin acceso al módulo',async()=>{
+ await apply(admin,[record('admin-owned',{date:'2026-06-01'})]);
+ await assert.rejects(()=>apply(nurse,[record('stolen-correction',{date:'2026-06-01',supersedesId:'admin-owned'})]),/RECORD_FORBIDDEN/);
+ await assert.rejects(()=>apply(nurse,[{kind:'void',data:{id:'admin-owned',voidReason:'Intento de anular un registro ajeno'}}]),/RECORD_FORBIDDEN/);
+ await apply(nurse,[record('nurse-owned',{date:'2026-06-02'})]);
+ await db.query("update cer_profiles set modules=array['loop'] where id=$1",[nurse]);
+ await assert.rejects(()=>apply(nurse,[{kind:'void',data:{id:'nurse-owned',voidReason:'No conserva acceso a este módulo'}}]),/RECORD_FORBIDDEN/);
+ await db.query("update cer_profiles set modules=array['generator'] where id=$1",[nurse]);
+ await apply(nurse,[{kind:'void',data:{id:'nurse-owned',voidReason:'Se cargó un control por equivocación'}}]);
+ await assert.rejects(()=>apply(nurse,[record('after-void',{date:'2026-06-02',supersedesId:'nurse-owned'})]),/RECORD_NOT_CURRENT/);
+});
+
+test('anular reabre solo su fecha prevista y rehacerla conserva los vencimientos posteriores',async()=>{
+ const task={id:'reopen-monthly',title:'Mensual para reabrir',module:'generator',equipmentId:'GE',assignedTo:nurse,frequency:'Mensual',due:'2026-07-01',scheduleBasis:'planned',active:true,notes:''};
+ await apply(admin,[{kind:'task',data:task}]);
+ await apply(nurse,[record('reopen-july',{date:'2026-07-03',taskId:task.id,scheduledFor:'2026-07-01'})]);
+ await apply(nurse,[record('reopen-august',{date:'2026-08-01',taskId:task.id,scheduledFor:'2026-08-01'})]);
+ const command={kind:'void',data:{id:'reopen-july',voidReason:'Registro con error que debe rehacerse'}};
+ const revision=(await db.query('select revision from cer_settings')).rows[0].revision,op=crypto.randomUUID();
+ await apply(nurse,[command],{op,revision});await apply(nurse,[command],{op,revision});
+ let saved=(await db.query('select due::text due,data from cer_tasks where id=$1',[task.id])).rows[0];
+ assert.equal(saved.due,'2026-09-01');assert.deepEqual(saved.data.reopenedDates,['2026-07-01']);
+ const snapshot=(await asUser(nurse,'select cer_workspace() data'))[0].data;
+ assert.equal(snapshot.records.find(r=>r.id==='reopen-july').scheduledFor,'2026-07-01');
+ await apply(nurse,[record('redone-july',{date:'2026-08-04',taskId:task.id,scheduledFor:'2026-07-01'})]);
+ saved=(await db.query('select due::text due,data from cer_tasks where id=$1',[task.id])).rows[0];
+ assert.equal(saved.due,'2026-09-01');assert.deepEqual(saved.data.reopenedDates,[]);
+ assert.equal((await db.query("select status from cer_records where id='reopen-august'")).rows[0].status,'active');
+ await assert.rejects(()=>apply(nurse,[record('redo-twice',{date:'2026-08-05',taskId:task.id,scheduledFor:'2026-07-01'})]),/INVALID_SCHEDULE/);
+});
+
+test('un control único vuelve a pendientes al anular y puede completarse nuevamente o cancelarse',async()=>{
+ const task={id:'reopen-once',title:'Único para reabrir',module:'generator',equipmentId:'GE',assignedTo:nurse,frequency:'Única',due:'2026-09-02',active:true,notes:''};
+ await apply(admin,[{kind:'task',data:task}]);
+ await apply(nurse,[record('once-original',{date:task.due,taskId:task.id})]);
+ await apply(nurse,[{kind:'void',data:{id:'once-original',voidReason:'Rehacer por error en la carga original'}}]);
+ let saved=(await db.query('select data from cer_tasks where id=$1',[task.id])).rows[0].data;
+ assert.equal(saved.active,false);assert.deepEqual(saved.reopenedDates,[task.due]);
+ await apply(nurse,[record('once-redone',{date:'2026-09-03',taskId:task.id,scheduledFor:task.due})]);
+ await apply(nurse,[{kind:'void',data:{id:'once-redone',voidReason:'Debe cancelarse por retiro del equipo'}}]);
+ await apply(admin,[{kind:'cancel-task',data:{id:task.id,date:task.due,scope:'date',reason:'Retiro definitivo del equipo único'}}]);
+ saved=(await db.query('select data from cer_tasks where id=$1',[task.id])).rows[0].data;
+ assert.deepEqual(saved.reopenedDates,[]);assert.equal(saved.active,false);
+ await assert.rejects(()=>apply(nurse,[record('once-cancelled',{date:'2026-09-04',taskId:task.id,scheduledFor:task.due})]),/TASK_INACTIVE|CONTROL_CANCELLED/);
+});
+
+test('los formularios configurables se validan en servidor y conservan la versión histórica',async()=>{
+ const sections=[{title:'Lecturas',fields:[{id:'reading',label:'Voltaje',type:'number',unit:'V'}]}];
+ const current=(await db.query('select definition from cer_modules where id=$1',[customModule])).rows[0].definition;
+ await apply(admin,[{kind:'module',data:{...current,sections}}]);
+ for(const invalid of [[],[{title:'',fields:sections[0].fields}],[{title:'Duplicados',fields:[...sections[0].fields,...sections[0].fields]}],[{title:'Tipo inválido',fields:[{id:'code',label:'Campo',type:'script'}]}]])await assert.rejects(()=>apply(admin,[{kind:'module',data:{...current,sections:invalid}}]),/INVALID_FORM_DEFINITION/);
+ const customRecord=record('form-original',{module:customModule,equipmentId:'CUSTOM-EQ',date:'2026-10-01',values:{reading:'220'}});
+ await assert.rejects(()=>apply(operator,[{...customRecord,data:{...customRecord.data,values:{}}}]),/REQUIRED_FIELD/);
+ await apply(operator,[customRecord]);
+ await apply(admin,[{kind:'module',data:{...current,sections:[{title:'Nuevo',fields:[{id:'new-reading',label:'Nueva lectura',type:'text'}]}]}}]);
+ await apply(admin,[{...customRecord,data:{...customRecord.data,id:'form-corrected',supersedesId:'form-original',values:{reading:'221'}}}]);
+ assert.deepEqual((await db.query("select form_definition->'sections' sections from cer_records where id='form-corrected'")).rows[0].sections,sections);
+});
+
+test('adjuntos generales permanecen privados y su compresión se deriva del formato almacenado',async()=>{
+ const path=`generator/${nurse}/files/notes-file-v1.gz`;
+ await db.query('insert into storage.objects values($1,$2)',['cer-evidence',path]);
+ await apply(nurse,[record('document-record',{date:'2026-10-02',photos:[{storagePath:path,name:'informe.txt',type:'application/gzip',compression:'forged'}]})]);
+ const workspace=(await asUser(nurse,'select cer_workspace() data'))[0].data;
+ assert.equal(workspace.records.find(r=>r.id==='document-record').photos[0].compression,'gzip');
+ await assert.rejects(()=>apply(nurse,[record('forged-photo',{date:'2026-10-03',photos:[{storagePath:path,name:'fake.webp',type:'image/webp'}]})]),/INVALID_ATTACHMENT/);
+ await assert.rejects(()=>apply(nurse,[record('forged-format',{date:'2026-10-04',photos:[{storagePath:path,name:'fake.html',type:'text/html'}]})]),/check constraint/);
+});
+
+test('cancelar una programación impide que la anulación de un registro reabra fechas canceladas',async()=>{
+ const task={id:'reopen-cancelled',title:'Mensual retirado',module:'generator',equipmentId:'GE',assignedTo:nurse,frequency:'Mensual',due:'2026-05-01',scheduleBasis:'planned',active:true,notes:''};
+ await apply(admin,[{kind:'task',data:task}]);
+ await apply(nurse,[record('cancelled-plan-record',{date:'2026-05-01',taskId:task.id})]);
+ await apply(admin,[{kind:'cancel-task',data:{id:task.id,date:'2026-06-01',scope:'series',reason:'Retiro del programa a partir de junio'}}]);
+ await apply(nurse,[{kind:'void',data:{id:'cancelled-plan-record',voidReason:'Debe rehacerse el mantenimiento de mayo'}}]);
+ let saved=(await db.query('select data from cer_tasks where id=$1',[task.id])).rows[0].data;
+ assert.deepEqual(saved.reopenedDates,['2026-05-01']);
+ await apply(admin,[{kind:'cancel-task',data:{id:task.id,date:'2026-05-01',scope:'date',reason:'Se da de baja también el pendiente de mayo'}}]);
+ saved=(await db.query('select data from cer_tasks where id=$1',[task.id])).rows[0].data;
+ assert.deepEqual(saved.reopenedDates,[]);assert.equal(saved.active,false);assert.equal(saved.cancelledFrom,'2026-06-01');
+});
+
+test('Operador conserva sus permisos originales y no puede rectificar o anular ni siquiera sus registros',async()=>{
+ const command=record('operator-own',{module:customModule,equipmentId:'CUSTOM-EQ',date:'2026-11-01',values:{'new-reading':'Prueba'}});
+ await apply(operator,[command]);
+ await assert.rejects(()=>apply(operator,[{kind:'void',data:{id:'operator-own',voidReason:'No posee el permiso de Enfermería'}}]),/RECORD_FORBIDDEN/);
+ await assert.rejects(()=>apply(operator,[{...command,data:{...command.data,id:'operator-correction',supersedesId:'operator-own'}}]),/RECORD_FORBIDDEN/);
 });
