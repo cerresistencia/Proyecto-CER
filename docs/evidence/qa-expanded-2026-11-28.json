@@ -102,5 +102,16 @@
     "googleVerificationBlocked": true,
     "userConstraint": "Do not request SMS or phone confirmation from CER owner overnight; email only"
   },
-  "stateAfterTests": "Only Gael, eight unchanged modules, operational tables and private storage empty"
+  "stateAfterTests": "Only Gael, eight unchanged modules, operational tables and private storage empty",
+  "cleanStateBackups": {
+    "sql": {
+      "run": "46115236442",
+      "conclusion": "success"
+    },
+    "storage": {
+      "run": "46115238721",
+      "conclusion": "success"
+    }
+  },
+  "auditDocumentationCommit": "f4a2d62"
 }

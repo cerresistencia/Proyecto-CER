@@ -26,7 +26,7 @@ Commit `b55ea80`, despliegue Vercel `HGAPuNxSMioYGH6UsYVJoAHuPV1P`, estado succe
 
 Retirados únicamente los fixtures de esta auditoría: cuatro cuentas, un módulo técnico, diez equipos sintéticos, dos tareas, siete versiones de registros, una capacitación y su archivo privado de prueba. Solo queda Gael; ocho módulos, formularios idénticos a los iniciales; cero equipos, tareas, registros, capacitaciones, adjuntos u objetos de prueba. La transacción de limpieza incluyó controles de alcance y huella de definiciones.
 
-Las copias SQL `46114212667` y archivos `46114215033` anteriores a limpiar finalizaron correctamente. Las copias limpias posteriores se registran en la evidencia final cuando terminen. Recuperación aislada anterior: `QA_BACKUPS_2026-11-27.md`; no se repitió una restauración completa durante esta ampliación.
+Las copias SQL `46114212667` y archivos `46114215033` anteriores a limpiar finalizaron correctamente. Las copias limpias posteriores SQL [46115236442](https://github.com/cerresistencia/Proyecto-CER/actions/runs/46115236442) y archivos [46115238721](https://github.com/cerresistencia/Proyecto-CER/actions/runs/46115238721) finalizaron ambas con success. Recuperación aislada anterior: `QA_BACKUPS_2026-11-27.md`; no se repitió una restauración completa durante esta ampliación.
 
 ## Pendiente real
 
