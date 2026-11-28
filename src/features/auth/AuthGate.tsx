@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { supabase } from '../../infrastructure/supabase/client';
+import { authCallback, supabase } from '../../infrastructure/supabase/client';
 import { Field, Icon } from '../../components';
 
 export function AuthGate({ children }: { children: ReactNode }) {
@@ -9,7 +9,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [recovery, setRecovery] = useState(false);
+  const [recovery, setRecovery] = useState(authCallback.recovery);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -23,7 +23,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
       setLoading(false);
     });
     supabase!.auth.getUser().then(({ data }) => {
-      if (active) { setUser(data.user); setLoading(false); }
+      if (active) {
+        setUser(data.user); setLoading(false);
+        if (!data.user && authCallback.isCallback) setError('El enlace venció o ya fue utilizado. Pedí a Administración un nuevo enlace de acceso.');
+      }
     }).catch(() => {
       if (active) { setLoading(false); setError('No se pudo verificar la sesión. Revisá tu conexión.'); }
     });

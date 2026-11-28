@@ -1,11 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
+import { authCallbackFromUrl } from './authCallback';
 const env = (import.meta as ImportMeta & { env: Record<string, string | undefined> }).env;
 export const backendMode = env.VITE_DATA_MODE ?? 'demo';
 if (!['demo','supabase'].includes(backendMode)) throw new Error('VITE_DATA_MODE debe ser demo o supabase.');
 const url=env.VITE_SUPABASE_URL, key=env.VITE_SUPABASE_PUBLISHABLE_KEY;
 if(backendMode==='supabase' && (!url || !key))throw new Error('Falta configurar Supabase. No se habilitarán datos de demostración.');
 if(key && !key.startsWith('sb_publishable_'))throw new Error('Usá una clave publishable para el navegador.');
-export const supabase=backendMode==='supabase' && url && key ? createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}}) : null;
+export const authCallback = authCallbackFromUrl(typeof window === 'undefined' ? '' : window.location.href);
+export const supabase=backendMode==='supabase' && url && key ? createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:authCallback.flowType}}) : null;
 export function backendMessage(error:unknown):string {
  const message=error && typeof error==='object' && 'message' in error ? String(error.message) : '';
  const code=error && typeof error==='object' && 'code' in error ? String(error.code) : '';

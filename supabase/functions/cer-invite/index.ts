@@ -19,7 +19,13 @@ Deno.serve(async(request:Request)=>{
   if(!input || typeof input.name!=='string' || input.name.trim().length<2 || input.name.trim().length>150 || typeof input.email!=='string' || input.email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email) || typeof input.role!=='string' || !['Administrador','Enfermería','Operador'].includes(input.role) || !Array.isArray(input.modules) || input.modules.length>300 || input.modules.some((m:unknown)=>typeof m!=='string' || !modules.includes(m)) || (input.role!=='Administrador' && !input.modules.length))return response(400,'Revisá los datos.');
   const admin=createClient(url,secret,{auth:{persistSession:false}});
   const {data:invited,error}=await admin.auth.admin.inviteUserByEmail(input.email.trim().toLowerCase(),{redirectTo:`${origin}/auth/callback`,data:{must_change_password:true}});
-  if(error || !invited.user)return response(409,'No se pudo invitar ese correo. Revisá si ya tiene una cuenta.');
+  if(error){
+   if(error.code==='email_address_not_authorized')return response(503,'El servicio de correo del centro todavía no permite invitar a esa dirección. Contactá a Administración para completar la configuración.');
+   if(error.status===429 || ['over_email_send_rate_limit','over_request_rate_limit'].includes(error.code??''))return response(429,'Se alcanzó el límite de invitaciones. Esperá unos minutos antes de volver a intentar.');
+   if(['email_exists','user_already_exists'].includes(error.code??''))return response(409,'Ese correo ya tiene una cuenta. Revisá su perfil antes de volver a invitarlo.');
+   return response(503,'No se pudo enviar la invitación. Conservá los datos y consultá a Administración para revisar el servicio de correo.');
+  }
+  if(!invited.user)return response(503,'No se pudo confirmar la invitación. Consultá a Administración antes de volver a enviarla.');
   const operationId=crypto.randomUUID();
   // Reintentar solo un conflicto conocido; la invitación no se repite.
   for(let attempt=0;attempt<2;attempt++){

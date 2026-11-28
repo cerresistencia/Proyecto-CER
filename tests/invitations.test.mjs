@@ -9,10 +9,10 @@ const source=helper+'\n'+readFileSync('supabase/functions/cer-invite/index.ts','
 const javascript=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
 const origin='https://cer-preview.example.test';
 const input={name:'Enfermería de prueba',email:'nurse@example.test',role:'Enfermería',modules:['generator']};
-function service({signedIn=true,role='Administrador',active=true,conflicts=0,inviteFails=false,saveFails=false}={}){
+function service({signedIn=true,role='Administrador',active=true,conflicts=0,inviteFails=false,inviteError={},saveFails=false}={}){
  let handler,invitations=0,saves=0;
  const caller={auth:{getUser:async()=>({data:{user:signedIn?{id:'admin-id'}:null},error:signedIn?null:{}})},from:table=>table==='cer_modules'?{select:async()=>({data:[{id:'generator'},{id:'custom-00000000-0000-4000-8000-000000000004'}],error:null})}:({select:()=>({eq:()=>({single:async()=>({data:{role,active}})}),single:async()=>({data:{revision:1}})})}),rpc:async()=>{saves++;return {error:conflicts-- >0?{code:'PT409'}:saveFails?{code:'42501'}:null};}};
- const admin={auth:{admin:{inviteUserByEmail:async()=>{invitations++;return inviteFails?{error:{},data:{}}:{data:{user:{id:'nurse-id'}}};}}}};
+ const admin={auth:{admin:{inviteUserByEmail:async()=>{invitations++;return inviteFails?{error:inviteError,data:{}}:{data:{user:{id:'nurse-id'}}};}}}};
  vm.runInNewContext(javascript,{Deno:{env:{get:key=>key==='APP_ORIGIN'?origin:key==='SUPABASE_SERVICE_ROLE_KEY'?'server-only':'public'},serve:fn=>{handler=fn;}},createClient:(_url,key)=>key==='server-only'?admin:caller,Request,Response,crypto,TextDecoder,Uint8Array});
  return {invoke:(body=input,extra={})=>handler(new Request(origin,{method:'POST',headers:{origin,'Content-Type':'application/json',...extra.headers},body:typeof body==='string'?body:JSON.stringify(body)})),counts:()=>({invitations,saves})};
 }
@@ -42,4 +42,17 @@ test('invitaciones: rechaza solicitudes grandes, multibyte y tipos falsos antes 
 });
 test('invitaciones: admite un operador con acceso a un módulo del catálogo dinámico',async()=>{
  const s=service();const response=await s.invoke({...input,role:'Operador',modules:['custom-00000000-0000-4000-8000-000000000004']});assert.equal(response.status,200);assert.equal(s.counts().invitations,1);
+});
+test('invitaciones: distingue correo sin configurar, límites, cuenta existente y fallo del proveedor sin crear perfiles',async()=>{
+ for(const [inviteError,status,message] of [
+  [{code:'email_address_not_authorized'},503,/servicio de correo del centro/],
+  [{code:'over_email_send_rate_limit'},429,/límite de invitaciones/],
+  [{status:429},429,/límite de invitaciones/],
+  [{code:'email_exists'},409,/ya tiene una cuenta/],
+  [{code:'user_already_exists'},409,/ya tiene una cuenta/],
+  [{status:500,message:'sensitive provider configuration'},503,/No se pudo enviar/],
+ ]){
+  const s=service({inviteFails:true,inviteError}),result=await s.invoke(),body=await result.json();
+  assert.equal(result.status,status);assert.match(body.message,message);assert.doesNotMatch(body.message,/sensitive provider configuration/);assert.deepEqual(s.counts(),{invitations:1,saves:0});
+ }
 });
