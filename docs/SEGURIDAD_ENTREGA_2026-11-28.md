@@ -14,3 +14,8 @@ Revisión acotada a los cambios publicados, configuración de acceso y limpieza.
 Riesgos y operación: la contraseña temporal elegida es predecible; Gael debe sustituirla en el primer ingreso. No se probó recepción de correo externo. Adjuntos sin análisis antimalware. Custodiar la identidad age fuera de Git y revisar vencimiento de credenciales, capacidad de Drive y responsables de alertas. No se declara ausencia total de vulnerabilidades.
 
 Evidencias: `evidence/production-readiness-2026-11-28.json`, `evidence/production-cleanup-2026-11-28.json`, `evidence/activation-live-2026-11-26.json`.
+
+
+## Ampliación posterior de la auditoría
+
+Ver [auditoría ampliada](AUDITORIA_ENTREGA_2026-11-28.md), que actualiza las comprobaciones a 108 pruebas, documenta la corrección del callback de recuperación y de errores de invitaciones, y conserva como pendiente real el correo saliente para personal y alertas. El correo de recuperación a CER fue recibido; el enlace y guardado de nueva contraseña se probaron con una cuenta técnica. Gael conserva su configuración inicial. La limpieza ampliada retiró exclusivamente los nuevos fixtures y comparó las ocho definiciones originales.

@@ -13,7 +13,7 @@ Gael es administrador con `cerresistencia@gmail.com`. Ingresar con la contraseñ
 1. Desde Administración → Personas y permisos → Agregar integrante, ingresar nombre y correo individual.
 2. Elegir Enfermería y habilitar los módulos que corresponda. Si todos realizan todos los controles, habilitar los mismos módulos a cada uno.
 3. Cada persona acepta su invitación y configura su contraseña. Enfermería es un rol compartido, no una contraseña común.
-4. Comprobar la recepción de la primera invitación antes de incorporar al resto. La función está desplegada; esta entrega no acredita recepción de correo en una casilla externa.
+4. Comprobar la recepción de la primera invitación antes de incorporar al resto. La función está desplegada, pero el SMTP propio sigue sin configurar: no se acredita incorporación por correo de personas externas. Completar [activación de correo](ACTIVACION_CORREO_CER.md) antes del alta del personal.
 5. No dar rol Administrador por comodidad.
 
 ## Administrar permisos

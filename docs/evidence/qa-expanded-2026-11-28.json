@@ -1,0 +1,106 @@
+{
+  "checkedAt": "2026-11-28",
+  "productionCommit": "b55ea80",
+  "deployment": "HGAPuNxSMioYGH6UsYVJoAHuPV1P",
+  "tests": {
+    "vitest": 51,
+    "node": 57,
+    "total": 108,
+    "build": "passed",
+    "npmAuditProductionVulnerabilities": 0
+  },
+  "browserChecks": {
+    "nestedEquipmentCreationPreservesPlanningDraft": true,
+    "plannedControlSavedThroughUi": true,
+    "networkFailurePreservesDraftAndRetryPersists": true,
+    "calendarShowsCompletedControl": true,
+    "annualProgramDownloadValidXlsx": true,
+    "recordExportValidXlsx": true,
+    "filteredExportContainsOnlySelectedEquipment": true,
+    "ownCorrectionPreservesHistory": true,
+    "voidReopensScheduledControl": true,
+    "sixCharacterPasswordSavedThroughUi": true,
+    "oldPasswordRejectedAfterChange": true,
+    "mobileNurseRecordSaved": true,
+    "mobileNoHorizontalOverflowAt390": true,
+    "restrictedModuleEquipmentHidden": true,
+    "restrictedTrainingAdminDenied": true,
+    "trainingDraftPrivate": true,
+    "trainingPublicationVisible": true,
+    "trainingUnpublicationWorks": true,
+    "httpTrainingLinkRejected": true,
+    "customFormEditorSavedAndRendered": true,
+    "sevenHistoricalRecordFormSnapshotsPreserved": true,
+    "modalKeyboardFocusContained": true,
+    "escapeClosesCleanForm": true,
+    "recoveryLinkPasswordSaveAfterFix": true,
+    "expiredRecoveryLinkExplained": true,
+    "gaelInitialAccessPreserved": true
+  },
+  "builtinForms": [
+    {
+      "id": "generator",
+      "fields": 14,
+      "mandatory": 13,
+      "emptySubmissionBlocked": true
+    },
+    {
+      "id": "osmosis",
+      "fields": 19,
+      "mandatory": 7,
+      "emptySubmissionBlocked": true
+    },
+    {
+      "id": "loop",
+      "fields": 14,
+      "mandatory": 6,
+      "emptySubmissionBlocked": true
+    },
+    {
+      "id": "crash",
+      "fields": 2,
+      "mandatory": 1,
+      "emptySubmissionBlocked": true
+    },
+    {
+      "id": "fumigation",
+      "fields": 2,
+      "mandatory": 1,
+      "emptySubmissionBlocked": true
+    },
+    {
+      "id": "electrical",
+      "fields": 2,
+      "mandatory": 1,
+      "emptySubmissionBlocked": true
+    },
+    {
+      "id": "rooms",
+      "fields": 2,
+      "mandatory": 1,
+      "emptySubmissionBlocked": true
+    },
+    {
+      "id": "general",
+      "fields": 2,
+      "mandatory": 1,
+      "emptySubmissionBlocked": true
+    }
+  ],
+  "advisors": {
+    "errors": 0,
+    "warnings": [
+      "Leaked password protection disabled",
+      "Multiple permissive training SELECT policies; equivalent authorized OR behavior, performance advisory"
+    ]
+  },
+  "mail": {
+    "recoveryReceiptConfirmedByUserScreenshot": true,
+    "externalStaffInvitationsNotVerified": true,
+    "customSmtpConfigured": false,
+    "backupEmailAlertsConfigured": false,
+    "googleVerificationBlocked": true,
+    "userConstraint": "Do not request SMS or phone confirmation from CER owner overnight; email only"
+  },
+  "stateAfterTests": "Only Gael, eight unchanged modules, operational tables and private storage empty"
+}

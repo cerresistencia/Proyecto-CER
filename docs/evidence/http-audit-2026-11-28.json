@@ -1,0 +1,15 @@
+{
+  "checkedAt": "2026-11-28T05:55:21.054Z",
+  "httpStatus": 200,
+  "https": true,
+  "headers": {
+    "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://*.supabase.co; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+    "x-frame-options": "DENY",
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "permissions-policy": "camera=(), microphone=(), geolocation=()"
+  },
+  "secretKeyPatternsInLocalBundle": false,
+  "supabasePublicEndpointPresent": true,
+  "externalScriptTags": []
+}

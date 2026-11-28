@@ -18,3 +18,8 @@ Resultado: verificaciones ejecutadas aprobadas; producción conectada y limpia. 
 Pruebas pendientes: recepción real de invitación y notificaciones por correo; guardado de la contraseña definitiva por Gael. Las cuentas técnicas se eliminaron después de las pruebas autorizadas. Capturas finales locales en `output/playwright/cer-release-2026-11-27/`.
 
 Modern Web Guidance: se consultaron `forms` y `validate-input-after-interaction`; el cambio usa validación nativa, indicación persistente de longitud y autocompletado de nueva contraseña. No se añadió validación paralela innecesaria.
+
+
+## Ampliación posterior de la auditoría
+
+Ver [auditoría ampliada](AUDITORIA_ENTREGA_2026-11-28.md), que actualiza las comprobaciones a 108 pruebas, documenta la corrección del callback de recuperación y de errores de invitaciones, y conserva como pendiente real el correo saliente para personal y alertas. El correo de recuperación a CER fue recibido; el enlace y guardado de nueva contraseña se probaron con una cuenta técnica. Gael conserva su configuración inicial. La limpieza ampliada retiró exclusivamente los nuevos fixtures y comparó las ocho definiciones originales.

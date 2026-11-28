@@ -1,6 +1,8 @@
 # Entrega CER · 28/11/2026
 
-La aplicación está publicada en https://proyecto-cer.vercel.app con autenticación y persistencia real en Supabase. Versión funcional comprobada: `7622f52`; incluye los cambios del cliente publicados desde `88fabaf`.
+La aplicación está publicada en https://proyecto-cer.vercel.app con autenticación y persistencia real en Supabase. Versión funcional comprobada: `b55ea80`, despliegue `HGAPuNxSMioYGH6UsYVJoAHuPV1P`; incluye los cambios del cliente y las correcciones de recuperación e invitaciones de la auditoría ampliada.
+
+**Estado de entrega:** mantenimiento y acceso de Gael comprobados. La entrega completa al personal sigue pendiente de configurar correo saliente para invitaciones y alertas. La recepción del correo de recuperación a CER fue confirmada por el usuario; no acredita envío a direcciones externas. Ver [auditoría ampliada](AUDITORIA_ENTREGA_2026-11-28.md).
 
 ## Acceso y comienzo de operación
 
@@ -16,7 +18,7 @@ Rectificación y anulación de registros propios con historial, reapertura del c
 
 ## Comprobaciones
 
-104 pruebas automatizadas aprobadas (48 Vitest y 56 Node); compilación TypeScript/Vite aprobada. Comprobados inicio de sesión real, acceso administrativo con cuenta técnica antes de su eliminación, configuración inicial de Gael, validación de seis caracteres, cierre de sesión y biblioteca pública. Vista móvil de 390 px sin desbordamiento. Las verificaciones conectadas comprobaron permisos, persistencia, historial, archivos y concurrencia. Ver auditorías separadas de [QA](QA_ENTREGA_2026-11-28.md) y [seguridad](SEGURIDAD_ENTREGA_2026-11-28.md).
+108 pruebas automatizadas aprobadas (51 Vitest y 57 Node); compilación TypeScript/Vite aprobada. Comprobados inicio de sesión real, acceso administrativo con cuenta técnica antes de su eliminación, configuración inicial de Gael, validación de seis caracteres, cierre de sesión y biblioteca pública. Vista móvil de 390 px sin desbordamiento. Las verificaciones conectadas comprobaron permisos, persistencia, historial, archivos y concurrencia. Ver auditorías separadas de [QA](QA_ENTREGA_2026-11-28.md) y [seguridad](SEGURIDAD_ENTREGA_2026-11-28.md).
 
 ## Respaldos
 
@@ -26,7 +28,7 @@ Estado limpio: SQL [46112326804](https://github.com/cerresistencia/Proyecto-CER/
 
 ## Límites comprobados
 
-No se cambió la contraseña definitiva de Gael para preservar su primer acceso. No se enviaron invitaciones a terceros ni se acreditó recepción de correos o alertas en una casilla externa. El análisis antimalware de adjuntos y la supervisión central de errores no están implementados. Build mantiene una advertencia no bloqueante por tamaño de un paquete. No se declara ausencia total de errores.
+No se cambió la contraseña definitiva de Gael para preservar su primer acceso. No se enviaron invitaciones a terceros ni alertas de respaldo: falta configurar el remitente SMTP. El correo de recuperación a CER sí fue recibido y confirmado por captura del usuario. La recuperación completa con enlace y nueva contraseña fue comprobada en una cuenta técnica, sin modificar Gael. El análisis antimalware de adjuntos y la supervisión central de errores no están implementados. Build mantiene una advertencia no bloqueante por tamaño de un paquete. No se declara ausencia total de errores.
 
 ## Evidencia
 

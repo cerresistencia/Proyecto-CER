@@ -1,0 +1,61 @@
+{
+  "executedAt": "2026-11-28T06:03:52.562Z",
+  "prefix": "qa-activation-75ecf1af",
+  "project": "pnqsvmtmkceznoswpgfz",
+  "moduleFingerprintBefore": "0fecb721d1e0e99dcc60b683bc2cda84",
+  "scope": {
+    "equipment": [
+      "equipment-393e3f9b-f765-480d-a05a-7d4b2742831b",
+      "qa-activation-75ecf1af-builtin-crash",
+      "qa-activation-75ecf1af-builtin-electrical",
+      "qa-activation-75ecf1af-builtin-fumigation",
+      "qa-activation-75ecf1af-builtin-general",
+      "qa-activation-75ecf1af-builtin-generator",
+      "qa-activation-75ecf1af-builtin-loop",
+      "qa-activation-75ecf1af-builtin-osmosis",
+      "qa-activation-75ecf1af-builtin-rooms",
+      "qa-activation-75ecf1af-equipment"
+    ],
+    "objects": [
+      "custom-4ac14865-9ef6-4a34-8d2c-82268c992ea9/f967a3cc-cf13-4b06-9445-1710c71ff330/75ecf1af-6894-4d99-abe8-9cd4f015d9c7/qa-file-file-v1-88f0db3fd377d9a1194843cba8604b45269b6a41e839bf438e3b95fef5401ff0.gz"
+    ],
+    "records": [
+      "CER-2026-6a8ab5f5-3530-4856-a7df-335bc8536bf5",
+      "CER-2026-9eb1ff48-d4b1-4ddd-9726-6b733d852ba2",
+      "CER-2026-bf0dd91f-3d7f-4e64-9739-0ef9cf46b156",
+      "qa-activation-75ecf1af-race-a",
+      "qa-activation-75ecf1af-record",
+      "qa-activation-75ecf1af-redo",
+      "qa-activation-75ecf1af-revision"
+    ],
+    "tasks": [
+      "qa-activation-75ecf1af-task",
+      "task-1a3a6fca-dd0e-4385-967d-7d28c6c715c2"
+    ],
+    "training": [
+      "training-744da582-dfcc-4bc0-a062-e59747fbc124"
+    ]
+  },
+  "ownerPreserved": "cerresistencia@gmail.com",
+  "authUsersRemoved": [
+    "25538cb8-448a-4fcc-a3b3-6369aba340e1",
+    "f967a3cc-cf13-4b06-9445-1710c71ff330",
+    "9de2a55f-b600-4ff3-880b-9061328da410",
+    "8964029f-7748-4edf-b2bb-b3be366f8f18"
+  ],
+  "result": "OK",
+  "sqlCompleted": true,
+  "storageObjectsRemoved": true,
+  "after": {
+    "attachments": 0,
+    "authUsers": 1,
+    "equipment": 0,
+    "moduleHash": "0fecb721d1e0e99dcc60b683bc2cda84",
+    "modules": 8,
+    "profiles": 1,
+    "records": 0,
+    "storageObjects": 0,
+    "tasks": 0,
+    "training": 0
+  }
+}

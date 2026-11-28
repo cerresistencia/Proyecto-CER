@@ -1,0 +1,6 @@
+{
+  "checkedAt": "2026-11-28T05:51:47.841Z",
+  "duplicateExistingAccountStatus": 409,
+  "message": "Ese correo ya tiene una cuenta. Revisá su perfil antes de volver a invitarlo.",
+  "actualEmailSent": false
+}
