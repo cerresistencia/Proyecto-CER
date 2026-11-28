@@ -38,7 +38,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     try {
       if (user) {
         const { error } = await supabase!.auth.updateUser({ password: newPassword, data: { must_change_password: false } });
-        if (error) { setError('No se pudo actualizar la contraseña. Usá al menos 12 caracteres y revisá los requisitos de tu cuenta.'); return; }
+        if (error) { setError('No se pudo actualizar la contraseña. Usá al menos 6 caracteres y revisá los requisitos de tu cuenta.'); return; }
         await supabase!.auth.refreshSession();
         setNewPassword('');
         setRecovery(false);
@@ -67,7 +67,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         <Field label="Correo electrónico" required><input type="email" name="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} /></Field>
         <Field label="Contraseña" required><input type="password" name="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></Field>
       </>}
-      {user && <Field label="Nueva contraseña" required hint="Usá al menos 12 caracteres."><input type="password" autoComplete="new-password" minLength={12} required value={newPassword} onChange={e => setNewPassword(e.target.value)} /></Field>}
+      {user && <Field label="Nueva contraseña" required hint="Usá al menos 6 caracteres."><input type="password" name="new-password" autoComplete="new-password" minLength={6} required value={newPassword} onChange={e => setNewPassword(e.target.value)} /></Field>}
       {error && <p role="alert" className="form-error">{error}</p>}
       <button type="submit" className="button primary" disabled={busy}><Icon name="ShieldCheck" />{busy ? 'Verificando…' : user ? 'Guardar contraseña' : 'Ingresar'}</button>
     </form>
