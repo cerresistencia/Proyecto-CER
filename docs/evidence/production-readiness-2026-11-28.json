@@ -1,0 +1,12 @@
+{
+  "executedAt": "2026-11-28T05:29:55.213Z",
+  "checks": {
+    "ownerLoginAndPasswordChangeFlag": true,
+    "onlyGaelAndEightModules": true,
+    "noTestOperationalData": true,
+    "anonymousWorkspaceDenied": true,
+    "cer-evidenceProductionCorsAndAnonymousDenied": true,
+    "cer-inviteProductionCorsAndAnonymousDenied": true
+  },
+  "result": "OK"
+}

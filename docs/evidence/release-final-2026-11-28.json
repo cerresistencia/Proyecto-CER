@@ -1,0 +1,44 @@
+{
+  "functionalCommit": "7622f52",
+  "productionUrl": "https://proyecto-cer.vercel.app",
+  "functionalDeployment": "7P9WirNVfZHB2uMrdU6s5DSY97wT",
+  "deploymentStatus": "success",
+  "browser": {
+    "ownerLogin": true,
+    "passwordMinimum": 6,
+    "fiveCharactersRejected": true,
+    "permanentPasswordChanged": false,
+    "desktopViewport": [
+      1440,
+      1000
+    ],
+    "mobileViewport": [
+      390,
+      844
+    ],
+    "mobileDocumentWidth": 390,
+    "logout": true,
+    "publicTrainingEmptyState": true,
+    "newContextFunctionalConsoleErrors": 0,
+    "consoleInformationalUsernameSuggestion": true
+  },
+  "cleanStateBackups": {
+    "sql": {
+      "run": "46112326804",
+      "conclusion": "success"
+    },
+    "storage": {
+      "run": "46112329089",
+      "conclusion": "success"
+    },
+    "monitor": {
+      "run": "46112643259",
+      "conclusion": "success"
+    }
+  },
+  "limitations": [
+    "External invitation and alert email receipt not verified",
+    "Gael must set personal password on first access",
+    "No new full restore during final cleanup verification"
+  ]
+}

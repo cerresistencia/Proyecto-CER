@@ -1,0 +1,86 @@
+{
+  "checkedAt": "2026-11-27T17:03:59.238Z",
+  "repositoryId": 1423052832,
+  "oldOwner": "polettolucciano",
+  "newOwner": "cerresistencia",
+  "url": "https://github.com/cerresistencia/Proyecto-CER",
+  "private": false,
+  "defaultBranch": "main",
+  "branchHeadsPreserved": true,
+  "refs": {
+    "main": "2ea7e4c2bcb270e0a86707f76216023bf79dd162",
+    "codex/cer-review": "88fabafbd48bf16e1d7941d0d4dca70d1d0e5ba6"
+  },
+  "developerPermissions": {
+    "admin": false,
+    "maintain": false,
+    "push": true,
+    "triage": true,
+    "pull": true
+  },
+  "environments": [
+    {
+      "name": "cer-backup-rotation",
+      "deployment_branch_policy": {
+        "protected_branches": false,
+        "custom_branch_policies": true
+      },
+      "protectionTypes": [
+        "required_reviewers",
+        "branch_policy"
+      ]
+    },
+    {
+      "name": "cer-backups",
+      "deployment_branch_policy": {
+        "protected_branches": false,
+        "custom_branch_policies": true
+      },
+      "protectionTypes": [
+        "branch_policy"
+      ]
+    },
+    {
+      "name": "cer-backups-monitor",
+      "deployment_branch_policy": {
+        "protected_branches": false,
+        "custom_branch_policies": true
+      },
+      "protectionTypes": [
+        "branch_policy"
+      ]
+    }
+  ],
+  "flags": [
+    {
+      "name": "CER_BACKUPS_ENABLED",
+      "value": "true"
+    },
+    {
+      "name": "CER_BACKUP_ROTATION_ENABLED",
+      "value": "false"
+    },
+    {
+      "name": "CER_RESTORE_TESTED",
+      "value": "true"
+    },
+    {
+      "name": "CER_STORAGE_BACKUP_ENABLED",
+      "value": "true"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "CER backup freshness",
+      "state": "active"
+    },
+    {
+      "name": "CER backups",
+      "state": "active"
+    },
+    {
+      "name": "CER Storage backup",
+      "state": "active"
+    }
+  ]
+}

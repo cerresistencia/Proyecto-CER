@@ -1,0 +1,33 @@
+# Entrega CER · 28/11/2026
+
+La aplicación está publicada en https://proyecto-cer.vercel.app con autenticación y persistencia real en Supabase. Versión funcional comprobada: `7622f52`; incluye los cambios del cliente publicados desde `88fabaf`.
+
+## Acceso y comienzo de operación
+
+- Administrador: Gael, `cerresistencia@gmail.com`, activo.
+- Primer ingreso: contraseña inicial acordada fuera del repositorio; la aplicación muestra “Configurá tu contraseña”. Mínimo seis caracteres en interfaz y Supabase, por pedido expreso del responsable.
+- Ocho módulos CER y formularios conservados, comprobados mediante huella de sus definiciones antes y después de limpiar.
+- Base lista para cargar equipos, tareas y registros reales: cero equipos, tareas, registros, adjuntos y objetos de prueba; Gael es el único usuario.
+- Incorporar personal con cuentas individuales desde Administración. Ver [operación](OPERACION_CER.md).
+
+## Cambios incorporados
+
+Rectificación y anulación de registros propios con historial, reapertura del control al anular, creación de módulos/equipos desde planificación conservando el borrador, formularios por módulo, archivos privados con compresión cuando beneficia y descarga original, enlaces HTTPS para capacitaciones. El sistema conserva permisos por rol y módulo y rechaza escrituras concurrentes desactualizadas.
+
+## Comprobaciones
+
+104 pruebas automatizadas aprobadas (48 Vitest y 56 Node); compilación TypeScript/Vite aprobada. Comprobados inicio de sesión real, acceso administrativo con cuenta técnica antes de su eliminación, configuración inicial de Gael, validación de seis caracteres, cierre de sesión y biblioteca pública. Vista móvil de 390 px sin desbordamiento. Las verificaciones conectadas comprobaron permisos, persistencia, historial, archivos y concurrencia. Ver auditorías separadas de [QA](QA_ENTREGA_2026-11-28.md) y [seguridad](SEGURIDAD_ENTREGA_2026-11-28.md).
+
+## Respaldos
+
+Antes de limpiar: SQL [46078815652](https://github.com/cerresistencia/Proyecto-CER/actions/runs/46078815652), archivos [46078823002](https://github.com/cerresistencia/Proyecto-CER/actions/runs/46078823002), ambos correctos.
+
+Estado limpio: SQL [46112326804](https://github.com/cerresistencia/Proyecto-CER/actions/runs/46112326804), archivos [46112329089](https://github.com/cerresistencia/Proyecto-CER/actions/runs/46112329089), ambos correctos. Monitor [46112643259](https://github.com/cerresistencia/Proyecto-CER/actions/runs/46112643259) correcto. La recuperación aislada previa se documenta en QA_BACKUPS_2026-11-27.md; esta entrega no repitió una restauración completa.
+
+## Límites comprobados
+
+No se cambió la contraseña definitiva de Gael para preservar su primer acceso. No se enviaron invitaciones a terceros ni se acreditó recepción de correos o alertas en una casilla externa. El análisis antimalware de adjuntos y la supervisión central de errores no están implementados. Build mantiene una advertencia no bloqueante por tamaño de un paquete. No se declara ausencia total de errores.
+
+## Evidencia
+
+[Preparación de administrador](evidence/owner-readiness-2026-11-27.json), [limpieza exacta](evidence/production-cleanup-2026-11-28.json), [verificación conectada final](evidence/production-readiness-2026-11-28.json), [flujos conectados](evidence/activation-live-2026-11-26.json). Capturas locales en `output/playwright/cer-release-2026-11-27/owner-desktop-final.png` y `owner-mobile-final.png`.

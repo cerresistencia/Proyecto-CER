@@ -1,0 +1,42 @@
+{
+  "executedAt": "2026-11-28T05:28:35.051Z",
+  "project": "pnqsvmtmkceznoswpgfz",
+  "prefix": "qa-activation-d24b98bf",
+  "backupRuns": [
+    "46078815652",
+    "46078823002"
+  ],
+  "ownerPreserved": "cerresistencia@gmail.com",
+  "modulesPreserved": [
+    "generator",
+    "osmosis",
+    "loop",
+    "crash",
+    "fumigation",
+    "electrical",
+    "rooms",
+    "general"
+  ],
+  "authUsersRemoved": [
+    "05f0f9f2-a925-4423-b6bd-129ca5332aaf",
+    "5d79c586-f9d9-41ed-b678-4e508e09a1d7",
+    "497000a7-a0c2-43e8-ab8b-959691d3fd4e",
+    "4ac403df-f882-4c00-b158-9554f37f1689"
+  ],
+  "moduleFingerprintBefore": "0fecb721d1e0e99dcc60b683bc2cda84",
+  "sqlCompleted": true,
+  "storageObjectRemoved": true,
+  "after": {
+    "attachments": 0,
+    "authUsers": 1,
+    "equipment": 0,
+    "moduleFingerprint": "0fecb721d1e0e99dcc60b683bc2cda84",
+    "modules": 8,
+    "profiles": 1,
+    "records": 0,
+    "storageObjects": 0,
+    "tasks": 0,
+    "testAuditEvents": 0
+  },
+  "result": "OK"
+}

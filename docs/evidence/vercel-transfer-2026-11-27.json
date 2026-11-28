@@ -1,0 +1,56 @@
+{
+  "checkedAt": "2026-11-27T22:29:38.645Z",
+  "projectId": "prj_fYR49IpoK0kaQbPyMQlLELfWCsYu",
+  "sourceTeamId": "team_z4ScpPAhMKeE9LKmFX0qf6zP",
+  "tokenName": "CER transferencia temporal",
+  "tokenScopeVerifiedInDashboard": "proyecto-cer",
+  "projectBefore": {
+    "id": "prj_fYR49IpoK0kaQbPyMQlLELfWCsYu",
+    "name": "proyecto-cer",
+    "accountId": "team_z4ScpPAhMKeE9LKmFX0qf6zP",
+    "gitLink": {
+      "type": "github",
+      "repo": "Proyecto-CER",
+      "repoId": 1423052832,
+      "org": "polettolucciano",
+      "repoOwnerId": 279816993,
+      "productionBranch": "main",
+      "sourceless": true,
+      "createdAt": 1792503457442,
+      "updatedAt": 1792503457442,
+      "deployHooks": []
+    },
+    "production": {
+      "id": "dpl_Ce1rkz7Cay7r1LR76WWFuJKBsDZo",
+      "url": "proyecto-osco88zpa-lucciano-poletto.vercel.app",
+      "readyState": "READY"
+    }
+  },
+  "domainsBefore": [
+    {
+      "name": "proyecto-cer.vercel.app",
+      "verified": true
+    }
+  ],
+  "requestCreated": true,
+  "tokenRevoked": true,
+  "receivingTeamSlug": "cerresistencia-8456",
+  "acceptanceStatus": "completed_verified_in_CER_dashboard",
+  "ownershipTransferComplete": true,
+  "verifiedAt": "2026-11-27T22:39:36.308Z",
+  "receivingProjectUrl": "https://vercel.com/cerresistencia-8456/proyecto-cer",
+  "productionDeploymentPreserved": true,
+  "productionDeploymentId": "dpl_Ce1rkz7Cay7r1LR76WWFuJKBsDZo",
+  "publicUrl": "https://proyecto-cer.vercel.app",
+  "publicHttpStatus": 200,
+  "gitConnection": {
+    "status": "connected_verified_in_Vercel_dashboard",
+    "repository": "cerresistencia/Proyecto-CER",
+    "repositorySelection": "Only select repositories: 1",
+    "githubAppInstalled": true,
+    "installationScope": "Only select repositories: cerresistencia/Proyecto-CER",
+    "uiConfirmation": "success: Git repository connected"
+  },
+  "newDeploymentTriggered": false,
+  "futurePushDeploymentTested": false
+}

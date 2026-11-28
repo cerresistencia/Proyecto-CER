@@ -43,3 +43,8 @@ Falta validar el conjunto contra un entorno Supabase de prueba autorizado, con A
 Los registros anteriores que no guardan fecha prevista reabren la fecha registrada como alternativa conservadora. Si se realizaron tarde, no se reconstruye una fecha prevista histórica que nunca se almacenó. La política definitiva de retención del historial sigue pendiente de CER.
 
 La consulta de `modern-web-guidance` no estuvo disponible por falta de acceso al registro npm y ausencia de caché. Se contrastaron las API de compresión y almacenamiento con documentación oficial, y se verificó el comportamiento mediante pruebas locales.
+
+
+## Actualización de entrega · 28/11/2026
+
+El estado histórico anterior queda actualizado por [la entrega verificada](ENTREGA_CER_2026-11-28.md): servicios transferidos, últimos cambios publicados, Supabase real activo, Gael administrador y limpieza autorizada completada conservando ocho módulos. Consultar las auditorías finales de QA y seguridad enlazadas allí.

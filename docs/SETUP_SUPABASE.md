@@ -1,5 +1,7 @@
 # Conectar Supabase — primero en pruebas
 
+Estado de producción al 28/11/2026: conexión y administrador inicial ya configurados; no repetir el bootstrap. Ver [entrega](ENTREGA_CER_2026-11-28.md).
+
 Actualización 28/10/2026: Proyecto-CER (pnqsvmtmkceznoswpgfz) ya está creado, vinculado y con cuatro migraciones aplicadas. La corrección HTTP de conflictos fue autorizada y verificada remotamente con respuesta PT409. Las secciones 1–2 describen la preparación reproducible; no es necesario volver a crear ni resetear el proyecto. El primer administrador y la activación del ingreso se pospusieron por decisión del usuario. La función cer-evidence requiere el empaquetado documentado en PHOTO_OPTIMIZATION. Consultar ESTADO_ENTREGA_2026-10-28 antes de activar nada.
 
 ## 1. Crear el servicio
@@ -28,7 +30,7 @@ Se aplican solo las migraciones pendientes del directorio supabase/migrations. N
 
 ## 3. Auth y primer administrador
 
-En Auth del proyecto de pruebas, deshabilitar registro público, establecer mínimo 12 caracteres y configurar las URLs exactas:
+En Auth del proyecto de pruebas, deshabilitar registro público, establecer mínimo 6 caracteres (decisión expresa del responsable de CER) y configurar las URLs exactas:
 - Site URL para desarrollo: http://127.0.0.1:5173
 - Redirect permitido: http://127.0.0.1:5173/auth/callback
 

@@ -1,6 +1,6 @@
 # Despliegue y reversión
 
-Estado al 28/10/2026: la web principal está publicada en modo demostración. Supabase tiene cuatro migraciones aplicadas y el optimizador activo. La corrección de conflictos fue aplicada con autorización expresa y pasó la prueba concurrente real. El servicio de invitaciones sigue pendiente de despliegue/configuración. Por decisión del usuario, se mantiene la inspección sin ingreso y no se activa la base real en la web pública. No se modificó Vercel durante esta etapa.
+Estado al 28/11/2026: producción está publicada con ingreso y datos reales de Supabase. Los últimos cambios del cliente están incorporados; la versión funcional comprobada es `7622f52`. Ocho migraciones aplicadas y funciones `cer-invite` y `cer-evidence` activas. Variables de Production, orígenes de funciones y callback de Auth apuntan al dominio del cliente. Ver [entrega](ENTREGA_CER_2026-11-28.md), [QA](QA_ENTREGA_2026-11-28.md) y [seguridad](SEGURIDAD_ENTREGA_2026-11-28.md). Las listas siguientes son guías de futuras publicaciones; no sustituyen esas evidencias.
 
 ## Preview primero
 

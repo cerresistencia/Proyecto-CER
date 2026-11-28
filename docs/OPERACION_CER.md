@@ -2,15 +2,19 @@
 
 ## Situación actual
 
-Por decisión del responsable del proyecto, la versión para inspeccionar sigue abierta sin ingreso y utiliza **datos de demostración**. No cargar allí registros reales de la clínica. El backend se verificó con cuentas técnicas eliminadas al finalizar; todavía no está habilitado para el personal.
+Producción está conectada a Supabase y exige ingreso en https://proyecto-cer.vercel.app. Desde el 28/11/2026 admite cargas reales. Conserva los ocho módulos CER y sus formularios; se eliminaron únicamente los datos técnicos autorizados. Ver [entrega verificada](ENTREGA_CER_2026-11-28.md).
 
-## Incorporar enfermeros cuando se habilite el ingreso
+## Primer ingreso de Gael
 
-1. Crear el primer administrador mediante el bootstrap de [SETUP_SUPABASE.md](SETUP_SUPABASE.md). La contraseña la establece su titular mediante el flujo de Auth, fuera del código y de GitHub.
-2. Con SMTP e invitaciones desplegados y comprobados, Administración → Personas y permisos → Agregar integrante.
-3. Ingresar nombre y correo individual; elegir Enfermería y habilitar los módulos que corresponda. CER confirmó que el equipo comparte las tareas: si todos realizan todos los controles, habilitar los mismos módulos a cada uno.
-4. Cada persona acepta su propia invitación y configura su contraseña. “Enfermería” es un rol compartido, **no una contraseña común**. Esto permite saber quién hizo cada registro.
-5. Probar una cuenta antes de incorporar las demás. Nunca dar rol Administrador por comodidad.
+Gael es administrador con `cerresistencia@gmail.com`. Ingresar con la contraseña inicial acordada por canal privado; el primer acceso muestra “Configurá tu contraseña”. Elegir una contraseña personal de al menos seis caracteres y guardarla. La contraseña no se conserva en esta documentación.
+
+## Incorporar enfermeros
+
+1. Desde Administración → Personas y permisos → Agregar integrante, ingresar nombre y correo individual.
+2. Elegir Enfermería y habilitar los módulos que corresponda. Si todos realizan todos los controles, habilitar los mismos módulos a cada uno.
+3. Cada persona acepta su invitación y configura su contraseña. Enfermería es un rol compartido, no una contraseña común.
+4. Comprobar la recepción de la primera invitación antes de incorporar al resto. La función está desplegada; esta entrega no acredita recepción de correo en una casilla externa.
+5. No dar rol Administrador por comodidad.
 
 ## Administrar permisos
 

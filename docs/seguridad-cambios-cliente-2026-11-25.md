@@ -28,3 +28,8 @@ La revisión no identificó un bloqueo nuevo en el alcance local. Esto no implic
 - **Cargas sin registro:** como en la implementación previa, puede quedar un objeto privado sin vincular si la carga finaliza y falla posteriormente la transacción. No se habilitó borrado cliente para intentar limpiarlo; una política de limpieza debe acordarse y probarse por separado.
 - **Históricos y retención:** las versiones y evidencias se conservan. La fecha prevista precisa se guarda para registros nuevos; los antiguos usan su fecha registrada si se anulan. Retención y política de restauración requieren definición operativa del centro.
 - **Rendimiento:** el aviso de tamaño de paquetes permanece. Compresión y transferencia reales de archivos en Edge Functions requieren prueba alojada; no se prometen porcentajes de ahorro.
+
+
+## Actualización de entrega · 28/11/2026
+
+El estado histórico anterior queda actualizado por [la entrega verificada](ENTREGA_CER_2026-11-28.md): servicios transferidos, últimos cambios publicados, Supabase real activo, Gael administrador y limpieza autorizada completada conservando ocho módulos. Consultar las auditorías finales de QA y seguridad enlazadas allí.
