@@ -10,11 +10,11 @@ Gael es administrador con `cerresistencia@gmail.com`. Ingresar con la contraseñ
 
 ## Incorporar enfermeros
 
-1. Desde Administración → Personas y permisos → Agregar integrante, ingresar nombre y correo individual.
-2. Elegir Enfermería y habilitar los módulos que corresponda. Si todos realizan todos los controles, habilitar los mismos módulos a cada uno.
-3. Cada persona acepta su invitación y configura su contraseña. Enfermería es un rol compartido, no una contraseña común.
-4. Comprobar la recepción de la primera invitación antes de incorporar al resto. La función está desplegada, pero el SMTP propio sigue sin configurar: no se acredita incorporación por correo de personas externas. Completar [activación de correo](ACTIVACION_CORREO_CER.md) antes del alta del personal.
-5. No dar rol Administrador por comodidad.
+Desde el 09/12/2026, Administración puede crear accesos con **contraseña temporal**, sin esperar un correo. En Personas y permisos → Agregar integrante, elegir esa opción, completar rol y módulos y pulsar Crear acceso. Se mostrará una clave para entregar por un canal privado; al ingresar se pide cambiarla.
+
+Para una cuenta existente, editar su perfil y generar una nueva contraseña temporal. Si está inactivo, primero activar y guardar el perfil; generar una clave no lo activa automáticamente. No cambiar datos de una persona sin confirmar su identidad y correo.
+
+La invitación por correo sigue como alternativa; requiere completar el remitente. Ver [instrucciones de acceso del personal](ACCESOS_PERSONAL_CER.md).
 
 ## Administrar permisos
 

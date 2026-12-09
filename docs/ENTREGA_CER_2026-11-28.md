@@ -1,5 +1,7 @@
 # Entrega CER · 28/11/2026
 
+Actualización 09/12/2026: Administración ya puede crear y recuperar accesos mediante contraseñas temporales sin correo. Ver [Accesos del personal](ACCESOS_PERSONAL_CER.md) y [QA de la corrección](QA_ACCESOS_2026-12-09.md). El estado histórico del correo que se describe abajo permanece como límite de la alternativa por invitación y de las alertas.
+
 La aplicación está publicada en https://proyecto-cer.vercel.app con autenticación y persistencia real en Supabase. Versión funcional comprobada: `b55ea80`, despliegue `HGAPuNxSMioYGH6UsYVJoAHuPV1P`; incluye los cambios del cliente y las correcciones de recuperación e invitaciones de la auditoría ampliada.
 
 **Estado de entrega:** mantenimiento y acceso de Gael comprobados. La entrega completa al personal sigue pendiente de configurar correo saliente para invitaciones y alertas. La recepción del correo de recuperación a CER fue confirmada por el usuario; no acredita envío a direcciones externas. Ver [auditoría ampliada](AUDITORIA_ENTREGA_2026-11-28.md).

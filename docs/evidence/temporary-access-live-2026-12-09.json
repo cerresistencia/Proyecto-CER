@@ -1,0 +1,33 @@
+{
+  "checkedAt": "2026-12-09T16:13:36.450Z",
+  "checks": {
+    "temporaryAccountCreatedWithoutInvitation": true,
+    "temporaryLoginWorks": true,
+    "firstLoginPasswordPromptFlag": true,
+    "nurseCannotResetUsers": true,
+    "anonymousDenied": true,
+    "resetReplacesOldPassword": true,
+    "resetPreservesRoleAndModules": true
+  },
+  "realAccountsModified": false,
+  "browserChecks": {
+    "adminCreatesTemporaryAccess": true,
+    "mobile390NoHorizontalOverflow": true,
+    "passwordInitiallyMasked": true,
+    "copyHasFeedbackOrManualFallback": true,
+    "newUserLoginAndPersonalPasswordChange": true,
+    "existingUserResetAndLogin": true,
+    "inactiveProfileRequiresExplicitActivation": true
+  },
+  "automatedTests": {
+    "vitest": 51,
+    "node": 61,
+    "total": 112
+  },
+  "functionalCommit": "b02de86",
+  "functionalDeployment": "3AW9YeytZxz41eaVnJYUKxS5vq5e",
+  "console": {
+    "errors": 0,
+    "warnings": 0
+  }
+}
