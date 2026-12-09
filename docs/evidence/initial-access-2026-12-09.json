@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-12-09T16:41:35.127Z",
+  "requestedUserEnabled": true,
+  "initialPasswordLoginVerified": true,
+  "profileActive": true,
+  "roleAndModulesPreserved": true,
+  "firstLoginPasswordChangeFlag": true,
+  "otherProfilesAndPasswordsUnchanged": true,
+  "functionalCommit": "431a47a",
+  "functionalDeployment": "Dq741zbpwBUiVnMCeoZizBJkSNL5",
+  "browserLoginVerified": true,
+  "passwordChangeScreenVerified": true,
+  "keepingInitialPasswordRejected": true,
+  "personalPasswordNotChosenByOperator": true,
+  "automatedTestsPassed": 112
+}

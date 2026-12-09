@@ -1,31 +1,23 @@
 # Accesos del personal CER
 
-## Crear un integrante sin depender del correo
+Desde el 09/12/2026, por indicación expresa del responsable, la contraseña inicial de los integrantes es **123456**. Al ingresar se les pide elegir una contraseña personal diferente, con un mínimo de seis caracteres.
+
+## Crear un integrante
 
 1. Ingresar como Administrador en https://proyecto-cer.vercel.app.
 2. Administración → Personas y permisos → Agregar integrante.
-3. Dejar seleccionada **Generar contraseña temporal**.
-4. Completar nombre, correo, rol y módulos. Confirmar que el correo identifica a la persona correcta.
-5. Pulsar **Crear acceso**. La pantalla muestra el correo y una contraseña temporal, oculta inicialmente. Se puede mostrar o copiar.
-6. Entregar esa contraseña únicamente a su titular, por un canal privado. No compartir la cuenta administradora ni usar una contraseña común.
-7. La persona ingresa con su correo y esa clave. La aplicación le pide elegir una contraseña personal de al menos seis caracteres.
+3. Completar nombre, correo, rol y módulos. Comprobar que el correo corresponda a la persona.
+4. Pulsar **Crear usuario**.
+5. Indicarle que ingrese con su correo y **123456**, y que elija su contraseña personal cuando la aplicación se lo pida.
 
-No necesita recibir una invitación ni completar la configuración de Gmail. La alternativa **Enviar invitación por correo** sigue disponible y requiere un servicio de envío operativo.
+No hay que elegir una forma de acceso, generar una clave aleatoria ni esperar un correo.
 
-## Recuperar el acceso de alguien ya creado
+## Restablecer una cuenta existente
 
-1. Administración → Personas y permisos → Editar el integrante.
-2. Comprobar el correo y el estado del perfil.
-3. Si está inactivo y corresponde habilitarlo: marcar **Perfil activo**, pulsar **Guardar perfil** y volver a editarlo.
-4. Pulsar **Generar contraseña temporal**, revisar el aviso y confirmar.
-5. Copiar y entregar la nueva clave al titular. La contraseña anterior deja de servir para nuevos ingresos.
+Editar el integrante y usar **Generar contraseña temporal → Confirmar contraseña temporal**. Esto restablece la contraseña inicial **123456**, conserva sus permisos y vuelve a solicitar el cambio al ingresar.
 
-Generar una contraseña no activa perfiles ni cambia sus roles o módulos. Primero deben guardarse los cambios pendientes del perfil. La propia contraseña administradora no se restablece desde esta opción.
+Si el perfil está inactivo, Administración debe activarlo y guardar antes de restablecer el acceso. La solicitud puntual de habilitación de la usuaria indicada por el responsable ya se completó y comprobó por infraestructura; no deben repetirse cambios en su cuenta salvo que sean necesarios.
 
-## Precauciones operativas
+No restablecer contraseñas personales de otros integrantes de forma masiva. La cuenta administradora conserva su contraseña actual. El alta administrativa no depende de configurar el correo saliente; las alertas siguen siendo un asunto separado.
 
-La clave se muestra solamente al generarla. Al cerrar esa pantalla no puede recuperarse: si se pierde, generar otra y entregar la última. No se guarda en documentos, historial de mantenimiento ni repositorio. Las claves privilegiadas de Supabase permanecen en el servidor.
-
-Si falla la creación del perfil después del alta en Auth, la operación informa que requiere soporte y no entrega una contraseña como si el acceso estuviera completo. No crear otra cuenta con un correo distinto para ocultar ese problema.
-
-El cambio inicial se solicita mediante el flujo de incorporación de la aplicación. Los permisos operativos se verifican por perfil en el servidor; la marca de incorporación no sustituye esas restricciones.
+El cambio inicial se solicita desde la interfaz de incorporación. Los permisos operativos permanecen verificados en el servidor; la marca de incorporación no sustituye esas restricciones.

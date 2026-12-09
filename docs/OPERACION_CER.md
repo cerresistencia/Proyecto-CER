@@ -10,11 +10,11 @@ Gael es administrador con `cerresistencia@gmail.com`. Ingresar con la contraseñ
 
 ## Incorporar enfermeros
 
-Desde el 09/12/2026, Administración puede crear accesos con **contraseña temporal**, sin esperar un correo. En Personas y permisos → Agregar integrante, elegir esa opción, completar rol y módulos y pulsar Crear acceso. Se mostrará una clave para entregar por un canal privado; al ingresar se pide cambiarla.
+Administración → Personas y permisos → Agregar integrante. Completar los datos y pulsar **Crear usuario**. Por indicación expresa del responsable, todos los nuevos integrantes ingresan inicialmente con su correo y **123456**; al ingresar se les pide elegir una contraseña personal diferente. No necesitan esperar una invitación.
 
-Para una cuenta existente, editar su perfil y generar una nueva contraseña temporal. Si está inactivo, primero activar y guardar el perfil; generar una clave no lo activa automáticamente. No cambiar datos de una persona sin confirmar su identidad y correo.
+Para una cuenta existente, editar su perfil y restablecer la contraseña temporal a ese valor. Si está inactivo, primero activar y guardar el perfil. No se restablecen automáticamente contraseñas personales ya elegidas por otras personas.
 
-La invitación por correo sigue como alternativa; requiere completar el remitente. Ver [instrucciones de acceso del personal](ACCESOS_PERSONAL_CER.md).
+Ver [instrucciones de acceso del personal](ACCESOS_PERSONAL_CER.md).
 
 ## Administrar permisos
 

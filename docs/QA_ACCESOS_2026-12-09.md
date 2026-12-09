@@ -1,5 +1,7 @@
 # QA y revisión de accesos temporales · 09/12/2026
 
+Actualización posterior solicitada por el responsable: la contraseña inicial se cambió a **123456** y se eliminó el selector de invitación del alta. La aplicación solicita otra contraseña al ingresar y rechaza conservar el valor inicial desde ese formulario. La cuenta real indicada fue habilitada y restablecida con autorización expresa, sin alterar las contraseñas de las demás personas. Ver `evidence/initial-access-2026-12-09.json`. Las pruebas descritas abajo corresponden al primer cambio, commit `b02de86`, anterior a esa actualización.
+
 Problema: el alta dependía de un correo de invitación y no entregaba una contraseña utilizable. Además, un perfil inactivo no obtiene acceso operativo aunque tenga credenciales correctas.
 
 ## Solución publicada
@@ -32,3 +34,6 @@ No se activó ni se cambió la contraseña de ninguna cuenta real. Se retiraron 
 Evidencia conectada: `evidence/temporary-access-live-2026-12-09.json`. Instrucciones de uso: [Accesos del personal](ACCESOS_PERSONAL_CER.md).
 
 Modern Web Guidance: apliqué `forms` al usar radios nativos, etiquetas visibles, botón de copia y máscara de contraseña con botón accesible (`aria-pressed`), siguiendo “allowing users to unmask password input”. No se añadió un sistema visual nuevo.
+
+
+Validación de la actualización `431a47a`: las 112 pruebas y la compilación pasaron. La función de acceso inicial quedó desplegada. Se verificó en navegador el ingreso de la cuenta indicada con la contraseña inicial, la pantalla para cambiarla y el rechazo de conservar ese mismo valor. La prueba no guardó una contraseña personal. Los roles y módulos de esa cuenta y las contraseñas de las demás se conservaron. Se retiró el selector de forma de acceso del alta para que Crear usuario use directamente la contraseña inicial acordada.
