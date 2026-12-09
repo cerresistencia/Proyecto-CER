@@ -2,7 +2,8 @@ import {createClient} from 'npm:@supabase/supabase-js@2.118.0';
 import {readBoundedJson,HttpInputError} from '../_shared/requestBody.ts';
 const origin=Deno.env.get('APP_ORIGIN')??'';
 const headers={'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'authorization, apikey, content-type, x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS','Content-Type':'application/json','Cache-Control':'no-store','Vary':'Origin'};
-function temporaryPassword(){const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';return Array.from(crypto.getRandomValues(new Uint8Array(10)),byte=>alphabet[byte&63]).join('');}
+// Contraseña inicial acordada con CER; el acceso solicita cambiarla al ingresar.
+const INITIAL_PASSWORD='123456';
 Deno.serve(async(request:Request)=>{
  if(request.method==='OPTIONS')return new Response(null,{headers});
  const response=(status:number,message:string,extra:Record<string,unknown>={})=>new Response(JSON.stringify({message,...extra}),{status,headers});
@@ -25,7 +26,7 @@ Deno.serve(async(request:Request)=>{
    const admin=createClient(url,secret,{auth:{persistSession:false}});
    const {data:account,error:accountError}=await admin.auth.admin.getUserById(target.id);
    if(accountError || !account.user || account.user.email?.toLowerCase()!==target.email.toLowerCase())return response(409,'No se pudo comprobar la cuenta de acceso de ese integrante. No se cambió su contraseña.');
-   const password=temporaryPassword();
+   const password=INITIAL_PASSWORD;
    const {error:resetError}=await admin.auth.admin.updateUserById(target.id,{password,email_confirm:true,user_metadata:{...account.user.user_metadata,must_change_password:true}});
    if(resetError)return response(503,'No se pudo generar el acceso temporal. Intentá nuevamente.');
    return response(200,'Contraseña temporal generada. Entregala personalmente al integrante.',{email:target.email,temporaryPassword:password});
@@ -36,7 +37,7 @@ Deno.serve(async(request:Request)=>{
   if(!input || typeof input.name!=='string' || input.name.trim().length<2 || input.name.trim().length>150 || typeof input.email!=='string' || input.email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email) || typeof input.role!=='string' || !['Administrador','Enfermería','Operador'].includes(input.role) || !Array.isArray(input.modules) || input.modules.length>300 || input.modules.some((m:unknown)=>typeof m!=='string' || !modules.includes(m)) || (input.role!=='Administrador' && !input.modules.length))return response(400,'Revisá los datos.');
   const admin=createClient(url,secret,{auth:{persistSession:false}});
   const email=input.email.trim().toLowerCase();
-  const password=mode==='temporary'?temporaryPassword():undefined;
+  const password=mode==='temporary'?INITIAL_PASSWORD:undefined;
   const {data:invited,error}=mode==='temporary'
    ?await admin.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{must_change_password:true}})
    :await admin.auth.admin.inviteUserByEmail(email,{redirectTo:`${origin}/auth/callback`,data:{must_change_password:true}});

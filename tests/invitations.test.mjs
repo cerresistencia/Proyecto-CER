@@ -58,12 +58,12 @@ test('invitaciones: distingue correo sin configurar, límites, cuenta existente 
  }
 });
 
-test('acceso temporal: crea una contraseña aleatoria sin enviar correos y solo la devuelve al guardar el perfil',async()=>{
+test('acceso temporal: crea con la contraseña inicial acordada sin enviar correos y solo la devuelve al guardar el perfil',async()=>{
  const s=service(),response=await s.invoke({...input,mode:'temporary',password:'untrusted-password'}),body=await response.json();
- assert.equal(response.status,200);assert.equal(body.email,input.email);assert.match(body.temporaryPassword,/^[A-Za-z0-9_-]{10}$/);
+ assert.equal(response.status,200);assert.equal(body.email,input.email);assert.equal(body.temporaryPassword,'123456');
  assert.deepEqual(s.counts(),{invitations:0,saves:1});const {createdAttributes}=s.accessCounts();
  assert.equal(createdAttributes.password,body.temporaryPassword);assert.equal(createdAttributes.email_confirm,true);assert.equal(createdAttributes.user_metadata.must_change_password,true);
- const next=await (await service().invoke({...input,mode:'temporary'})).json();assert.notEqual(next.temporaryPassword,body.temporaryPassword);
+ const next=await (await service().invoke({...input,mode:'temporary'})).json();assert.equal(next.temporaryPassword,body.temporaryPassword);
  const failed=service({saveFails:true}),result=await failed.invoke({...input,mode:'temporary'}),problem=await result.json();assert.equal(result.status,409);assert.equal(problem.temporaryPassword,undefined);assert.match(problem.message,/cuenta fue creada/);
 });
 test('acceso temporal: duplicados, modos falsos y roles sin permiso no crean ni reemplazan cuentas',async()=>{
@@ -72,7 +72,7 @@ test('acceso temporal: duplicados, modos falsos y roles sin permiso no crean ni 
  for(const mode of ['temporary','reset'])for(const config of [{signedIn:false},{role:'Enfermería'},{active:false}]){const s=service(config);assert.ok([401,403].includes((await s.invoke({...input,mode,userId:targetId})).status));assert.equal(s.accessCounts().creates,0);assert.equal(s.accessCounts().resets,0);}
 });
 test('acceso temporal: permite recuperar un integrante activo sin cambiar sus permisos ni enviar correo',async()=>{
- const s=service(),r=await s.invoke({mode:'reset',userId:targetId}),body=await r.json();assert.equal(r.status,200);assert.match(body.temporaryPassword,/^[A-Za-z0-9_-]{10}$/);assert.equal(body.email,input.email);
+ const s=service(),r=await s.invoke({mode:'reset',userId:targetId}),body=await r.json();assert.equal(r.status,200);assert.equal(body.temporaryPassword,'123456');assert.equal(body.email,input.email);
  const {resetAttributes,creates,resets}=s.accessCounts();assert.equal(creates,0);assert.equal(resets,1);assert.equal(resetAttributes.password,body.temporaryPassword);assert.equal(resetAttributes.email_confirm,true);assert.equal(resetAttributes.user_metadata.must_change_password,true);assert.equal(resetAttributes.user_metadata.existing,true);assert.deepEqual(s.counts(),{invitations:0,saves:0});
 });
 test('acceso temporal: no habilita perfiles inactivos ni cambia cuentas propias, ausentes o con correo inconsistente',async()=>{

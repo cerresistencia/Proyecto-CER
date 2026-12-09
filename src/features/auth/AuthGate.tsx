@@ -40,6 +40,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     setError('');
     try {
       if (user) {
+        if (newPassword === '123456') { setError('Elegí una contraseña personal distinta de 123456.'); return; }
         const { error } = await supabase!.auth.updateUser({ password: newPassword, data: { must_change_password: false } });
         if (error) { setError('No se pudo actualizar la contraseña. Usá al menos 6 caracteres y revisá los requisitos de tu cuenta.'); return; }
         await supabase!.auth.refreshSession();

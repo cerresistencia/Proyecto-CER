@@ -13,7 +13,6 @@ export function UserForm({ member, onClose }: { member?: TeamUser; onClose: () =
   const catalog = workspaceModules(data);
   const [inviting,setInviting]=useState(false);
   const accessLock = useRef(false);
-  const [accessMode, setAccessMode] = useState<'temporary' | 'invite'>('temporary');
   const [access, setAccess] = useState<TemporaryAccess | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [error, setError] = useState('');
@@ -61,7 +60,7 @@ export function UserForm({ member, onClose }: { member?: TeamUser; onClose: () =
     if (data.users.some(item => item.id !== draft.id && item.email.trim().toLowerCase() === email)) { setError('Este correo ya está registrado.'); return; }
     setError('');
     if(remote && !member){
-      await issueAccess({mode:accessMode,name,email,role:draft.role,modules:draft.modules});return;
+      await issueAccess({mode:'temporary',name,email,role:draft.role,modules:draft.modules});return;
     }
     const next = { ...draft, name, email, initials: initials(name), modules: draft.role === 'Administrador' ? catalog.map(module => module.id) : draft.modules };
     if (!await save(workspace => ({ ...workspace, users: member ? workspace.users.map(item => item.id === member.id ? next : item) : [...workspace.users, next] }))) return;
@@ -74,12 +73,7 @@ export function UserForm({ member, onClose }: { member?: TeamUser; onClose: () =
   return <Modal title={member ? 'Editar perfil' : 'Agregar integrante'} subtitle="Configurá el rol y los módulos a los que tendrá acceso." onClose={() => { if (!accessLock.current && !submitting) onClose(); }}>
     <form method="post" onSubmit={submit}>
       <div className="modal-body">
-        {remote && !member && <fieldset>
-          <legend>Forma de acceso</legend>
-          <label className="checkbox-line"><input type="radio" name="access-mode" value="temporary" checked={accessMode === 'temporary'} onChange={() => setAccessMode('temporary')} />Generar contraseña temporal</label>
-          <label className="checkbox-line"><input type="radio" name="access-mode" value="invite" checked={accessMode === 'invite'} onChange={() => setAccessMode('invite')} />Enviar invitación por correo</label>
-          <p className="muted small-text">{accessMode === 'temporary' ? 'Al crear el integrante verás una contraseña para entregársela. Al ingresar se le pedirá cambiarla.' : 'La persona elegirá su contraseña desde el enlace recibido. Requiere que el envío de correo esté configurado.'}</p>
-        </fieldset>}
+        {remote && !member && <div className="inline-notice"><Icon name="ShieldCheck" /><span>Contraseña inicial: <strong>123456</strong>. Al ingresar se le pedirá cambiarla por una personal.</span></div>}
         <Field label="Nombre y apellido" required><input name="member-name" autoComplete="name" required value={draft.name} onChange={event => setDraft(current => ({ ...current, name: event.target.value }))} /></Field>
         <Field label="Correo electrónico" required hint={remote && member ? 'El correo de acceso se administra desde Supabase Auth.' : undefined}><input name="member-email" autoComplete="email" autoCapitalize="none" spellCheck={false} type="email" required disabled={remote && Boolean(member)} value={draft.email} onChange={event => setDraft(current => ({ ...current, email: event.target.value }))} placeholder="nombre@centro.com" /></Field>
         <Field label="Rol" hint={own ? 'Tu propio rol no puede modificarse desde esta sesión.' : undefined}>
@@ -103,7 +97,7 @@ export function UserForm({ member, onClose }: { member?: TeamUser; onClose: () =
       </div>
       <footer className="modal-footer">
         <button type="button" className="button secondary" disabled={submitting || inviting} onClick={onClose}>Cancelar</button>
-        <button type="submit" className="button primary" disabled={submitting || inviting}>{submitting || inviting ? 'Guardando…' : remote && !member ? accessMode === 'temporary' ? 'Crear acceso' : 'Invitar integrante' : 'Guardar perfil'}<Icon name="Check" size={16} /></button>
+        <button type="submit" className="button primary" disabled={submitting || inviting}>{submitting || inviting ? 'Guardando…' : remote && !member ? 'Crear usuario' : 'Guardar perfil'}<Icon name="Check" size={16} /></button>
       </footer>
     </form>
   </Modal>;
