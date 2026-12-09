@@ -22,9 +22,11 @@ describe('cancelación de controles previstos sin pérdida de historial',()=>{
   const cells=buildAnnualReport(next,next.tasks,2026).groups[0].rows[0].months;
   expect(cells[0].planned).toBe(1);expect(cells[2].planned).toBe(0);
  });
- it('no cancela registros realizados, ni fechas ajenas, ni operaciones de enfermería',()=>{
+ it('no cancela registros realizados, ni fechas ajenas, ni operaciones fuera de los módulos asignados',()=>{
   const data=fixture(),admin=data.users.find(user=>user.role==='Administrador')!,nurse=data.users.find(user=>user.role==='Enfermería')!;
-  expect(()=>cancelScheduledControl(data,nurse,'monthly','2026-01-31','date','Motivo de la cancelación')).toThrow('Solo Administración');
+  expect(cancelScheduledControl(data,{...nurse,modules:['generator']},'monthly','2026-01-31','date','Motivo de la cancelación').tasks[0].due).toBe('2026-02-28');
+  expect(()=>cancelScheduledControl(data,{...nurse,modules:['loop']},'monthly','2026-01-31','date','Motivo de la cancelación')).toThrow('No tenés permiso');
+  expect(()=>cancelScheduledControl(data,{...nurse,active:false},'monthly','2026-01-31','date','Motivo de la cancelación')).toThrow('No tenés permiso');
   expect(()=>cancelScheduledControl(data,admin,'monthly','2026-02-01','date','Motivo de la cancelación')).toThrow('no pertenece');
   const seed=createSeed().records[0];data.records=[{...seed,taskId:'monthly',date:'2026-01-31',status:'active'}];
   expect(()=>cancelScheduledControl(data,admin,'monthly','2026-01-31','date','Motivo de la cancelación')).toThrow('realizados');expect(data.records).toHaveLength(1);

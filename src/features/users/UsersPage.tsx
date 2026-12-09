@@ -8,8 +8,8 @@ import { useApp } from '../../store';
 const roleDescriptions = [
   ['Administrador', 'Control de perfiles, activos y configuración.', 'ShieldCheck'],
   ['Supervisor', 'Consulta, planificación y registro de controles.', 'Users'],
-  ['Operador', 'Realización y consulta de controles en sus módulos habilitados.', 'Wrench'],
-  ['Enfermería', 'Realización y consulta en sus módulos asignados. Puede rectificar o anular sus propios registros vigentes.', 'Wrench'],
+  ['Operador', 'Planificación, realización y consulta de controles en sus módulos habilitados.', 'Wrench'],
+  ['Enfermería', 'Planificación, realización y consulta en sus módulos asignados. Puede rectificar o anular sus propios registros vigentes.', 'Wrench'],
 ] as const;
 
 export function UsersPage({ actions, embedded = false }: { actions: AppActions; embedded?: boolean }) {

@@ -23,7 +23,7 @@ export function pendingTaskInstances(tasks: Task[]): Task[] {
     ...(task.active && !task.reopenedDates?.includes(task.due) ? [task] : []),
   ]);
 }
-export const canPlan = (user: TeamUser) => user.active && (user.role === 'Administrador' || user.role === 'Supervisor');
+export const canPlan = (user: TeamUser, module?: ModuleId) => user.active && ['Administrador', 'Supervisor', 'Enfermería', 'Operador'].includes(user.role) && (module ? allowed(user, module) : user.role === 'Administrador' || user.modules.length > 0);
 export function canAccessPage(user: TeamUser, page: Page) {
   if (page === 'public-training') return true;
   if (!user.active) return false;

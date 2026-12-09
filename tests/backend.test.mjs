@@ -15,6 +15,7 @@ before(async()=>{
  await db.exec(await readFile(new URL('../supabase/migrations/20261105174159_maintenance_administration.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('../supabase/migrations/20261125191527_client_requested_workflows.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('../supabase/migrations/20261125192733_evidence_files_storage.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('../supabase/migrations/20261209174109_optional_equipment_and_operational_planning.sql',import.meta.url),'utf8'));
  await db.query(`insert into auth.users values($1,'admin@example.test'),($2,'nurse@example.test'),($3,'inactive@example.test')`,[admin,nurse,inactive]);
  await db.query(`insert into cer_profiles(id,name,email,role,modules,active) values($1,'Admin','admin@example.test','Administrador','{}',true),($2,'Nurse','nurse@example.test','Enfermería',array['generator'],true),($3,'Inactive','inactive@example.test','Enfermería',array['generator'],false)`,[admin,nurse,inactive]);
 });
@@ -161,7 +162,7 @@ test('cancelaciones: una fecha mantiene recurrencia, autoría, idempotencia y re
  const task={id:'cancel-monthly',title:'Control custom mensual',module:customModule,equipmentId:'CUSTOM-EQ',assignedTo:operator,frequency:'Mensual',due:'2026-01-31',scheduleBasis:'planned',active:true,notes:''};
  await apply(admin,[{kind:'task',data:task}]);
  const cancellation={kind:'cancel-task',data:{id:task.id,date:'2026-01-31',scope:'date',reason:'Equipo fuera de servicio'}};
- await assert.rejects(()=>apply(operator,[cancellation]),/ADMIN_REQUIRED/);
+ await assert.rejects(()=>apply(nurse,[cancellation]),/MODULE_FORBIDDEN/);
  const op=crypto.randomUUID(),revision=(await db.query('select revision from cer_settings')).rows[0].revision;
  await apply(admin,[cancellation],{op,revision});await apply(admin,[cancellation],{op,revision});
  let saved=(await db.query('select due::text due,data from cer_tasks where id=$1',[task.id])).rows[0];
@@ -266,4 +267,40 @@ test('Operador conserva sus permisos originales y no puede rectificar o anular n
  await apply(operator,[command]);
  await assert.rejects(()=>apply(operator,[{kind:'void',data:{id:'operator-own',voidReason:'No posee el permiso de Enfermería'}}]),/RECORD_FORBIDDEN/);
  await assert.rejects(()=>apply(operator,[{...command,data:{...command.data,id:'operator-correction',supersedesId:'operator-own'}}]),/RECORD_FORBIDDEN/);
+});
+
+test('Enfermería y Operador planifican controles generales solo dentro de sus módulos',async()=>{
+ for(const [actor,module] of [[nurse,'generator'],[operator,customModule]]){
+  const task={id:'optional-'+actor,title:'Control general',module,equipmentId:'',assignedTo:actor,frequency:'Mensual',due:'2026-09-01',scheduleBasis:'planned',active:true,notes:''};
+  await apply(actor,[{kind:'task',data:task}]);
+  await apply(actor,[{kind:'task',data:{...task,due:'2026-09-02'}}]);
+  const workspace=(await asUser(actor,'select cer_workspace() data'))[0].data;
+  assert.equal(workspace.tasks.find(t=>t.id===task.id).equipmentId,'');
+  assert.equal(workspace.tasks.find(t=>t.id===task.id).due,'2026-09-02');
+  await assert.rejects(()=>apply(actor,[{kind:'task',data:{...task,id:'outside-'+actor,module:'loop',equipmentId:'',assignedTo:admin}}]),/MODULE_FORBIDDEN/);
+  await assert.rejects(()=>apply(actor,[{kind:'task',data:{...task,id:'t1'}}]),/MODULE_FORBIDDEN|INVALID_REOPENED_DATES|IDENTITY_LOCKED/); // operator cannot capture an existing foreign task
+  await assert.rejects(()=>apply(actor,[equipment('not-admin-'+actor,module)]),/ADMIN_REQUIRED/);
+  await apply(actor,[{kind:'cancel-task',data:{id:task.id,date:'2026-09-02',scope:'date',reason:'Cancelación operativa de prueba'}}]);
+  assert.equal((await db.query('select due::text from cer_tasks where id=$1',[task.id])).rows[0].due,'2026-10-02');
+ }
+ await assert.rejects(()=>apply(inactive,[{kind:'task',data:{id:'inactive',module:'generator'}}]),/AUTH_REQUIRED/);
+});
+
+test('sin equipo conserva vinculación, duplicados por módulo e identidad histórica',async()=>{
+ const task={id:'no-equipment-history',title:'General con historial',module:'generator',equipmentId:'',assignedTo:nurse,frequency:'Mensual',due:'2026-08-01',scheduleBasis:'planned',active:true,notes:''};
+ await apply(nurse,[{kind:'task',data:task}]);
+ await assert.rejects(()=>apply(nurse,[record('wrong-equipment',{taskId:task.id,date:'2026-08-01',equipmentId:'GE'})]),/INVALID_TASK/);
+ await apply(nurse,[record('no-equipment-record',{taskId:task.id,date:'2026-08-01',equipmentId:''})]);
+ assert.equal((await asUser(nurse,'select cer_workspace() data'))[0].data.records.find(r=>r.id==='no-equipment-record').equipmentId,'');
+ await assert.rejects(()=>apply(nurse,[record('no-equipment-duplicate',{date:'2026-08-01',equipmentId:''})]),/DUPLICATE_CONFIRMATION_REQUIRED/);
+ await apply(admin,[record('other-module-general',{module:'general',equipmentId:'',date:'2026-08-01',values:{work:'Otra intervención'}})]);
+ await assert.rejects(()=>apply(nurse,[record('changed-identity',{supersedesId:'no-equipment-record',taskId:task.id,date:'2026-08-01',equipmentId:'GE'})]),/IDENTITY_LOCKED/);
+ const saved=(await asUser(nurse,'select cer_workspace() data'))[0].data.tasks.find(t=>t.id===task.id);
+ await assert.rejects(()=>apply(nurse,[{kind:'task',data:{...saved,equipmentId:'GE'}}]),/IDENTITY_LOCKED/);
+ await apply(nurse,[record('no-equipment-correction',{supersedesId:'no-equipment-record',taskId:task.id,date:'2026-08-01',equipmentId:''})]);
+ assert.equal((await db.query("select status from cer_records where id='no-equipment-record'")).rows[0].status,'superseded');
+ await assert.rejects(()=>db.query("update cer_tasks set equipment_id='GE' where id=$1",[task.id]),/IDENTITY_LOCKED/);
+ await assert.rejects(()=>db.query("update cer_records set equipment_id='GE' where id='no-equipment-correction'"),/INVALID_TASK/);
+ await assert.rejects(()=>apply(operator,[{kind:'task',data:{...saved,module:customModule,assignedTo:operator}}]),/MODULE_FORBIDDEN/);
+ await assert.rejects(()=>apply(operator,[{kind:'cancel-task',data:{id:task.id,date:saved.due,scope:'series',reason:'No debe poder cancelar en otro módulo'}}]),/MODULE_FORBIDDEN/);
 });

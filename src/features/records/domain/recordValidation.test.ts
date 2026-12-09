@@ -3,8 +3,9 @@ import { moduleById } from '../../../data';
 import { findMissingRequiredField, selectValidEvidence, validateClosure, validateIdentification } from './recordValidation';
 
 describe('validación de controles operativos', () => {
-  it('rechaza identificación incompleta o una fecha futura', () => {
-    expect(validateIdentification('', '2026-10-18', '2026-10-18')).toBeTruthy();
+  it('permite controles generales y rechaza fechas vacías o futuras', () => {
+    expect(validateIdentification('', '2026-10-18', '2026-10-18')).toBeUndefined();
+    expect(validateIdentification('', '', '2026-10-18')).toBeTruthy();
     expect(validateIdentification('eq-1', '2026-10-19', '2026-10-18')).toBeTruthy();
     expect(validateIdentification('eq-1', '2026-10-18', '2026-10-18')).toBeUndefined();
   });

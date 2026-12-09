@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { AppActions } from '../../app/actions';
 import { Empty, Icon, ModuleIcon, PageHeader } from '../../components';
-import { moduleById } from '../../data';
-import { canManage } from '../../domain';
+import { moduleById, workspaceModules } from '../../data';
+import { allowed, canManage } from '../../domain';
 import { SearchField } from '../../shared/ui/filters';
 import { useVisibleWorkspace } from '../../shared/hooks/useVisibleWorkspace';
 import { useApp } from '../../store';
@@ -23,6 +23,7 @@ export function EquipmentPage({ actions }: { actions: AppActions }) {
   const filtering = module !== 'all' || status !== 'all';
   return <>
     <PageHeader title="Equipos y sectores" description="Elegí dónde realizar un control o consultar el historial.">
+      {workspaceModules(data).some(item => allowed(user, item.id)) && <button className="button primary" onClick={() => actions.newRecord()}><Icon name="Plus" size={17} />Nuevo control</button>}
       {canManage(user) && <button className="button secondary" onClick={() => actions.editEquipment()}><Icon name="Plus" size={17} />Agregar sector o equipo</button>}
     </PageHeader>
     <div className="sector-toolbar"><SearchField value={query} onChange={setQuery} placeholder="Buscar un equipo o sector…" /><button className="text-button" aria-expanded={filtersOpen} aria-controls="sector-filters" onClick={() => setFiltersOpen(value => !value)}><Icon name="SlidersHorizontal" size={16} />Filtrar{filtering ? ' (activos)' : ''}</button></div>

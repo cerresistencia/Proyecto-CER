@@ -42,10 +42,15 @@ describe('permisos de la vista previa', () => {
     expect(canAccessPage(technician, 'users')).toBe(false);
   });
 
-  it('permite planificar a administración y supervisión, pero no al responsable técnico', () => {
+  it('permite planificar a roles operativos dentro de sus módulos', () => {
     expect(canPlan(administrator)).toBe(true);
     expect(canPlan(supervisor)).toBe(true);
-    expect(canPlan(technician)).toBe(false);
+    expect(canPlan(technician)).toBe(true);
+    expect(canPlan({...technician,role:'Operador'}, 'generator')).toBe(true);
+    expect(canPlan(technician, 'loop')).toBe(false);
+    expect(canPlan({...technician,active:false})).toBe(false);
+    expect(canPlan({...technician,modules:[]})).toBe(false);
+    expect(canManage(technician)).toBe(false);
     expect(canManage(supervisor)).toBe(false);
   });
 

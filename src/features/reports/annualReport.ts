@@ -118,7 +118,7 @@ export function buildAnnualReport(data: Workspace, tasks: Task[], year: number) 
     });
     return {
       task,
-      equipment: data.equipment.find(item => item.id === task.equipmentId)?.name ?? 'Sin equipo asignado',
+      equipment: data.equipment.find(item => item.id === task.equipmentId)?.name ?? 'General del módulo',
       responsible: data.users.find(item => item.id === task.assignedTo),
       months,
     };

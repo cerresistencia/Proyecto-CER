@@ -50,7 +50,7 @@ export function registerRecordInWorkspace(workspace: Workspace, record: Maintena
   const linked = workspace.tasks.find(item => item.id === record.taskId);
   const scheduledFor = sourceRecord ? sourceRecord.scheduledFor : record.taskId ? record.scheduledFor ?? linked?.due : undefined;
   if (!sourceRecord && record.taskId) {
-    if (!linked || (!linked.active && !linked.reopenedDates?.includes(scheduledFor!)) || isCancelledDate(linked, scheduledFor!) || isCancelledDate(linked, record.date)) throw new Error('Ese control fue cancelado o su programación ya no está activa. Actualizá la planificación.');
+    if (!linked || linked.module !== record.module || linked.equipmentId !== record.equipmentId || (!linked.active && !linked.reopenedDates?.includes(scheduledFor!)) || isCancelledDate(linked, scheduledFor!) || isCancelledDate(linked, record.date)) throw new Error('Ese control fue cancelado o su programación ya no está activa. Actualizá la planificación.');
     if (scheduledFor !== linked.due && !linked.reopenedDates?.includes(scheduledFor!)) throw new Error('La fecha prevista ya no está pendiente. Actualizá la planificación.');
   }
   return {

@@ -77,9 +77,9 @@ export default function App() {
     navigate,
     newRecord: (module, task, equipmentId) => { if (!module || allowed(user, module)) setDialog({ type: 'record', module, task, equipmentId }); },
     viewRecord: record => { if (allowed(user, record.module)) setDialog({ type: 'record-detail', record }); },
-    editTask: task => { if (canPlan(user)) setDialog({ type: 'task', task }); },
+    editTask: task => { if (canPlan(user, task?.module)) setDialog({ type: 'task', task }); },
     viewTask: (task, context) => { if (allowed(user, task.module)) setDialog({ type: 'task-detail', task, context }); },
-    cancelTask: (task, date) => { if (canManage(user)) setDialog({ type: 'cancel-task', task, date }); },
+    cancelTask: (task, date) => { if (canPlan(user, task.module)) setDialog({ type: 'cancel-task', task, date }); },
     editEquipment: equipment => { if (canManage(user)) setDialog({ type: 'equipment', equipment }); },
     viewEquipment: equipment => { if (allowed(user, equipment.module)) setDialog({ type: 'equipment-detail', equipment }); },
     editUser: selectedUser => { if (canManage(user)) setDialog({ type: 'user', user: selectedUser }); },
@@ -125,8 +125,8 @@ export default function App() {
 
       {dialog?.type === 'record' && <OperationalRecordForm initialModule={dialog.module} initialEquipment={dialog.equipmentId} task={dialog.task} sourceRecord={dialog.sourceRecord} onClose={closeDialog} />}
       {dialog?.type === 'record-detail' && <RecordDetail record={dialog.record} onClose={closeDialog} onCorrect={() => setDialog({ type: 'record', sourceRecord: dialog.record })} />}
-      {dialog?.type === 'cancel-task' && canManage(user) && <CancelControlForm task={dialog.task} date={dialog.date} onClose={closeDialog} />}
-      {dialog?.type === 'task' && canPlan(user) && <TaskForm task={dialog.task} onClose={closeDialog} />}
+      {dialog?.type === 'cancel-task' && canPlan(user, dialog.task.module) && <CancelControlForm task={dialog.task} date={dialog.date} onClose={closeDialog} />}
+      {dialog?.type === 'task' && canPlan(user, dialog.task?.module) && <TaskForm task={dialog.task} onClose={closeDialog} />}
       {dialog?.type === 'equipment' && canManage(user) && <EquipmentForm equipment={dialog.equipment} onClose={closeDialog} />}
       {dialog?.type === 'user' && canManage(user) && <UserForm member={dialog.user} onClose={closeDialog} />}
       {dialog?.type === 'training' && canManage(user) && <TrainingForm material={dialog.material} onClose={closeDialog} />}

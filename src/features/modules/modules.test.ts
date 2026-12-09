@@ -20,7 +20,7 @@ describe('módulos y responsables configurables',()=>{
   const operator={...admin,id:'operator',name:'María Técnica',role:'Operador' as const,modules:[id]};data.users.push(operator);
   data.modules=[{...createGeneralModule(id,'Climatización'),responsibleId:admin.id}];
   data.equipment.push({...data.equipment[0],id:'climate',module:id,responsibleId:operator.id});
-  expect(defaultResponsible(data,id,'climate')).toBe(operator.id);expect(canPlan(operator)).toBe(false);
+  expect(defaultResponsible(data,id,'climate')).toBe(operator.id);expect(canPlan(operator)).toBe(true);
   expect(visibleData(data,operator).equipment.map(item=>item.id)).toEqual(['climate']);
   operator.active=false;expect(defaultResponsible(data,id,'climate')).toBe('');
  });

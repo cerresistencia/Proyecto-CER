@@ -9,8 +9,8 @@ export function findMissingRequiredField(module: Module, values: Values): Field 
     .find(field => !field.optional && !values[field.id]?.trim());
 }
 
-export function validateIdentification(equipmentId: string, date: string, maximumDate: string) {
-  if (!equipmentId || !date || date > maximumDate) return 'Seleccioná un equipo y una fecha válida, hasta hoy.';
+export function validateIdentification(_equipmentId: string, date: string, maximumDate: string) {
+  if (!date || date > maximumDate) return 'Seleccioná una fecha válida, hasta hoy.';
   return undefined;
 }
 
