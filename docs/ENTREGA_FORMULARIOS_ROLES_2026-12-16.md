@@ -87,9 +87,10 @@ Las funciones transaccionales validan roles, asignaciones, formulario, instancia
 - Ensayo transaccional remoto aprobado y revertido antes de aplicar.
 - Pruebas remotas aprobadas, con un cierre entre dos peticiones HTTP simultáneas y conflicto de versión para la segunda.
 - Se conservaron los conteos previos al ensayo operativo después de la limpieza. 6 perfiles y cuentas Auth, 13 módulos, 13 formularios, 11 programaciones, 7 registros y 1 archivo. La consulta real de recuperación dio cero referencias huérfanas en autores, formularios, registros y programaciones.
-- Respaldo previo de base `49872437543` y Storage `49872447995`, ambos aprobados. Respaldo posterior del esquema nuevo `49874314634` y monitoreo `49874325823`, aprobados. Los respaldos SQL requirieron reintento de la CLI.
+- Respaldo previo de base `49872437543` y Storage `49872447995`, ambos aprobados. Respaldo posterior del esquema nuevo `49874314634` y monitoreo `49874325823`, aprobados. Los respaldos SQL requirieron reintento de la CLI. La ejecución `49874960025`, con los reintentos automáticos incorporados, también terminó aprobada.
 - La limpieza técnica requirió corregir el orden de eliminación de su auditoría y reintentar una conexión. Se verificó después sin cambiar información previa.
 - Se agregó compatibilidad de recuperación con formularios y equipos de legado, además de reintentos limitados para dumps fallidos.
+- Alta real de enfermero mediante `cer-invite` aprobada en modo temporal. Inicio con `123456`, metadata de cambio obligatorio y cambio de contraseña personal verificados. Se limpiaron ambas cuentas técnicas, sin enviar correos. Evidencia en `docs/evidence/access-live-2026-12-16.json`.
 - Motor real de imágenes aprobado. Se cargó un PNG, se convirtió a WebP de 951 × 820, se descargó desde Storage privado y se limpió junto con su cuenta técnica. Evidencia en `docs/evidence/photo-live-2026-12-16.json`.
 
 ## Procedimiento utilizado para despliegue
@@ -184,3 +185,5 @@ La lista siguiente incluye los archivos de esta entrega. Los archivos de evidenc
 - `docs/evidence/control-forms-live-2026-12-16.json`
 
 - `docs/evidence/photo-live-2026-12-16.json`
+
+- `docs/evidence/access-live-2026-12-16.json`
