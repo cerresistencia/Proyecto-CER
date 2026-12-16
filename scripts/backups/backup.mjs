@@ -81,7 +81,7 @@ async function restore(){
  const expectedCounts=JSON.parse(await readFile(join(dir,'recovery_counts.json'),'utf8'));
  const existing=await run('psql',[target,'-At','-c',"select (exists(select 1 from pg_tables where schemaname='public' and tablename like 'cer_%') or exists(select 1 from auth.users))::text"],{capture:true});if(existing.trim()!=='false')throw new Error('El destino ya tiene datos CER o usuarios Auth. Se requiere otro entorno vacío.');
  await run('psql',[target,'--single-transaction','--set','ON_ERROR_STOP=1','-f',join(dir,'roles.sql'),'-f',join(dir,'schema.sql'),'-c','SET session_replication_role = replica','-f',join(dir,'data.sql'),'-f',join(dir,'history_schema.sql'),'-f',join(dir,'history_data.sql'),'-f',join(dir,'storage_policies.sql')]);
- const counts=JSON.parse(await run('psql',[target,'-At','-c',recoveryQuery],{capture:true}));
+ const counts=JSON.parse(await run('psql',[target,'-At','-c',recoveryQuery(expectedCounts)],{capture:true}));
  assertRecoveryCounts(counts,expectedCounts);
  const report={restored:true,verifiedAt:new Date().toISOString(),source:manifest.source,backup:manifest.name,targetHost:required('CER_RESTORE_TEST_HOST'),counts,storageRestored:false,applicationLoginTested:false};
  if(process.env.CER_RESTORE_REPORT)await writeFile(resolve(process.env.CER_RESTORE_REPORT),JSON.stringify(report,null,2),{mode:0o600});

@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {rotationCandidates,staleBackup,assertRestoreTarget,validateManifest,assertRecoveryCounts} from '../scripts/backups/policy.mjs';
-import {dumpCounts,recoveryTables} from '../scripts/backups/recovery.mjs';
+import {dumpCounts,recoveryTables,recoveryQuery} from '../scripts/backups/recovery.mjs';
 import {validateStorageInventory} from '../scripts/backups/storageIntegrity.mjs';
 const now=new Date('2026-10-26T12:00:00Z');
 const copies=Array.from({length:34},(_,i)=>({name:`CER-202610${String(26-i).padStart(2,'0')}T120000Z.tar.gz.age`,createdAt:new Date(+now-i*86400000).toISOString(),verified:true,size:100}));
@@ -43,4 +43,14 @@ test('Storage recuperado: rechaza rutas manipuladas, repetidas o metadatos invá
  assert.throws(()=>validateStorageInventory([file,file],[file,file]));
  assert.throws(()=>validateStorageInventory([{...file,size:-1}],[]));
  assert.throws(()=>validateStorageInventory([{...file,sha256:'incorrecto'}],[]));
+});
+
+test('respaldos nuevos incluyen formularios y conservan restauración de esquema anterior',()=>{
+ const copy=name=>`COPY ${name} (id) FROM stdin;\nrow\n\\.\n`;
+ const old=Object.keys(recoveryTables).filter(n=>!['public.cer_legacy_equipment','public.cer_forms','public.cer_modules'].includes(n));
+ const modern=old.filter(n=>n!=='public.cer_equipment').concat(['public.cer_legacy_equipment','public.cer_forms','public.cer_modules']);
+ const a=dumpCounts(old.map(copy).join('')),b=dumpCounts(modern.map(copy).join(''));
+ assert.equal(b.forms,1);assert.equal(b.modules,1);assert.equal(b.equipment,1);
+ assert.match(recoveryQuery(a),/public.cer_equipment/);assert.match(recoveryQuery(b),/public.cer_legacy_equipment/);assert.match(recoveryQuery(b),/orphan_forms/);
+ assert.throws(()=>dumpCounts(modern.filter(n=>n!=='public.cer_forms').map(copy).join('')));
 });
