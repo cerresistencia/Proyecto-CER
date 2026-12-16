@@ -1,0 +1,29 @@
+{
+  "checkedAt": "2026-12-16T22:32:25.459Z",
+  "url": "https://proyecto-cer.vercel.app",
+  "htmlStatus": 200,
+  "assetStatus": 200,
+  "boundExecutionCode": true,
+  "associationValidationCode": true,
+  "functionalRevision": "1f84572",
+  "documentationRevision": "90f8326",
+  "migrations": [
+    "20261216221205",
+    "20261216222415"
+  ],
+  "preReleaseBackup": {
+    "run": "49919098933",
+    "conclusion": "success"
+  },
+  "liveEvidence": "bound-execution-live-2026-12-16.json",
+  "postReleaseBackup": {
+    "run": "49921118844",
+    "conclusion": "success"
+  },
+  "securityAudit": {
+    "newWarnings": 0,
+    "existingWarnings": [
+      "auth_leaked_password_protection"
+    ]
+  }
+}

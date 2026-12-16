@@ -38,11 +38,15 @@ Ambas están aplicadas en el proyecto CER `pnqsvmtmkceznoswpgfz`. La primera se 
 
 Versión funcional publicada en https://proyecto-cer.vercel.app desde la revisión `1f84572`. Las funciones de invitaciones y archivos no requirieron cambios.
 
-Respaldo previo de base `49919098933` aprobado. El ensayo remoto se revirtió antes de aplicar las migraciones definitivas. Las pruebas remotas utilizan cuentas y entidades técnicas únicas y limpian exclusivamente esos datos.
+Respaldo previo de base `49919098933` aprobado. Respaldo posterior `49921118844` aprobado, una vez retirados los datos técnicos de la prueba. El ensayo remoto se revirtió antes de aplicar las migraciones definitivas. Las pruebas remotas utilizan cuentas y entidades técnicas únicas y limpian exclusivamente esos datos.
 
 Las comprobaciones remotas de API y navegador terminaron aprobadas. En ambos tamaños se ejecutaron las tres frecuencias, se comprobó la ausencia de selectores, se guardó un control fuera de programación sin modificar tareas y se verificó el historial después de recargar. No hubo errores de JavaScript ni desbordamiento horizontal durante esos recorridos.
 
 La limpieza técnica requirió incluir los identificadores generados por el navegador, además del prefijo utilizado en las llamadas de API. Se corrigió el script y se completó la limpieza en transacción, restringida al módulo y los autores temporales.
+
+La comprobación HTTP final de la URL pública y del código servido está en `docs/evidence/bound-execution-production-2026-12-16.json`. El HTML y el JavaScript respondieron 200 y el código servido contiene la apertura protegida y la validación de asociaciones.
+
+Los conteos después de la limpieza coinciden con los previos. 6 cuentas y perfiles, 14 módulos, 15 formularios, 13 programaciones, 7 registros y 1 archivo.
 
 El resultado final del recorrido real se registra en `docs/evidence/bound-execution-live-2026-12-16.json`, incluyendo conteos antes y después, manipulación por API y recorridos de navegador en escritorio y móvil.
 
