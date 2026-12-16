@@ -57,7 +57,7 @@ cat > "$tmp/first.sql" <<'SQL'
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
-select cer_apply_changes(gen_random_uuid(),1,'[{"kind":"record","data":{"id":"qa-record-1","module":"generator","formId":"qa-form","taskId":"qa-task","scheduledFor":"2026-01-31","date":"2026-01-31","result":"ok","values":{"state":"OK"},"notes":"","photos":[]}}]'::jsonb);
+select cer_apply_changes(gen_random_uuid(),1,jsonb_set('[{"kind":"record","data":{"id":"qa-record-1","module":"generator","formId":"qa-form","taskId":"qa-task","scheduledFor":"2026-01-31","date":"2026-01-31","result":"ok","values":{"state":"OK"},"notes":"","photos":[]}}]'::jsonb,'{0,data,executionId}',to_jsonb((cer_begin_control('qa-form','qa-task','2026-01-31')->>'id'))));
 select pg_sleep(3);
 commit;
 SQL
@@ -73,7 +73,7 @@ if psql_local > "$tmp/second.log" 2>&1 <<'SQL'
 begin;
 set local role authenticated;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000003',true);
-select cer_apply_changes(gen_random_uuid(),1,'[{"kind":"record","data":{"id":"qa-record-2","module":"generator","formId":"qa-form","taskId":"qa-task","scheduledFor":"2026-01-31","date":"2026-01-31","result":"ok","values":{"state":"OK"},"notes":"","photos":[]}}]'::jsonb);
+select cer_apply_changes(gen_random_uuid(),1,jsonb_set('[{"kind":"record","data":{"id":"qa-record-2","module":"generator","formId":"qa-form","taskId":"qa-task","scheduledFor":"2026-01-31","date":"2026-01-31","result":"ok","values":{"state":"OK"},"notes":"","photos":[]}}]'::jsonb,'{0,data,executionId}',to_jsonb((cer_begin_control('qa-form','qa-task','2026-01-31')->>'id'))));
 commit;
 SQL
 then echo "ERROR: se aceptaron dos controles"; exit 1; fi

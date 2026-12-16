@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "typecheck": "tsc -b --pretty false",
-    "test": "vitest run src tests/imageOptimization.test.ts tests/requestBody.test.ts && node --test tests/backend.test.mjs tests/control-forms.test.mjs tests/backups.test.mjs tests/r2.test.mjs tests/drive.test.mjs tests/invitations.test.mjs tests/evidence-handler.test.mjs",
+    "test": "vitest run src tests/imageOptimization.test.ts tests/requestBody.test.ts && node --test tests/backend.test.mjs tests/control-forms.test.mjs tests/bound-execution.test.mjs tests/backups.test.mjs tests/r2.test.mjs tests/drive.test.mjs tests/invitations.test.mjs tests/evidence-handler.test.mjs",
     "test:images": "vitest run tests/imageOptimization.test.ts",
     "prepare:images": "node scripts/prepare-image-engine.mjs",
     "test:frontend": "vitest run src",
@@ -21,7 +21,8 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "lint": "node scripts/lint.mjs",
-    "test:control-forms": "node --test tests/control-forms.test.mjs"
+    "test:control-forms": "node --test tests/control-forms.test.mjs",
+    "test:execution": "node --test tests/bound-execution.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",

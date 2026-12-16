@@ -11,6 +11,8 @@ export const supabase=backendMode==='supabase' && url && key ? createClient(url,
 export function backendMessage(error:unknown):string {
  const message=error && typeof error==='object' && 'message' in error ? String(error.message) : '';
  const code=error && typeof error==='object' && 'code' in error ? String(error.code) : '';
+ if(/EXECUTION_FORM_CHANGED/.test(message))return 'El formulario cambió mientras lo completabas. Conservá tus respuestas y volvé a abrir el control para usar la versión vigente.';
+ if(/EXECUTION_REQUIRED|EXECUTION_INVALID|EXECUTION_MISMATCH|TASK_FORM_LOCKED/.test(message))return 'El control debe conservar su módulo, formulario y fecha prevista. Volvé a abrirlo desde la programación correspondiente.';
  if(/RECORD_NOT_CURRENT/.test(message))return 'Este registro ya fue rectificado o anulado. Recargá los datos para consultar su versión vigente.';
  if(/INVALID_FORM_DEFINITION/.test(message))return 'Revisá las secciones, nombres y tipos de campo del formulario. No se guardaron los cambios.';
  if(/TOO_MANY_PHOTOS/.test(message))return 'Podés adjuntar hasta 6 archivos por control.';

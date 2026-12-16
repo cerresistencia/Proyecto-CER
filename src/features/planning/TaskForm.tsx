@@ -30,7 +30,7 @@ export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }
     if (!canPlan(user, draft.module)) return;
     if (!draft.title.trim() || !forms.some(f => f.id === draft.formId)) { reportError('Elegí un formulario y un nombre para el control.'); return; }
     if (canAdmin(user) && (!draft.assignedToIds?.length || draft.assignedToIds.some(id => !people.some(p => p.id === id)))) { reportError('Elegí al menos un responsable activo.'); return; }
-    if (task && data.records.some(r => r.taskId === task.id) && (draft.module !== task.module || draft.formId !== taskFormId(task))) { reportError('No se puede cambiar el formulario de una programación con registros.'); return; }
+    if (task && (draft.module !== task.module || draft.formId !== taskFormId(task))) { reportError('El módulo y el formulario quedan definidos al crear la programación.'); return; }
     const normalized = { ...draft, assignedTo: draft.assignedToIds?.[0] ?? '', ...(canAdmin(user) && draft.awaitingAssignment ? { active: true, awaitingAssignment: false } : {}), title: draft.title.trim(), notes: draft.notes.trim(),
       startsOn: task?.startsOn ?? (!task ? draft.due : undefined),
       anchorDay: !task || draft.due !== task.due ? parseDate(draft.due).getDate() : task.anchorDay };
@@ -41,8 +41,8 @@ export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }
   return <Modal title={task ? 'Editar programación' : 'Programar control'} subtitle="Elegí el módulo, formulario y responsables." onClose={onClose}>
     <form onSubmit={submit}><div className="modal-body">
       <Field label="Nombre del control" required><input required maxLength={120} value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} /></Field>
-      <Field label="Módulo" required><select disabled={Boolean(task && taskAssignees(task).length && !canAdmin(user))} value={draft.module} onChange={e => changeModule(e.target.value as ModuleId)}>{modules.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>
-      <Field label="Formulario" required><select required disabled={Boolean(task && taskAssignees(task).length && !canAdmin(user))} value={draft.formId ?? ''} onChange={e => setDraft({ ...draft, formId: e.target.value })}><option value="">Elegir formulario</option>{forms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></Field>
+      <Field label="Módulo" required><select disabled={Boolean(task)} value={draft.module} onChange={e => changeModule(e.target.value as ModuleId)}>{modules.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>
+      <Field label="Formulario" required><select required disabled={Boolean(task)} value={draft.formId ?? ''} onChange={e => setDraft({ ...draft, formId: e.target.value })}><option value="">Elegir formulario</option>{forms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></Field>
       {canAdmin(user) ? <fieldset className="form-builder-section"><legend>Responsables del control</legend><p className="muted">Cualquiera de las personas seleccionadas puede completar la misma instancia.</p>
         {people.map(person => <label className="checkbox-line" key={person.id}><input type="checkbox" checked={draft.assignedToIds?.includes(person.id) ?? false} onChange={() => toggle(person.id)} />{person.name} · {person.role}</label>)}
       </fieldset> : <p className="inline-notice">{task && taskAssignees(task).length ? 'Responsables asignados: ' + taskAssignees(task).map(id => data.users.find(p => p.id === id)?.name ?? 'Sin asignar').join(', ') : 'Quedará pendiente de asignación por el administrador.'}</p>}

@@ -5,6 +5,7 @@ import type { Attachment, MaintenanceRecord, ModuleId, Values, Workspace } from 
 import { auditEvent } from '../../../workspace';
 
 export interface RecordDraft {
+  executionId?: string;
   module: ModuleId;
   formId?: string;
   taskId?: string;
@@ -25,6 +26,7 @@ export function createMaintenanceRecord(
 ): MaintenanceRecord {
   return {
     id,
+    executionId: draft.executionId,
     module: draft.module,
     formId: draft.formId ?? sourceRecord?.formId,
     taskId: draft.taskId,
@@ -47,7 +49,9 @@ export function registerRecordInWorkspace(workspace: Workspace, record: Maintena
     const current = workspace.records.find(item => item.id === sourceRecord.id);
     const actor = workspace.users.find(item => item.id === record.userId);
     if (!current || !actor || !canCorrectRecord(actor, current)) throw new Error('No tenés permiso para rectificar este registro vigente.');
+    if (record.module !== current.module || recordFormId(record) !== recordFormId(current) || record.taskId !== current.taskId || record.date !== current.date || record.scheduledFor !== current.scheduledFor) throw new Error('La rectificación debe conservar el control y la instancia originales.');
   }
+  if (!record.taskId && record.scheduledFor) throw new Error('Un control fuera de programación no puede tener una instancia programada.');
   const linked = workspace.tasks.find(item => item.id === record.taskId);
   const scheduledFor = sourceRecord ? sourceRecord.scheduledFor : record.taskId ? record.scheduledFor ?? linked?.due : undefined;
   if (!sourceRecord && record.taskId) {

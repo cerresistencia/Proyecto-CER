@@ -20,7 +20,17 @@ const nonce=randomUUID(),prefix='qa-forms-'+nonce,mod='custom-'+randomUUID(),acc
 const report={project,executedAt:new Date().toISOString(),checks:{},result:'RUNNING'};
 const check=(name)=>{report.checks[name]=true;console.log('PASS',name);};
 const ws=async c=>{const r=await c.rpc('cer_workspace');assert.ifError(r.error);return r.data;};
-const apply=async(c,commands,revision)=>(await c.rpc('cer_apply_changes',{p_operation_id:randomUUID(),p_expected_revision:revision??(await ws(c)).serverRevision,p_commands:commands}));
+const apply=async(c,commands,revision)=>{
+ const bound=[];
+ for(const command of commands){
+  if(command.kind==='record' && !command.data.supersedesId && !command.data.executionId){
+   const started=await c.rpc('cer_begin_control',{p_form_id:command.data.formId,p_task_id:command.data.taskId??null,p_scheduled_for:command.data.scheduledFor??null});
+   if(started.error)return started;
+   bound.push({...command,data:{...command.data,executionId:started.data.id}});
+  }else bound.push(command);
+ }
+ return c.rpc('cer_apply_changes',{p_operation_id:randomUUID(),p_expected_revision:revision??(await ws(c)).serverRevision,p_commands:bound});
+};
 const ok=async(c,commands)=>assert.ifError((await apply(c,commands)).error);
 const fields=[{title:'Control',fields:[{id:'state',label:'Estado QA',type:'check'}]}];
 const form=(suffix,frequency)=>({kind:'form',data:{id:prefix+suffix,module:mod,name:suffix,frequency,defined:true,sections:fields}});
@@ -94,7 +104,7 @@ finally{
  for(const c of sessions)await c.auth.signOut().catch(()=>{});
  try{
   if(report.uploadedPath){const r=await infra.storage.from('cer-evidence').remove([report.uploadedPath]);assert.ifError(r.error);}
-  sql(`begin; delete from cer_attachments where record_id like '${prefix}%'; delete from cer_records where id like '${prefix}%'; delete from cer_tasks where id like '${prefix}%'; delete from cer_forms where module='${mod}'; delete from cer_audit_events where entity_id like '${prefix}%' or entity_id='${mod}'${accounts.length?' or actor_id in ('+accounts.map(a=>"'"+a.id+"'").join(',')+')':''}; delete from cer_modules where id='${mod}'; delete from cer_private.operations where actor_id in (${accounts.map(a=>"'"+a.id+"'").join(',')||'null'}); delete from cer_profiles where id in (${accounts.map(a=>"'"+a.id+"'").join(',')||'null'}); commit;`);
+  sql(`begin; delete from cer_private.control_executions where actor_id in (${accounts.map(a=>"'"+a.id+"'").join(',')||'null'}); delete from cer_attachments where record_id like '${prefix}%'; delete from cer_records where id like '${prefix}%'; delete from cer_tasks where id like '${prefix}%'; delete from cer_forms where module='${mod}'; delete from cer_audit_events where entity_id like '${prefix}%' or entity_id='${mod}'${accounts.length?' or actor_id in ('+accounts.map(a=>"'"+a.id+"'").join(',')+')':''}; delete from cer_modules where id='${mod}'; delete from cer_private.operations where actor_id in (${accounts.map(a=>"'"+a.id+"'").join(',')||'null'}); delete from cer_profiles where id in (${accounts.map(a=>"'"+a.id+"'").join(',')||'null'}); commit;`);
   for(const a of accounts)assert.ifError((await infra.auth.admin.deleteUser(a.id)).error);
   const after=sql("select jsonb_build_object('profiles',(select count(*) from cer_profiles),'records',(select count(*) from cer_records),'tasks',(select count(*) from cer_tasks),'modules',(select count(*) from cer_modules),'files',(select count(*) from storage.objects)) counts")[0].counts;report.after=after;assert.deepEqual(after,report.before);report.checks.temporaryDataRemoved=true;
  }catch(error){report.result='FAIL';report.cleanupError=error.message;process.exitCode=1;}

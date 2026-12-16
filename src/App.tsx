@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AppActions } from './app/actions';
 import { Icon } from './components';
 import { allowed, canAccessPage, canAdmin, canManage, canPlan, pendingTaskInstances, today, visibleData } from './domain';
@@ -6,6 +6,11 @@ import { ModuleDashboard } from './features/dashboard/ModuleDashboard';
 import { CancelControlForm } from './features/planning/CancelControlForm';
 import { TaskForm } from './features/planning/TaskForm';
 import { PlanningPage } from './features/planning/PlanningPage';
+import { ControlSelection } from './features/records/ControlSelection';
+import type { ControlExecution } from './features/records/executionContext';
+import { beginControl } from './infrastructure/supabase/beginControl';
+import { backendMessage } from './infrastructure/supabase/client';
+import { taskFormId } from './modules/controlForms';
 import { OperationalRecordForm } from './features/records/OperationalRecordForm';
 import { RecordDetail } from './features/records/RecordDetail';
 import { RecordsPage } from './features/records/RecordsPage';
@@ -21,7 +26,8 @@ import { useApp } from './store';
 import type { MaintenanceRecord, ModuleId, Page, Task, TeamUser, Training } from './types';
 
 type Dialog =
-  | { type: 'record'; module?: ModuleId; task?: Task; sourceRecord?: MaintenanceRecord }
+  | { type: 'record-selection'; module?: ModuleId }
+  | { type: 'record'; execution?: ControlExecution; task?: Task; sourceRecord?: MaintenanceRecord }
   | { type: 'record-detail'; record: MaintenanceRecord }
   | { type: 'task'; task?: Task }
   | { type: 'task-detail'; task: Task; context?: { date?: string; month?: string } }
@@ -33,7 +39,7 @@ type Dialog =
 const readRoute = () => parseRoute(window.location.hash);
 
 export default function App() {
-  const { data, user, setUserId, saving, storageError,remote,refresh } = useApp();
+  const { data, user, setUserId, saving, storageError,remote,refresh,toast } = useApp();
   const visible = visibleData(data, user);
   const [route, setRoute] = useState(readRoute);
   const [dialog, setDialog] = useState<Dialog | null>(null);
@@ -70,9 +76,19 @@ export default function App() {
     setSidebar(false);
   };
 
+  const openingRecord = useRef(false);
   const actions: AppActions = {
     navigate,
-    newRecord: (module, task) => { if (!module || allowed(user, module)) setDialog({ type: 'record', module, task }); },
+    newRecord: (module, task) => {
+      if (module && !allowed(user, module)) return;
+      if (!task) { setDialog({ type: 'record-selection', module }); return; }
+      if (openingRecord.current) return;
+      openingRecord.current = true;
+      void beginControl(task.module, taskFormId(task), task)
+        .then(execution => setDialog({ type: 'record', execution, task }))
+        .catch(error => toast(backendMessage(error)))
+        .finally(() => { openingRecord.current = false; });
+    },
     viewRecord: record => { if (allowed(user, record.module)) setDialog({ type: 'record-detail', record }); },
     editTask: task => { if (canPlan(user, task?.module)) setDialog({ type: 'task', task }); },
     viewTask: (task, context) => { if (allowed(user, task.module)) setDialog({ type: 'task-detail', task, context }); },
@@ -118,7 +134,8 @@ export default function App() {
 
       <MobileNavigation user={user} currentPage={currentPage} onNavigate={navigate} />
 
-      {dialog?.type === 'record' && <OperationalRecordForm initialModule={dialog.module} task={dialog.task} sourceRecord={dialog.sourceRecord} onClose={closeDialog} />}
+      {dialog?.type === 'record-selection' && <ControlSelection initialModule={dialog.module} onSelect={(execution, task) => setDialog({ type: 'record', execution, task })} onClose={closeDialog} />}
+      {dialog?.type === 'record' && <OperationalRecordForm key={dialog.execution?.id ?? dialog.sourceRecord?.id} execution={dialog.execution} task={dialog.task} sourceRecord={dialog.sourceRecord} onClose={closeDialog} />}
       {dialog?.type === 'record-detail' && <RecordDetail record={dialog.record} onClose={closeDialog} onCorrect={() => setDialog({ type: 'record', sourceRecord: dialog.record })} />}
       {dialog?.type === 'cancel-task' && canPlan(user, dialog.task.module) && <CancelControlForm task={dialog.task} date={dialog.date} onClose={closeDialog} />}
       {dialog?.type === 'task' && canPlan(user, dialog.task?.module) && <TaskForm task={dialog.task} onClose={closeDialog} />}

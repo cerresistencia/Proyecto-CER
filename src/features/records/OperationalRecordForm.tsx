@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { Avatar, Field, Icon, Modal, ModuleIcon, Photo } from '../../components';
+import { Field, Icon, Modal, ModuleIcon, Photo } from '../../components';
 import { moduleById } from '../../data';
-import { activeForms, activeModules, formModule, recordFormId, taskFormId, taskAssignees, workspaceForms } from '../../modules/controlForms';
-import { allowed, canCorrectRecord, pendingTaskInstances, formatDate, today, uid } from '../../domain';
+import { formModule, recordFormId, taskAssignees, workspaceForms } from '../../modules/controlForms';
+import { allowed, canCorrectRecord, formatDate, today, uid } from '../../domain';
 import { controlOptions, evidenceCategories } from '../../modules/recordModules';
 import { useApp } from '../../store';
 import type { Attachment, Field as ControlField, FormSection, MaintenanceRecord, ModuleId, Task, Values } from '../../types';
 import { createMaintenanceRecord, registerRecordInWorkspace } from './application/registerRecord';
 import { findMissingRequiredField, selectValidEvidence, validateClosure, validateIdentification } from './domain/recordValidation';
+import type { ControlExecution } from './executionContext';
 import { findPotentialDuplicates } from './recordIntegrity';
 
 function NumberControl({ field, value, onChange }: { field: ControlField; value: string; onChange: (value: string) => void }) {
@@ -60,29 +61,26 @@ function canCompleteTask(user: import('../../types').TeamUser, task?: Task) {
   return Boolean(task && (user.role !== 'Enfermero' || taskAssignees(task).includes(user.id)));
 }
 
-export function OperationalRecordForm({ initialModule, task, sourceRecord, onClose }: { initialModule?: ModuleId; task?: Task; sourceRecord?: MaintenanceRecord; onClose: () => void }) {
+export function OperationalRecordForm({ execution, task, sourceRecord, onClose }: { execution?: ControlExecution; task?: Task; sourceRecord?: MaintenanceRecord; onClose: () => void }) {
   const { data, user, update, toast,remote } = useApp();
-  const available = activeModules(data).filter(module => allowed(user, module.id));
-  const initialModuleId = sourceRecord?.module ?? task?.module ?? initialModule ?? available[0]?.id ?? 'generator';
-  const initialFormId = sourceRecord ? recordFormId(sourceRecord) : task ? taskFormId(task) : activeForms(data, initialModuleId)[0]?.id ?? '';
-  const initialTaskId = sourceRecord?.taskId ?? task?.id ?? '';
+  const initialModuleId = sourceRecord?.module ?? execution!.module;
+  const initialFormId = sourceRecord ? recordFormId(sourceRecord) : execution!.formId;
+  const initialTaskId = sourceRecord?.taskId ?? execution?.taskId ?? '';
   const initialDate = sourceRecord?.date ?? today();
-  const [moduleId, setModuleId] = useState<ModuleId>(initialModuleId);
-  const [formId, setFormId] = useState(initialFormId);
-  const [pendingSelection, setPendingSelection] = useState<{ module: ModuleId; form: string } | null>(null);
+  const moduleId = initialModuleId;
+  const formId = initialFormId;
   const selectedForm = workspaceForms(data).find(f => f.id === formId);
   const baseModule = moduleById(moduleId, data.modules);
   const module = sourceRecord?.formDefinition ?? (selectedForm ? formModule(baseModule, selectedForm) : { ...baseModule, sections: [] });
-  const meta = { form: selectedForm?.name ?? module.formName ?? 'Control general', title: baseModule.name, cadence: selectedForm?.frequency ?? module.frequency, guidance: baseModule.description };
-  const [taskId, setTaskId] = useState(initialTaskId);
-  const [scheduledFor, setScheduledFor] = useState(sourceRecord?.scheduledFor ?? task?.due ?? '');
+  const meta = { form: sourceRecord?.formDefinition?.formName ?? selectedForm?.name ?? module.formName ?? 'Control general', title: baseModule.name, cadence: selectedForm?.frequency ?? module.frequency, guidance: baseModule.description };
+  const taskId = initialTaskId;
+  const scheduledFor = sourceRecord?.scheduledFor ?? execution?.scheduledFor ?? undefined;
   const [date, setDate] = useState(initialDate);
   const [values, setValues] = useState<Values>(sourceRecord?.values ?? {});
   const [notes, setNotes] = useState(sourceRecord?.notes ?? '');
   const [result, setResult] = useState<'Conforme' | 'Con observaciones'>(sourceRecord?.result === 'attention' ? 'Con observaciones' : 'Conforme');
   const [photos, setPhotos] = useState<Attachment[]>(sourceRecord?.photos ?? []);
   const [duplicateApproved, setDuplicateApproved] = useState(false);
-  const [identificationOpen, setIdentificationOpen] = useState(!task && !sourceRecord);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
@@ -133,23 +131,10 @@ export function OperationalRecordForm({ initialModule, task, sourceRecord, onClo
     else onClose();
   }
 
-  function selectForm(nextModule: ModuleId, nextForm: string) {
-    if (nextModule === moduleId && nextForm === formId) return;
-    const selection = { module: nextModule, form: nextForm };
-    if (Object.values(values).some(Boolean) || photos.length || notes.trim()) { setPendingSelection(selection); return; }
-    applySelection(selection);
-  }
-  function applySelection(selection: { module: ModuleId; form: string }) {
-    setModuleId(selection.module); setFormId(selection.form); setTaskId(''); setScheduledFor('');
-    setValues({}); setPhotos([]); setNotes(''); setResult('Conforme'); setDuplicateApproved(false);
-    setPendingSelection(null); setError('');
-  }
-
   function validateForm() {
-    if (!selectedForm && !sourceRecord) { setIdentificationOpen(true); setError('Elegí un formulario de control.'); return false; }
+    if (!selectedForm && !sourceRecord) { setError('Este formulario ya no está disponible. Volvé a abrir el control.'); return false; }
     const identificationError = validateIdentification(date, today());
     if (identificationError) {
-      setIdentificationOpen(true);
       setError(identificationError);
       return false;
     }
@@ -168,7 +153,6 @@ export function OperationalRecordForm({ initialModule, task, sourceRecord, onClo
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (pendingSelection) { setError('Confirmá o cancelá el cambio de formulario antes de guardar.'); return; }
     if (submitting || submitLock.current) return;
     if (!validateForm()) return;
     const closureError = validateClosure(hasIssue, notes);
@@ -191,8 +175,7 @@ export function OperationalRecordForm({ initialModule, task, sourceRecord, onClo
     if (!sourceRecord && taskId && !canCompleteTask(user, data.tasks.find(t => t.id === taskId))) { setError('Este control no está asignado a tu usuario.'); return; }
     submitLock.current = true;
     setSubmitting(true);
-    const linkedTask = pendingTaskInstances(data.tasks).find(item => item.id === taskId && (!scheduledFor || item.due === scheduledFor));
-    const record = {...createMaintenanceRecord({ module: moduleId, formId, taskId: taskId || undefined, scheduledFor: sourceRecord?.scheduledFor ?? linkedTask?.due, date, userId: user.id, hasIssue, values, notes, photos }, sourceRecord,new Date(),recordId.current),duplicateApproved};
+    const record = {...createMaintenanceRecord({ module: moduleId, formId, taskId: taskId || undefined, scheduledFor, executionId: execution?.id, date, userId: user.id, hasIssue, values, notes, photos }, sourceRecord,new Date(),recordId.current),duplicateApproved};
     const saved = await update(workspace => registerRecordInWorkspace(workspace, record, sourceRecord));
     if (!saved) {
       submitLock.current = false;
@@ -228,17 +211,11 @@ export function OperationalRecordForm({ initialModule, task, sourceRecord, onClo
           </aside>
 
           <div className="operational-workspace">
-            <div className="record-context-strip"><ModuleIcon module={moduleId} small /><div><strong>{task?.title ?? meta.form}</strong><small>{formatDate(date)} · {user.name}</small></div><button type="button" className="text-button" aria-expanded={identificationOpen} onClick={() => setIdentificationOpen(value => !value)}>{identificationOpen ? 'Ocultar datos' : 'Ver datos'}</button></div>
+            <div className="record-context-strip"><ModuleIcon module={moduleId} small /><div><strong>{task?.title ?? meta.form}</strong><small>{formatDate(date)} · {user.name}</small></div></div>
             {task?.notes && <p className="task-instructions preserve-lines">{task.notes}</p>}
-            <div className="record-identification" hidden={!identificationOpen}>
-              {pendingSelection && <div className="module-change-confirmation" role="alert"><strong>¿Cambiar el formulario?</strong><p>Se descartarán las respuestas y archivos de este borrador.</p><div><button type="button" className="button secondary small" onClick={() => setPendingSelection(null)}>Seguir con este control</button><button type="button" className="button secondary small" onClick={() => applySelection(pendingSelection)}>Cambiar formulario</button></div></div>}
-              <div className="form-grid operational-grid">
-                <Field label="Módulo" required><select value={moduleId} disabled={Boolean(task || sourceRecord)} onChange={e => { const id = e.target.value as ModuleId; selectForm(id, activeForms(data, id)[0]?.id ?? ''); }}>{available.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
-                <Field label="Formulario" required><select value={formId} disabled={Boolean(task || sourceRecord)} onChange={e => selectForm(moduleId, e.target.value)}><option value="">Elegir formulario</option>{activeForms(data, moduleId).map(f => <option key={f.id} value={f.id}>{f.name}</option>)}{sourceRecord && !activeForms(data, moduleId).some(f => f.id === formId) && <option value={formId}>{meta.form}</option>}</select></Field>
-                <Field label="Fecha del control" required><input type="date" required max={today()} disabled={Boolean(sourceRecord)} value={date} onChange={e => { setDate(e.target.value); setDuplicateApproved(false); }} /></Field>
-                <Field label="Tarea programada"><select value={taskId ? `${taskId}|${scheduledFor}` : ''} disabled={Boolean(sourceRecord || task)} onChange={e => { const [id, due] = e.target.value.split('|'); setTaskId(id); setScheduledFor(due ?? ''); setDuplicateApproved(false); }}><option value="">Control fuera de programación</option>{pendingTaskInstances(data.tasks).filter(t => t.module === moduleId && taskFormId(t) === formId && canCompleteTask(user, t)).map(t => <option key={`${t.id}-${t.due}`} value={`${t.id}|${t.due}`}>{t.title} · {formatDate(t.due)}</option>)}</select></Field>
-              </div>
-              <div className="responsible-card"><Avatar initials={user.initials} /><div><small>Quedará identificado como responsable del registro</small><strong>{user.name}</strong><span>{user.role}</span></div><Icon name="ShieldCheck" /></div>
+            <div className="record-identification">
+              <p className="muted">{meta.form}{scheduledFor ? ` · Previsto para ${formatDate(scheduledFor)}` : ' · Fuera de programación'}</p>
+              <Field label="Fecha del control" required><input type="date" required max={today()} disabled={Boolean(sourceRecord)} value={date} onChange={e => { setDate(e.target.value); setDuplicateApproved(false); }} /></Field>
               {sourceRecord && <div className="inline-notice soft"><Icon name="History" /><span>Estás creando la revisión {sourceRecord.revision + 1}. El registro original {sourceRecord.id} quedará preservado y marcado como rectificado.</span></div>}
               {!module.defined && <div className="inline-notice"><Icon name="CircleHelp" /><span>Este módulo conserva una ficha inicial. Su checklist definitivo todavía depende de la planilla específica de CER.</span></div>}
             </div>

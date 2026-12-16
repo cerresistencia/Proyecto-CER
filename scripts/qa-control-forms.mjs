@@ -1,12 +1,15 @@
 // Ejecutar contra Vite en modo demo aislado. Requiere Playwright disponible en el entorno de QA.
 import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+await mkdir('output/playwright/bound-execution',{recursive:true});
 const { chromium } = await import(process.env.PLAYWRIGHT_CORE_PATH || 'playwright-core');
 const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
 const base = process.env.QA_URL || 'http://127.0.0.1:4178';
 const errors = [];
 try {
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-    const context = await browser.newContext({ viewport });
+    console.log('START',viewport.width);
+    const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
     const page = await context.newPage();
     page.setDefaultTimeout(12000);
     page.on('pageerror', error => errors.push(error.message));
@@ -21,12 +24,12 @@ try {
     await dialog.getByRole('button', { name: 'Guardar módulo' }).click();
     await page.getByText('Climatización QA', { exact: true }).waitFor();
     const modulePanel = page.locator('section.panel').filter({ has: page.getByText('Climatización QA', { exact: true }) });
-    for (const [name, frequency] of [['Diario QA', 'Diaria'], ['Semanal QA', 'Semanal']]) {
+    for (const [name, frequency] of [['Diario QA', 'Diaria'], ['Semanal QA', 'Semanal'], ['Mensual QA', 'Mensual']]) {
       await modulePanel.getByRole('button', { name: 'Agregar formulario' }).click();
       dialog = page.getByRole('dialog');
       await dialog.getByLabel(/Nombre del formulario/).fill(name);
       await dialog.getByLabel(/Frecuencia habitual/).selectOption(frequency);
-      await dialog.getByLabel(/Nombre del campo 1.1/).fill('Verificación QA');
+      await dialog.getByLabel(/Nombre del campo 1.1/).fill('Verificación '+name);
       await dialog.getByRole('button', { name: 'Guardar formulario' }).click();
       await modulePanel.getByText(name, { exact: true }).waitFor();
     }
@@ -57,6 +60,18 @@ try {
     await dialog.getByRole('checkbox', { name: /Supervisión CER/ }).check();
     await dialog.getByRole('button', { name: 'Guardar programación' }).click();
     await page.getByRole('button', { name: 'Control compartido QA', exact: true }).waitFor();
+    for(const [name,form,frequency] of [['Diario programado QA','Diario QA','Diaria'],['Mensual programado QA','Mensual QA','Mensual']]){
+      await page.getByRole('button',{name:'Programar control',exact:true}).click();
+      dialog=page.getByRole('dialog');
+      await dialog.getByLabel(/Nombre del control/).fill(name);
+      await dialog.getByLabel(/^Módulo/).selectOption({label:'Climatización QA'});
+      await dialog.getByLabel(/^Formulario/).selectOption({label:form});
+      await dialog.getByRole('checkbox',{name:/Enfermería/}).check();
+      await dialog.getByLabel(/Periodicidad de programación/).selectOption(frequency);
+      await dialog.getByRole('button',{name:'Guardar programación'}).click();
+      await dialog.waitFor({state:'hidden'});
+    }
+
     await page.getByRole('button', { name: 'Abrir perfiles de demostración' }).click();
     await page.getByRole('button', { name: /Enfermería/ }).click();
     if (viewport.width < 600) await page.getByRole('button', { name: /menú/i }).first().click();
@@ -65,9 +80,37 @@ try {
     assert.equal(await page.getByRole('link', { name: 'Administración', exact: true }).count(), 0);
     await page.getByRole('button', { name: 'Realizar Control compartido QA' }).click();
     dialog = page.getByRole('dialog');
+    assert.equal(await dialog.getByLabel(/^Módulo/).count(),0);
+    assert.equal(await dialog.getByLabel(/^Formulario/).count(),0);
+    assert.equal(await dialog.getByLabel(/^Tarea programada/).count(),0);
+    await dialog.getByRole('group',{name:'Verificación Semanal QA'}).waitFor();
+    assert.equal(await dialog.getByRole('group',{name:'Verificación Diario QA'}).count(),0);
+    await page.screenshot({animations:'disabled',path:`output/playwright/bound-execution/weekly-${viewport.width}.png`});
     await dialog.getByRole('button', { name: 'OK', exact: true }).first().click();
     await dialog.getByRole('button', { name: 'Guardar control' }).click();
     await dialog.waitFor({ state: 'hidden' });
+    console.log('WEEKLY',viewport.width);
+    for(const [name,form] of [['Diario programado QA','Diario QA'],['Mensual programado QA','Mensual QA']]){
+      await page.getByRole('button',{name:'Realizar '+name,exact:true}).click();
+      dialog=page.getByRole('dialog');
+      await dialog.getByRole('group',{name:'Verificación '+form}).waitFor();
+      assert.equal(await dialog.getByLabel(/^Formulario/).count(),0);
+      await dialog.getByRole('button',{name:'OK',exact:true}).click();
+      await dialog.getByRole('button',{name:'Guardar control',exact:true}).click();
+      await dialog.waitFor({state:'hidden'});
+    }
+    console.log('SCHEDULED',viewport.width);
+    if (viewport.width < 600) await page.getByRole('button', { name: /menú/i }).first().click();
+    await page.getByRole('link', { name: 'Inicio', exact: true }).first().click();
+    await page.locator('article').filter({has:page.getByRole('heading',{name:'Climatización QA',exact:true})}).getByRole('button',{name:'Nuevo control',exact:true}).click();
+    dialog=page.getByRole('dialog');await dialog.getByRole('heading',{name:'Elegí el control'}).waitFor();
+    await dialog.getByRole('button',{name:'Diario QA',exact:true}).click();dialog=page.getByRole('dialog');
+    await dialog.getByRole('group',{name:'Verificación Diario QA'}).waitFor();
+    await dialog.getByText(/Fuera de programación/).first().waitFor();
+    assert.equal(await dialog.getByLabel(/^Tarea programada/).count(),0);
+    const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+    await dialog.getByLabel(/Fecha del control/).fill([yesterday.getFullYear(),String(yesterday.getMonth()+1).padStart(2,'0'),String(yesterday.getDate()).padStart(2,'0')].join('-'));
+    await dialog.getByRole('button',{name:'OK',exact:true}).click();await dialog.getByRole('button',{name:'Guardar control',exact:true}).click();await dialog.waitFor({state:'hidden'});
     if (viewport.width < 600) await page.getByRole('button', { name: /menú/i }).first().click();
     await page.getByRole('link', { name: 'Historial', exact: true }).first().click();
     await page.getByText('Semanal QA', { exact: true }).first().waitFor();
@@ -82,6 +125,7 @@ try {
     assert.equal(await page.getByRole('button', { name: /Ver control .* de Semanal QA/ }).count(), 0);
     console.log('OK', viewport.width, 'formularios, programación compartida, permisos de enfermero, eliminación y persistencia');
     await context.close();
+    console.log('CLOSED',viewport.width);
   }
   assert.deepEqual(errors, []);
 } finally { await browser.close(); }

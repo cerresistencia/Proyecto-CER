@@ -9,6 +9,7 @@ export type Values = Record<string, string>;
 // Metadatos de infraestructura; ausentes en las copias locales anteriores.
 export interface Workspace { serverRevision?: number; }
 export interface MaintenanceRecord { duplicateApproved?: boolean; }
+export interface MaintenanceRecord { executionId?: string; }
 export interface MaintenanceRecord { formDefinition?: Module; }
 export interface MaintenanceRecord { scheduledFor?: string; }
 export interface Task { reopenedDates?: string[]; }
