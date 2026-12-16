@@ -9,7 +9,7 @@ if(!process.argv.includes('--run'))throw Error('Se requiere --run para el ensayo
 const project='pnqsvmtmkceznoswpgfz',env=loadEnv('development',process.cwd(),'VITE_');
 assert.equal(new URL(env.VITE_SUPABASE_URL).hostname,project+'.supabase.co');
 const cli='./node_modules/.bin/supabase';
-const run=args=>execFileSync(cli,args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:60000});
+const run=args=>execFileSync(cli,args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:180000});
 const sql=q=>JSON.parse(run(['db','query','--linked',q])).rows;
 const keys=JSON.parse(run(['projects','api-keys','--project-ref',project,'--reveal','--output','json']));
 const secret=(keys.find(k=>k.type==='secret')??keys.find(k=>k.name==='service_role'))?.api_key;
@@ -33,7 +33,7 @@ try{
   const email=`${prefix}-${accounts.length}@example.com`,password=randomUUID()+randomUUID();
   const r=await infra.auth.admin.createUser({email,password,email_confirm:true});assert.ifError(r.error);
   const id=r.data.user.id;accounts.push({id,email,password,role});
-  const inserted=await infra.from('cer_profiles').insert({id,email,name:'PRUEBA '+prefix+' '+role,role,modules:[],active:true});assert.ifError(inserted.error);
+  sql(`insert into cer_profiles(id,email,name,role,modules,active) values('${id}','${email}','PRUEBA ${prefix} ${role}','${role}','{}',true)`);
   const c=createClient(env.VITE_SUPABASE_URL,env.VITE_SUPABASE_PUBLISHABLE_KEY,options);sessions.push(c);
   assert.ifError((await c.auth.signInWithPassword({email,password})).error);
  }
@@ -94,7 +94,7 @@ finally{
  for(const c of sessions)await c.auth.signOut().catch(()=>{});
  try{
   if(report.uploadedPath){const r=await infra.storage.from('cer-evidence').remove([report.uploadedPath]);assert.ifError(r.error);}
-  sql(`begin; delete from cer_attachments where record_id like '${prefix}%'; delete from cer_records where id like '${prefix}%'; delete from cer_tasks where id like '${prefix}%'; delete from cer_forms where module='${mod}'; delete from cer_modules where id='${mod}'; delete from cer_audit_events where entity_id like '${prefix}%' or entity_id='${mod}'${accounts.length?' or actor_id in ('+accounts.map(a=>"'"+a.id+"'").join(',')+')':''}; delete from cer_private.operations where actor_id in (${accounts.map(a=>"'"+a.id+"'").join(',')||'null'}); delete from cer_profiles where id in (${accounts.map(a=>"'"+a.id+"'").join(',')||'null'}); commit;`);
+  sql(`begin; delete from cer_attachments where record_id like '${prefix}%'; delete from cer_records where id like '${prefix}%'; delete from cer_tasks where id like '${prefix}%'; delete from cer_forms where module='${mod}'; delete from cer_audit_events where entity_id like '${prefix}%' or entity_id='${mod}'${accounts.length?' or actor_id in ('+accounts.map(a=>"'"+a.id+"'").join(',')+')':''}; delete from cer_modules where id='${mod}'; delete from cer_private.operations where actor_id in (${accounts.map(a=>"'"+a.id+"'").join(',')||'null'}); delete from cer_profiles where id in (${accounts.map(a=>"'"+a.id+"'").join(',')||'null'}); commit;`);
   for(const a of accounts)assert.ifError((await infra.auth.admin.deleteUser(a.id)).error);
   const after=sql("select jsonb_build_object('profiles',(select count(*) from cer_profiles),'records',(select count(*) from cer_records),'tasks',(select count(*) from cer_tasks),'modules',(select count(*) from cer_modules),'files',(select count(*) from storage.objects)) counts")[0].counts;report.after=after;assert.deepEqual(after,report.before);report.checks.temporaryDataRemoved=true;
  }catch(error){report.result='FAIL';report.cleanupError=error.message;process.exitCode=1;}

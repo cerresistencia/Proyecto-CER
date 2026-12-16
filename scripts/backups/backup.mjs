@@ -8,7 +8,19 @@ const mode=process.argv[2]??'generate';
 const temporaryDirectories=[];
 const required=name=>{const value=process.env[name];if(!value)throw new Error(`Falta ${name}`);return value;};
 // Nunca imprimir argumentos: pueden incluir la URL con contraseña.
-function run(command,args,{capture=false,cwd}={}) {return new Promise((ok,fail)=>{const child=spawn(command,args,{cwd,env:process.env,stdio:['ignore',capture?'pipe':'ignore','ignore']});let text='';if(capture)child.stdout.on('data',b=>text+=b);child.on('error',()=>fail(new Error(`No se pudo ejecutar ${command}.`)));child.on('exit',code=>code===0?ok(text):fail(new Error(`Falló ${command}. Revisá la configuración; no se eliminaron respaldos.`)));});}
+function runOnce(command,args,{capture=false,cwd}={}) {return new Promise((ok,fail)=>{const child=spawn(command,args,{cwd,env:process.env,stdio:['ignore',capture?'pipe':'ignore','pipe']});let text='',diagnostic='';if(capture)child.stdout.on('data',b=>text+=b);child.stderr.on('data',b=>{diagnostic=(diagnostic+b).slice(-12000);});child.on('error',()=>fail(new Error(`No se pudo ejecutar ${command}.`)));child.on('exit',code=>{
+ if(code===0)return ok(text);
+ const stage=command.endsWith('supabase')?args.filter(a=>['db','dump','--role-only','--data-only','--schema','--use-copy'].includes(a)).join(' '):command;
+ const category=/permission denied|unauthorized|forbidden|access denied/i.test(diagnostic)?'permisos':/timeout|timed out|connection|network|dns|temporary failure/i.test(diagnostic)?'conexión':/rate limit|too many requests|429/i.test(diagnostic)?'límite temporal':/docker|daemon|image/i.test(diagnostic)?'contenedor de respaldo':'ejecución';
+ fail(new Error(`Falló ${stage} (código ${code}, ${category}). No se eliminaron respaldos.`));
+ });});}
+async function run(command,args,options={}){
+ const attempts=command.endsWith('supabase')&&args[0]==='db'&&args[1]==='dump'?3:1;
+ for(let attempt=0;attempt<attempts;attempt++){
+  try{return await runOnce(command,args,options);}catch(error){if(attempt===attempts-1)throw error;console.log(`El dump no terminó. Reintentando (${attempt+2}/${attempts}).`);await new Promise(resolve=>setTimeout(resolve,10000));}
+ }
+}
+
 async function hash(file){const h=createHash('sha256');for await(const chunk of createReadStream(file))h.update(chunk);return h.digest('hex');}
 const remotePath=(folder,name)=>`${required('CER_BACKUP_REMOTE').replace(/\/$/,'')}/${folder}/${name}`;
 async function remoteHash(path){return new Promise((ok,fail)=>{const h=createHash('sha256'),child=spawn('rclone',['cat',path],{stdio:['ignore','pipe','ignore']});child.stdout.on('data',b=>h.update(b));child.on('error',()=>fail(new Error('No se pudo verificar el objeto remoto.')));child.on('exit',code=>code===0?ok(h.digest('hex')):fail(new Error('Falló la verificación remota.')));});}
