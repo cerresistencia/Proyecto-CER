@@ -2,7 +2,7 @@
 
 ## Estado
 
-Implementación local preparada. No se modificó Supabase remoto ni se publicó en Vercel. La entrega requiere validar la migración y los servicios en un entorno de ensayo antes de producción.
+Versión publicada en https://proyecto-cer.vercel.app. Migración aplicada en el proyecto Supabase `pnqsvmtmkceznoswpgfz`, con funciones `cer-invite` y `cer-evidence` actualizadas. Se ensayó primero la migración dentro de una transacción con rollback y después se ejecutaron pruebas con Auth, RPC, RLS y Storage reales. Evidencia en `docs/evidence/control-forms-live-2026-12-16.json`.
 
 ## Cambios
 
@@ -43,7 +43,7 @@ Las funciones transaccionales validan roles, asignaciones, formulario, instancia
 
 - `npm run lint` aprobado. Analizador local de TypeScript y JSX para reglas estáticas básicas.
 - `npm run typecheck` aprobado.
-- `npm test` aprobado. Incluye Vitest, migraciones y permisos con PGlite, y pruebas de funciones de invitación, evidencia y respaldos.
+- `npm test` aprobado. 51 pruebas Vitest y 73 de Node en la regresión completa. Después se añadió y aprobó una prueba de compatibilidad de respaldos, junto con las otras 18 pruebas de respaldos, Drive y R2.
 - `npm run build` aprobado. Vite avisa que algunos paquetes superan 500 kB minificados.
 - `scripts/qa-control-forms.mjs` aprobado en Chromium a 1440 × 900 y 390 × 844. Se probó con Vite en modo demo e IndexedDB aislado. Incluyó tres perfiles, dos formularios, borrador de supervisor, asignación por administrador, ejecución y eliminación por enfermero y recarga.
 - `bash scripts/qa-control-concurrency.sh` aprobado con PostgreSQL 16 en un contenedor temporal sin red. Dos sesiones intentaron completar la misma instancia. Una confirmó y la otra recibió `VERSION_CONFLICT`. Quedó un registro vigente.
@@ -73,13 +73,26 @@ Las funciones transaccionales validan roles, asignaciones, formulario, instancia
 
 ## Riesgos y límites
 
-- El navegador se probó en modo local. Falta ensayar con Supabase Auth, Storage y Edge Functions reales en staging y revisar los correos y archivos de prueba.
+- Se probó Chromium contra producción en escritorio y móvil con cuentas técnicas temporales. Pasaron acceso, recarga y consulta del módulo remoto. Las pruebas de permisos, formularios, concurrencia, anulaciones y archivos se ejecutaron mediante la API real. No se enviaron correos a personas. No se probó cada flujo con Safari o iOS físico.
 - La migración cambia el contrato de la API. La versión anterior del frontend y las Edge Functions anteriores no son compatibles con todos los cambios. Coordinar una ventana de mantenimiento.
 - Revisar usuarios y permisos heredados antes de aplicar. En particular, confirmar administradores protegidos y responsables inactivos.
 - El bloqueo global de revisión evita sobrescrituras y dobles cierres. Una modificación simultánea de otro usuario puede exigir recargar y reintentar.
-- La configuración de copias y restauración debe verificarse antes de migrar. No se ejecutó una restauración remota.
+- Respaldo automático previo de base aprobado en el reintento y respaldo de Storage aprobado. También se conservaron copias privadas locales de esquema y datos con conteos y SHA-256. No se ejecutó una nueva restauración completa remota.
+- Auditor de seguridad sin errores críticos. Advierte que la detección de contraseñas filtradas está desactivada, compatible con la contraseña temporal acordada. Rendimiento advierte dos políticas de lectura permisivas en capacitaciones.
+- Se conservaron todos los datos previos, incluyendo perfiles técnicos anteriores a esta entrega. La limpieza retiró exclusivamente las cuatro cuentas y entidades de la prueba nueva. Los administradores anteriores continúan protegidos, incluyendo un perfil técnico ya existente.
 
-## Despliegue
+## Publicación y comprobación real
+
+- Publicación funcional en Vercel confirmada para `d5c471f` y actualización de herramientas para `04954de`.
+- Ensayo transaccional remoto aprobado y revertido antes de aplicar.
+- Pruebas remotas aprobadas, con un cierre entre dos peticiones HTTP simultáneas y conflicto de versión para la segunda.
+- Se conservaron los conteos previos al ensayo operativo después de la limpieza. 6 perfiles y cuentas Auth, 13 módulos, 13 formularios, 11 programaciones, 7 registros y 1 archivo. La consulta real de recuperación dio cero referencias huérfanas en autores, formularios, registros y programaciones.
+- Respaldo previo de base `49872437543` y Storage `49872447995`, ambos aprobados. Respaldo posterior del esquema nuevo `49874314634` y monitoreo `49874325823`, aprobados. Los respaldos SQL requirieron reintento de la CLI.
+- La limpieza técnica requirió corregir el orden de eliminación de su auditoría y reintentar una conexión. Se verificó después sin cambiar información previa.
+- Se agregó compatibilidad de recuperación con formularios y equipos de legado, además de reintentos limitados para dumps fallidos.
+- Motor real de imágenes aprobado. Se cargó un PNG, se convirtió a WebP de 951 × 820, se descargó desde Storage privado y se limpió junto con su cuenta técnica. Evidencia en `docs/evidence/photo-live-2026-12-16.json`.
+
+## Procedimiento utilizado para despliegue
 
 1. Obtener respaldo verificado de base y Storage, revisar propietarios y probar restauración en staging.
 2. Confirmar el proyecto Supabase de destino. Revisar migraciones pendientes con la CLI antes de ejecutar `supabase db push` en staging.
@@ -161,3 +174,13 @@ La lista siguiente incluye los archivos de esta entrega. Los archivos de evidenc
 - `tests/control-forms.test.mjs`
 - `tests/evidence-handler.test.mjs`
 - `tests/invitations.test.mjs`
+
+## Archivos adicionales de publicación
+
+- `scripts/qa/control-forms-live.mjs`
+- `scripts/backups/recovery.mjs`
+- `scripts/backups/backup.mjs`
+- `tests/backups.test.mjs`
+- `docs/evidence/control-forms-live-2026-12-16.json`
+
+- `docs/evidence/photo-live-2026-12-16.json`

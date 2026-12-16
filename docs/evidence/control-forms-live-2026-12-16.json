@@ -1,0 +1,61 @@
+{
+  "project": "pnqsvmtmkceznoswpgfz",
+  "executedAt": "2026-12-16T18:37:31.448Z",
+  "checks": {
+    "loginThreeRoles": true,
+    "supervisorCreatesModuleAndIndependentForms": true,
+    "assignmentExclusiveToAdminAndSupervisorDraft": true,
+    "nurseRpcAndRlsRestrictions": true,
+    "concurrentHttpRequestsOneRecordAndRealAuthor": true,
+    "dailyWeeklyAndCrossSessionPersistence": true,
+    "historicalSnapshotPreserved": true,
+    "edgeInvitationRejectsNurse": true,
+    "edgeFileUploadAndPrivateDownload": true,
+    "publishedBrowserDesktopMobileWithSupabase": true,
+    "nurseSupervisorDeletionAndAuditableArchive": true,
+    "ownerAccessPreserved": true,
+    "temporaryDataRemoved": true
+  },
+  "result": "PASS",
+  "before": {
+    "files": 1,
+    "modules": 13,
+    "profiles": 6,
+    "records": 7,
+    "tasks": 11
+  },
+  "uploadedPath": "custom-9118b657-48c6-40cf-8aaa-4a8cb9318789/353029ce-81e9-4c32-9998-a69cfea71f4c/48a7e6a4-dac4-4996-a14f-ac66275872b9/4f205e8b-b1fe-467f-9b7b-1263791a1817-file-v1-52a9ae40fe95ed4ecad97341fa562251bf1f6d971476c0962017eeae0a7713b6.bin",
+  "browser": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "login": true,
+      "reload": true,
+      "realModuleVisible": true,
+      "consoleErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "login": true,
+      "reload": true,
+      "realModuleVisible": true,
+      "consoleErrors": 0
+    }
+  ],
+  "recoveries": [
+    "La limpieza requirió reintentar la conexión y retirar la auditoría temporal antes del módulo temporal. Se completó y verificó."
+  ],
+  "after": {
+    "files": 1,
+    "modules": 13,
+    "profiles": 6,
+    "records": 7,
+    "tasks": 11
+  },
+  "completedAt": "2026-12-16T18:40:15.163Z"
+}
