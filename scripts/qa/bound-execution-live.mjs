@@ -10,7 +10,7 @@ const project='pnqsvmtmkceznoswpgfz',env=loadEnv('development',process.cwd(),'VI
 assert.equal(new URL(env.VITE_SUPABASE_URL).hostname,project+'.supabase.co');
 assert.equal(readFileSync('supabase/.temp/project-ref','utf8').trim(),project);
 const run=args=>execFileSync('./node_modules/.bin/supabase',args,{encoding:'utf8',stdio:['ignore','pipe','pipe'],timeout:180000});
-const sql=q=>JSON.parse(run(['db','query','--linked',q])).rows;
+const sql=q=>{try{return JSON.parse(run(['db','query','--linked',q])).rows;}catch(e){let message='No se confirmó la consulta SQL.';try{const result=JSON.parse(String(e.stdout));message=result.error?.message??message;}catch{}throw Error(message);}};
 const keys=JSON.parse(run(['projects','api-keys','--project-ref',project,'--reveal','--output','json']));
 const key=(keys.find(k=>k.type==='secret')??keys.find(k=>k.name==='service_role'))?.api_key;assert.ok(key);
 const options={auth:{persistSession:false,autoRefreshToken:false},global:{fetch:(url,init)=>fetch(url,{...init,signal:AbortSignal.timeout(45000)})}};
@@ -87,7 +87,7 @@ finally{
  await browser?.close();for(const c of clients)await c.auth.signOut().catch(()=>{});
  try{
   const ids=accounts.map(a=>"'"+a.id+"'").join(',')||'null';
-  sql(`begin;delete from cer_private.control_executions where actor_id in (${ids});delete from cer_attachments where record_id like '${prefix}%';delete from cer_records where id like '${prefix}%';delete from cer_tasks where id like '${prefix}%';delete from cer_forms where module='${mod}';delete from cer_audit_events where module='${mod}' or actor_id in (${ids});delete from cer_modules where id='${mod}';delete from cer_private.operations where actor_id in (${ids});delete from cer_profiles where id in (${ids});commit;`);
+  sql(`begin;delete from cer_private.control_executions where actor_id in (${ids});delete from cer_attachments where record_id in (select id from cer_records where module='${mod}' and user_id in (${ids}));delete from cer_records where module='${mod}' and user_id in (${ids});delete from cer_tasks where id like '${prefix}%';delete from cer_forms where module='${mod}';delete from cer_audit_events where module='${mod}' or actor_id in (${ids});delete from cer_modules where id='${mod}';delete from cer_private.operations where actor_id in (${ids});delete from cer_profiles where id in (${ids});commit;`);
   for(const a of accounts)assert.ifError((await infra.auth.admin.deleteUser(a.id)).error);report.after=counts();assert.deepEqual(report.after,report.before);checks.fixturesCleanedAndExistingDataPreserved=true;
  }catch(e){report.cleanupError=e.message;report.result='FAIL';process.exitCode=1;}
  writeFileSync('docs/evidence/bound-execution-live-2026-12-16.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));

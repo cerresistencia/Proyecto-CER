@@ -1,0 +1,70 @@
+{
+  "project": "pnqsvmtmkceznoswpgfz",
+  "executedAt": "2026-12-16T22:25:21.056Z",
+  "checks": {
+    "independentFormsAndThreeFrequencies": true,
+    "apiRejectsAssociationAndActorManipulation": true,
+    "onlySelectedInstanceAdvances": true,
+    "multipleAssigneesAndConcurrentHttpRequests": true,
+    "unscheduledDoesNotAdvanceAnyTask": true,
+    "desktopMobileCorrectFormsAndPersistence": true,
+    "fixturesCleanedAndExistingDataPreserved": true
+  },
+  "result": "PASS",
+  "before": {
+    "authUsers": 6,
+    "files": 1,
+    "forms": 15,
+    "modules": 14,
+    "profiles": 6,
+    "records": 7,
+    "tasks": 13
+  },
+  "browser": [
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "frequencies": [
+        "Diaria",
+        "Semanal",
+        "Mensual"
+      ],
+      "immutableExecution": true,
+      "correctInstances": true,
+      "unscheduled": true,
+      "reload": true,
+      "consoleErrors": 0
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "frequencies": [
+        "Diaria",
+        "Semanal",
+        "Mensual"
+      ],
+      "immutableExecution": true,
+      "correctInstances": true,
+      "unscheduled": true,
+      "reload": true,
+      "consoleErrors": 0
+    }
+  ],
+  "recoveries": [
+    "La limpieza inicial buscaba registros por el prefijo de la API. Se ajustó para incluir los registros generados desde navegador, restringiendo por módulo y por los tres autores técnicos. La limpieza se completó en transacción y se verificaron los conteos originales."
+  ],
+  "after": {
+    "authUsers": 6,
+    "files": 1,
+    "forms": 15,
+    "modules": 14,
+    "profiles": 6,
+    "records": 7,
+    "tasks": 13
+  },
+  "completedAt": "2026-12-16T22:28:18.724Z"
+}
