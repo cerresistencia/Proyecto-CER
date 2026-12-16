@@ -37,5 +37,13 @@ describe('registro de un control', () => {
     expect(next.records.find(record => record.id === source.id)).toMatchObject({ status: 'superseded', supersededById: corrected.id });
     expect(next.auditEvents[0]).toMatchObject({ action: 'record.corrected', entityId: corrected.id, relatedEntityId: source.id });
   });
+  it('conserva rectificaciones de registros remotos con asociaciones nulas', () => {
+    const workspace = createSeed();
+    const source = JSON.parse(JSON.stringify({ ...workspace.records.find(r => r.status === 'active'), taskId: null, scheduledFor: null }));
+    workspace.records = [source];
+    const corrected = createMaintenanceRecord({ module: source.module, formId: source.formId, date: source.date, userId: 'user-admin', hasIssue: false, values: source.values, notes: 'Rectificación compatible.', photos: [] }, source);
+    expect(() => registerRecordInWorkspace(workspace, corrected, source)).not.toThrow();
+  });
+
 });
 
