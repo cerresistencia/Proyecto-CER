@@ -16,7 +16,7 @@ interface SidebarProps {
 
 export function Sidebar({ currentPage, overdue, open, user, onClose, onNavigate }: SidebarProps) {
   const primary = primaryNavigation(user);
-  const secondary = navigation.filter(item => !primary.includes(item.id) && canAccessPage(user, item.id) && (user.role === 'Administrador' || item.group !== 'Administración'));
+  const secondary = navigation.filter(item => !primary.includes(item.id) && canAccessPage(user, item.id) && (['Administrador', 'Supervisor'].includes(user.role) || item.group !== 'Administración'));
   const links = (items: typeof navigation) => items.map(item => (
     <a key={item.id} href={`#${item.id}`} className={`nav-item ${currentPage === item.id ? 'active' : ''}`} aria-current={currentPage === item.id ? 'page' : undefined} onClick={() => onNavigate(item.id)}>
       <Icon name={item.icon} size={20} /><span>{pageLabel(item.id, user)}</span>
@@ -77,7 +77,7 @@ export function Topbar(props: TopbarProps) {
       </div>
       <div className="topbar-actions">
         <button className="global-search" onClick={props.onSearch} aria-label="Buscar en CER">
-          <Icon name="Search" size={18} /><span>Buscar equipo, tarea o registro</span><kbd>⌘ K</kbd>
+          <Icon name="Search" size={18} /><span>Buscar control o registro</span><kbd>⌘ K</kbd>
         </button>
         <div className="profile-menu" ref={profileRef}>
           <button className="profile-trigger" aria-label={remote?'Abrir menú de cuenta':'Abrir perfiles de demostración'} aria-expanded={props.profileOpen} onClick={props.onProfileToggle}>
@@ -88,14 +88,14 @@ export function Topbar(props: TopbarProps) {
           {props.profileOpen && (
             <div className="profile-dropdown">
               {remote ? <><div className="dropdown-heading">{props.user.name}<small>{props.user.role}</small></div><button onClick={()=>void refresh()}>Actualizar datos</button><button onClick={()=>void signOut()}>Cerrar sesión</button></> : <><div className="dropdown-heading">Perfiles de demostración<small>La autorización real se implementará con el backend.</small></div>
-              {(['Administrador', 'Enfermería', 'Operador'] as const).map(role => <section className="demo-role-group" key={role} aria-label={`Probar rol ${role}`}><h3>{role}</h3>{props.users.filter(item => item.active && item.role === role).map(item => (
+              {(['Administrador', 'Supervisor', 'Enfermero'] as const).map(role => <section className="demo-role-group" key={role} aria-label={`Probar rol ${role}`}><h3>{role}</h3>{props.users.filter(item => item.active && item.role === role).map(item => (
                 <button key={item.id} onClick={() => props.onProfileChange(item.id)}>
                   <Avatar initials={item.initials} className="tiny-avatar" />
                   <span><strong>{item.name}</strong><small>{item.role}</small></span>
                   {item.id === props.user.id && <Icon name="Check" size={16} />}
                 </button>
               ))}</section>)}
-              {props.users.some(item => item.active && item.role === 'Supervisor') && <details className="legacy-demo-profiles"><summary>Otros perfiles existentes</summary>{props.users.filter(item => item.active && item.role === 'Supervisor').map(item => <button key={item.id} onClick={() => props.onProfileChange(item.id)}><Avatar initials={item.initials} className="tiny-avatar" /><span><strong>{item.name}</strong><small>{item.role}</small></span>{item.id === props.user.id && <Icon name="Check" size={16} />}</button>)}</details>}</>}
+              </>}
             </div>
           )}
         </div>

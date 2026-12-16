@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { authCallbackFromUrl } from './authCallback';
 const env = (import.meta as ImportMeta & { env: Record<string, string | undefined> }).env;
-export const backendMode = env.VITE_DATA_MODE ?? 'demo';
+export const backendMode = env.VITE_DATA_MODE ?? (env.PROD ? 'supabase' : 'demo');
 if (!['demo','supabase'].includes(backendMode)) throw new Error('VITE_DATA_MODE debe ser demo o supabase.');
 const url=env.VITE_SUPABASE_URL, key=env.VITE_SUPABASE_PUBLISHABLE_KEY;
 if(backendMode==='supabase' && (!url || !key))throw new Error('Falta configurar Supabase. No se habilitarán datos de demostración.');
@@ -16,10 +16,10 @@ export function backendMessage(error:unknown):string {
  if(/TOO_MANY_PHOTOS/.test(message))return 'Podés adjuntar hasta 6 archivos por control.';
  if(/CONTROL_CANCELLED|TASK_INACTIVE/.test(message))return 'Ese control fue cancelado o ya no está activo. Actualizá la planificación.';
  if(/CONTROL_ALREADY_RECORDED/.test(message))return 'Ese control ya tiene registros realizados. Consultá el historial; no se eliminaron datos.';
- if(/INVALID_ASSIGNEE/.test(message))return 'Elegí un responsable activo con acceso al módulo.';
+ if(/INVALID_ASSIGNEE/.test(message))return 'Elegí al menos un responsable activo.';
  if(/VERSION_CONFLICT/.test(message))return 'Otra persona modificó la información. Recargá los datos antes de volver a guardar.';
  if(/RECURRENCE_RULE_REQUIRED/.test(message))return 'Administración debe confirmar la regla de próxima fecha de esta tarea antes de completarla.';
- if(/DUPLICATE_CONFIRMATION_REQUIRED/.test(message))return 'Ya existe un control para este equipo y fecha. Revisá el historial y confirmá si es independiente.';
+ if(/DUPLICATE_CONFIRMATION_REQUIRED/.test(message))return 'Ya existe un control para este formulario y fecha. Revisá el historial y confirmá si es independiente.';
  if(code==='42501' || /AUTH_REQUIRED|ADMIN_REQUIRED|MODULE_FORBIDDEN/.test(message))return 'Tu sesión o tus permisos no permiten esta operación.';
  if(/REQUIRED_FIELD|INVALID_|NOTES_REQUIRED|FUTURE_RECORD|IDENTITY_LOCKED/.test(message))return 'Revisá los datos del formulario. La operación fue rechazada sin modificar los registros.';
  return 'No se pudo confirmar la operación con el servidor. Conservá el formulario y verificá tu conexión.';

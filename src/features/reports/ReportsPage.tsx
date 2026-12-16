@@ -83,8 +83,8 @@ export function ReportsPage({ actions }: { actions: AppActions }) {
             <tbody>{annual.groups.map(group => <Fragment key={group.id}>
               <tr className="program-group" key={`${group.id}-heading`}><th colSpan={15}><ModuleIcon module={group.id} small />{group.name}<span>{group.rows.length} {group.rows.length === 1 ? 'tarea' : 'tareas'}</span></th></tr>
               {group.rows.map(row => <tr key={row.task.id}>
-                <th className="activity-column"><strong>{row.task.title}</strong><small>{row.equipment}</small></th>
-                <td className="owner-column"><span className="owner-initials">{row.responsible?.initials ?? '—'}</span><span>{row.responsible?.name ?? 'Sin asignar'}</span></td>
+                <th className="activity-column"><strong>{row.task.title}</strong><small>{row.form}</small></th>
+                <td className="owner-column"><span className="owner-initials">{row.responsibles[0]?.initials ?? '—'}</span><span>{row.responsibles.map(u => u.name).join(', ') || 'Sin asignar'}</span></td>
                 <td><span className="frequency-label">{row.task.frequency}</span></td>
                 {row.months.map((cell, index) => <td className={index === currentMonth ? 'current-month' : ''} key={reportMonths[index]}><CellMark cell={cell} task={row.task.title} period={`${reportMonths[index]} ${year}`} onOpen={() => actions.viewTask(row.task, { month: `${year}-${String(index + 1).padStart(2, '0')}` })} /></td>)}
               </tr>)}

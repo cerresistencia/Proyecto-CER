@@ -6,7 +6,6 @@ describe('registro de un control', () => {
   it('preserva una medición real aunque quede fuera de referencia', () => {
     const record = createMaintenanceRecord({
       module: 'generator',
-      equipmentId: 'eq-gen',
       date: '2026-10-18',
       userId: 'user-admin',
       hasIssue: true,
@@ -24,7 +23,6 @@ describe('registro de un control', () => {
     const source = workspace.records.find(record => record.status === 'active')!;
     const corrected = createMaintenanceRecord({
       module: source.module,
-      equipmentId: source.equipmentId,
       taskId: source.taskId,
       date: source.date,
       userId: 'user-admin',

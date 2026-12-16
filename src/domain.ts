@@ -13,23 +13,25 @@ export function formatDate(value: string, opts?: Intl.DateTimeFormatOptions) { r
 export const uid = (prefix: string) => `${prefix}-${crypto.randomUUID()}`;
 export function initials(name: string) { return name.trim().split(/\s+/).slice(0, 2).map(x => x[0]).join('').toUpperCase(); }
 export function safeHttpsUrl(value: string) { try { const url = new URL(value); return url.protocol === 'https:' ? url.toString() : undefined; } catch { return undefined; } }
-export function allowed(user: TeamUser, module: ModuleId) { return user.active && (user.role === 'Administrador' || user.modules.includes(module)); }
-export const canManage = (user: TeamUser) => user.active && user.role === 'Administrador';
-export const canModifyRecord = (user: TeamUser, record: MaintenanceRecord) => record.status === 'active' && allowed(user, record.module) && (canManage(user) || (user.role === 'Enfermería' && record.userId === user.id));
+export function allowed(user: TeamUser, module: ModuleId) { return user.active && (['Administrador', 'Supervisor'].includes(user.role) || user.modules.includes(module)); }
+export const canAdmin = (user: TeamUser) => user.active && user.role === 'Administrador';
+export const canManage = (user: TeamUser) => user.active && ['Administrador', 'Supervisor'].includes(user.role);
+export const canModifyRecord = (user: TeamUser, record: MaintenanceRecord) => record.status === 'active' && allowed(user, record.module);
+export const canCorrectRecord = (user: TeamUser, record: MaintenanceRecord) => canModifyRecord(user, record) && (canManage(user) || record.userId === user.id);
 /** Reopened occurrences are independent of the next regular recurrence. */
 export function pendingTaskInstances(tasks: Task[]): Task[] {
-  return tasks.flatMap(task => [
+  return tasks.filter(task => !task.archivedAt).flatMap(task => [
     ...(task.reopenedDates ?? []).filter(date => !isCancelledDate(task, date)).map(due => ({ ...task, due, active: true })),
     ...(task.active && !task.reopenedDates?.includes(task.due) ? [task] : []),
   ]);
 }
-export const canPlan = (user: TeamUser, module?: ModuleId) => user.active && ['Administrador', 'Supervisor', 'Enfermería', 'Operador'].includes(user.role) && (module ? allowed(user, module) : user.role === 'Administrador' || user.modules.length > 0);
+export const canPlan = (user: TeamUser, module?: ModuleId) => canManage(user) && (!module || allowed(user, module));
 export function canAccessPage(user: TeamUser, page: Page) {
   if (page === 'public-training') return true;
   if (!user.active) return false;
-  return page !== 'users' || canManage(user);
+  return page === 'users' ? canAdmin(user) : page !== 'settings' || canManage(user);
 }
-export function visibleData(data: Workspace, user: TeamUser) { return { ...data, equipment: data.equipment.filter(x => allowed(user, x.module)), tasks: data.tasks.filter(x => allowed(user, x.module)), records: data.records.filter(x => allowed(user, x.module)) }; }
+export function visibleData(data: Workspace, user: TeamUser) { return { ...data, tasks: data.tasks.filter(x => allowed(user, x.module) && (canManage(user) || (x.assignedToIds ?? [x.assignedTo]).includes(user.id))), records: data.records.filter(x => allowed(user, x.module)) }; }
 export const monthTitle = (date: Date) => date.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' });
 export function occurrences(task: Task, start: string, end: string): string[] { const dates = (task.reopenedDates ?? []).filter(date => date >= start && date <= end && !isCancelledDate(task, date)); let date = task.due; if (task.active) for (let i = 0; i < 2000 && date <= end; i++) { if (date >= start && !isCancelledDate(task, date)) dates.push(date); if (task.frequency === 'Única') break; date = nextTaskDate(task, date); } return [...new Set(dates)].sort(); }
 

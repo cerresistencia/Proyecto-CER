@@ -4,10 +4,10 @@ import { findMissingRequiredField, selectValidEvidence, validateClosure, validat
 
 describe('validación de controles operativos', () => {
   it('permite controles generales y rechaza fechas vacías o futuras', () => {
-    expect(validateIdentification('', '2026-10-18', '2026-10-18')).toBeUndefined();
-    expect(validateIdentification('', '', '2026-10-18')).toBeTruthy();
-    expect(validateIdentification('eq-1', '2026-10-19', '2026-10-18')).toBeTruthy();
-    expect(validateIdentification('eq-1', '2026-10-18', '2026-10-18')).toBeUndefined();
+    expect(validateIdentification('2026-10-18', '2026-10-18')).toBeUndefined();
+    expect(validateIdentification('', '2026-10-18')).toBeTruthy();
+    expect(validateIdentification('2026-10-19', '2026-10-18')).toBeTruthy();
+    expect(validateIdentification('2026-10-18', '2026-10-18')).toBeUndefined();
   });
 
   it('identifica el primer campo obligatorio pendiente', () => {

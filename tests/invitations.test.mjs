@@ -9,16 +9,16 @@ const source=helper+'\n'+readFileSync('supabase/functions/cer-invite/index.ts','
 const javascript=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
 const origin='https://cer-preview.example.test';
 const callerId='a0000000-0000-4000-8000-000000000001',targetId='00000000-0000-4000-8000-000000000002';
-const input={name:'Enfermería de prueba',email:'nurse@example.test',role:'Enfermería',modules:['generator']};
-function service({signedIn=true,role='Administrador',active=true,conflicts=0,inviteFails=false,inviteError={},saveFails=false,targetActive=true,targetExists=true,authEmail='nurse@example.test',resetFails=false}={}){
+const input={name:'Enfermería de prueba',email:'nurse@example.test',role:'Enfermero',modules:['generator']};
+function service({signedIn=true,role='Administrador',active=true,conflicts=0,inviteFails=false,inviteError={},saveFails=false,targetActive=true,targetProtected=false,targetExists=true,authEmail='nurse@example.test',resetFails=false}={}){
  let handler,invitations=0,saves=0,creates=0,resets=0,createdAttributes,resetAttributes;
- const caller={auth:{getUser:async()=>({data:{user:signedIn?{id:callerId}:null},error:signedIn?null:{}})},from:table=>table==='cer_modules'?{select:async()=>({data:[{id:'generator'},{id:'custom-00000000-0000-4000-8000-000000000004'}],error:null})}:({select:fields=>({eq:()=>({single:async()=>({data:fields==='role,active'?{role,active}:targetExists?{id:targetId,email:input.email,active:targetActive}:null})}),single:async()=>({data:{revision:1}})})}),rpc:async()=>{saves++;return {error:conflicts-- >0?{code:'PT409'}:saveFails?{code:'42501'}:null};}};
+ const caller={auth:{getUser:async()=>({data:{user:signedIn?{id:callerId}:null},error:signedIn?null:{}})},from:table=>table==='cer_modules'?{select:async()=>({data:[{id:'generator'},{id:'custom-00000000-0000-4000-8000-000000000004'}],error:null})}:({select:fields=>({eq:()=>({single:async()=>({data:fields==='role,active'?{role,active}:targetExists?{id:targetId,email:input.email,active:targetActive,owner_protected:targetProtected}:null})}),single:async()=>({data:{revision:1}})})}),rpc:async()=>{saves++;return {error:conflicts-- >0?{code:'PT409'}:saveFails?{code:'42501'}:null};}};
  const admin={auth:{admin:{createUser:async attributes=>{creates++;createdAttributes=attributes;return inviteFails?{error:inviteError,data:{}}:{data:{user:{id:'nurse-id'}}};},getUserById:async id=>({data:{user:{id,email:authEmail,user_metadata:{existing:true}}}}),updateUserById:async(id,attributes)=>{resets++;resetAttributes=attributes;return {data:{user:{id}},error:resetFails?{status:500}:null};},inviteUserByEmail:async()=>{invitations++;return inviteFails?{error:inviteError,data:{}}:{data:{user:{id:'nurse-id'}}};}}}};
  vm.runInNewContext(javascript,{Deno:{env:{get:key=>key==='APP_ORIGIN'?origin:key==='SUPABASE_SERVICE_ROLE_KEY'?'server-only':'public'},serve:fn=>{handler=fn;}},createClient:(_url,key)=>key==='server-only'?admin:caller,Request,Response,crypto,TextDecoder,Uint8Array});
  return {invoke:(body=input,extra={})=>handler(new Request(origin,{method:'POST',headers:{origin,'Content-Type':'application/json',...extra.headers},body:typeof body==='string'?body:JSON.stringify(body)})),counts:()=>({invitations,saves}),accessCounts:()=>({creates,resets,createdAttributes,resetAttributes})};
 }
 test('invitaciones: exige identidad activa y rol administrador',async()=>{
- for(const config of [{signedIn:false},{role:'Enfermería'},{active:false}]){
+ for(const config of [{signedIn:false},{role:'Enfermero'},{role:'Supervisor'},{active:false}]){
   const s=service(config);assert.ok([401,403].includes((await s.invoke()).status));assert.equal(s.counts().invitations,0);
  }
 });
@@ -41,8 +41,8 @@ test('invitaciones: rechaza solicitudes grandes, multibyte y tipos falsos antes 
  assert.equal((await s.invoke(input,{headers:{'Content-Type':'text/plain'}})).status,415);
  assert.equal(s.counts().invitations,0);
 });
-test('invitaciones: admite un operador con acceso a un módulo del catálogo dinámico',async()=>{
- const s=service();const response=await s.invoke({...input,role:'Operador',modules:['custom-00000000-0000-4000-8000-000000000004']});assert.equal(response.status,200);assert.equal(s.counts().invitations,1);
+test('invitaciones: admite un enfermero con acceso a un módulo del catálogo dinámico',async()=>{
+ const s=service();const response=await s.invoke({...input,role:'Enfermero',modules:['custom-00000000-0000-4000-8000-000000000004']});assert.equal(response.status,200);assert.equal(s.counts().invitations,1);
 });
 test('invitaciones: distingue correo sin configurar, límites, cuenta existente y fallo del proveedor sin crear perfiles',async()=>{
  for(const [inviteError,status,message] of [
@@ -69,7 +69,7 @@ test('acceso temporal: crea con la contraseña inicial acordada sin enviar corre
 test('acceso temporal: duplicados, modos falsos y roles sin permiso no crean ni reemplazan cuentas',async()=>{
  const duplicate=service({inviteFails:true,inviteError:{code:'email_exists'}});assert.equal((await duplicate.invoke({...input,mode:'temporary'})).status,409);assert.equal(duplicate.accessCounts().resets,0);assert.equal(duplicate.counts().saves,0);
  for(const mode of ['unknown',{},['temporary']]){const s=service();assert.equal((await s.invoke({...input,mode})).status,400);assert.equal(s.accessCounts().creates,0);}
- for(const mode of ['temporary','reset'])for(const config of [{signedIn:false},{role:'Enfermería'},{active:false}]){const s=service(config);assert.ok([401,403].includes((await s.invoke({...input,mode,userId:targetId})).status));assert.equal(s.accessCounts().creates,0);assert.equal(s.accessCounts().resets,0);}
+ for(const mode of ['temporary','reset'])for(const config of [{signedIn:false},{role:'Enfermero'},{role:'Supervisor'},{active:false}]){const s=service(config);assert.ok([401,403].includes((await s.invoke({...input,mode,userId:targetId})).status));assert.equal(s.accessCounts().creates,0);assert.equal(s.accessCounts().resets,0);}
 });
 test('acceso temporal: permite recuperar un integrante activo sin cambiar sus permisos ni enviar correo',async()=>{
  const s=service(),r=await s.invoke({mode:'reset',userId:targetId}),body=await r.json();assert.equal(r.status,200);assert.equal(body.temporaryPassword,'123456');assert.equal(body.email,input.email);
@@ -80,4 +80,9 @@ test('acceso temporal: no habilita perfiles inactivos ni cambia cuentas propias,
   const s=service(config),r=await s.invoke({mode:'reset',userId});assert.equal(r.status,status);assert.equal(s.accessCounts().resets,0);assert.equal((await r.json()).temporaryPassword,undefined);
  }
  const s=service({resetFails:true}),r=await s.invoke({mode:'reset',userId:targetId});assert.equal(r.status,503);assert.equal((await r.json()).temporaryPassword,undefined);
+});
+
+test('un administrador no puede restablecer el acceso de la cuenta propietaria protegida',async()=>{
+ const s=service({targetProtected:true});const result=await s.invoke({mode:'reset',userId:targetId});
+ assert.equal(result.status,403);assert.equal(s.accessCounts().resets,0);
 });

@@ -1,3 +1,4 @@
+import { taskAssignees, taskFormId, workspaceForms } from '../../modules/controlForms';
 import { workspaceModules } from '../../data';
 import { addDays, addMonths, nextDate, nextTaskDate, parseDate, today, isCancelledDate, iso } from '../../domain';
 import type { MaintenanceRecord, Task, TeamUser, Workspace } from '../../types';
@@ -17,8 +18,8 @@ export interface AnnualCell {
 
 export interface AnnualRow {
   task: Task;
-  equipment: string;
-  responsible: TeamUser | undefined;
+  form: string;
+  responsibles: TeamUser[];
   months: AnnualCell[];
 }
 
@@ -118,8 +119,8 @@ export function buildAnnualReport(data: Workspace, tasks: Task[], year: number) 
     });
     return {
       task,
-      equipment: data.equipment.find(item => item.id === task.equipmentId)?.name ?? 'General del módulo',
-      responsible: data.users.find(item => item.id === task.assignedTo),
+      form: workspaceForms(data).find(f => f.id === taskFormId(task))?.name ?? 'Control general',
+      responsibles: data.users.filter(item => taskAssignees(task).includes(item.id)),
       months,
     };
   });

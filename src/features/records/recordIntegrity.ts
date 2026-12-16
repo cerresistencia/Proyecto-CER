@@ -1,8 +1,9 @@
+import { recordFormId } from '../../modules/controlForms';
 import type { MaintenanceRecord, ModuleId } from '../../types';
 
 interface DuplicateCandidate {
   module: ModuleId;
-  equipmentId: string;
+  formId?: string;
   date: string;
   taskId?: string;
   excludeRecordId?: string;
@@ -13,7 +14,7 @@ export function findPotentialDuplicates(records: MaintenanceRecord[], candidate:
     record.id !== candidate.excludeRecordId
     && record.status === 'active'
     && record.module === candidate.module
-    && record.equipmentId === candidate.equipmentId
+    && recordFormId(record) === (candidate.formId ?? `legacy-${candidate.module}`)
     && record.date === candidate.date
     && (!candidate.taskId || record.taskId === candidate.taskId),
   );

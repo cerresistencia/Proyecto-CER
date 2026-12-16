@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { addMonths, advanceTask, canAccessPage, canManage, canPlan, nextDate, safeHttpsUrl } from './domain';
 import type { Task, TeamUser } from './types';
 
-const task: Task = { id: 'task-1', title: 'Control', module: 'generator', equipmentId: 'eq-1', assignedTo: 'user-1', frequency: 'Mensual', due: '2026-01-31', notes: '', active: true };
+const task: Task = { id: 'task-1', title: 'Control', module: 'generator', assignedTo: 'user-1', frequency: 'Mensual', due: '2026-01-31', notes: '', active: true };
 
 describe('recurrencias de mantenimiento', () => {
   it('conserva una fecha válida al avanzar desde fin de mes', () => {
@@ -34,7 +34,7 @@ describe('enlaces externos', () => {
 describe('permisos de la vista previa', () => {
   const administrator: TeamUser = { id: 'admin', name: 'Administración', email: 'admin@example.com', role: 'Administrador', modules: ['generator'], active: true, initials: 'AD' };
   const supervisor: TeamUser = { ...administrator, id: 'supervisor', role: 'Supervisor' };
-  const technician: TeamUser = { ...administrator, id: 'technician', role: 'Enfermería' };
+  const technician: TeamUser = { ...administrator, id: 'technician', role: 'Enfermero' };
 
   it('reserva la gestión de personas al perfil administrador', () => {
     expect(canAccessPage(administrator, 'users')).toBe(true);
@@ -45,13 +45,13 @@ describe('permisos de la vista previa', () => {
   it('permite planificar a roles operativos dentro de sus módulos', () => {
     expect(canPlan(administrator)).toBe(true);
     expect(canPlan(supervisor)).toBe(true);
-    expect(canPlan(technician)).toBe(true);
-    expect(canPlan({...technician,role:'Operador'}, 'generator')).toBe(true);
+    expect(canPlan(technician)).toBe(false);
+    expect(canPlan({...technician,role:'Enfermero'}, 'generator')).toBe(false);
     expect(canPlan(technician, 'loop')).toBe(false);
     expect(canPlan({...technician,active:false})).toBe(false);
     expect(canPlan({...technician,modules:[]})).toBe(false);
     expect(canManage(technician)).toBe(false);
-    expect(canManage(supervisor)).toBe(false);
+    expect(canManage(supervisor)).toBe(true);
   });
 
   it('mantiene la biblioteca pública disponible sin depender del perfil', () => {

@@ -127,7 +127,7 @@
 @media (max-width: 600px) {
   .sector-grid { grid-template-columns: 1fr; }
   .sector-card { padding: 22px; }
-  .sector-card .equipment-card-top { margin-bottom: 16px; }
+  .sector-card .module-card-top { margin-bottom: 16px; }
 }
 
 /* Una sección por tarea: inicio, planificación, historial y capacitaciones. */

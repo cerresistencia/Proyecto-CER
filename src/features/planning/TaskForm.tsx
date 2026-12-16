@@ -1,55 +1,56 @@
 import { useState, type FormEvent } from 'react';
 import { Field, Icon, Modal } from '../../components';
-import { frequencies, workspaceModules } from '../../data';
-import { allowed, canManage, canPlan, parseDate, today, uid } from '../../domain';
+import { frequencies } from '../../data';
+import { canAdmin, canPlan, parseDate, today, uid } from '../../domain';
 import { usePersistentSave } from '../../hooks/usePersistentSave';
+import { activeForms, activeModules, taskAssignees, taskFormId } from '../../modules/controlForms';
 import { useApp } from '../../store';
 import type { ModuleId, Task } from '../../types';
-import { defaultResponsible } from '../modules/moduleResponsibility';
-import { EquipmentForm } from '../equipment/EquipmentForm';
-import { ModuleForm } from '../modules/ModuleForm';
 
 export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }) {
-  const { data, toast, user, remote } = useApp();
+  const { data, user, toast } = useApp();
   const { save, submitting, saveError, reportError } = usePersistentSave();
-  const catalog = workspaceModules(data);
-  const first = catalog.find(module => allowed(user, module.id))?.id ?? 'generator';
-  const firstEquipment = '';
-  const [draft, setDraft] = useState<Task>(task ?? { id: uid('task'), title: '', module: first, equipmentId: firstEquipment, assignedTo: defaultResponsible(data, first, firstEquipment), frequency: 'Mensual', due: today(), notes: '', active: true });
-  const set = <K extends keyof Task>(key: K, value: Task[K]) => setDraft(current => ({ ...current, [key]: value }));
-  const eligible = data.users.filter(member => allowed(member, draft.module));
-  const [creating, setCreating] = useState<'equipment' | 'module' | null>(null);
+  const modules = activeModules(data);
+  const first = task?.module ?? modules[0]?.id ?? 'generator';
+  const [draft, setDraft] = useState<Task>(task ? { ...task, formId: taskFormId(task), assignedToIds: taskAssignees(task) } : {
+    id: uid('task'), title: '', module: first, formId: activeForms(data, first)[0]?.id,
+    assignedTo: '', assignedToIds: [], frequency: 'Mensual', due: today(), notes: '', active: canAdmin(user), awaitingAssignment: !canAdmin(user), scheduleBasis: 'planned',
+  });
+  const forms = activeForms(data, draft.module);
+  const people = data.users.filter(person => person.active);
+  function changeModule(module: ModuleId) {
+    setDraft({ ...draft, module, formId: activeForms(data, module)[0]?.id });
+  }
+  function toggle(id: string) {
+    const ids = draft.assignedToIds ?? [];
+    setDraft({ ...draft, assignedToIds: ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id] });
+  }
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!canPlan(user, draft.module) || (task && !canPlan(user, task.module))) { reportError('No tenés permiso para planificar en este módulo.'); return; }
-    if (!draft.title.trim()) { reportError('Completá el nombre del control.'); return; }
-    if (!eligible.some(member => member.id === draft.assignedTo)) { reportError('Elegí un responsable activo con acceso al módulo. Podés habilitarlo en Personas y permisos.'); return; }
-    if (task && data.records.some(record => record.taskId === task.id) && (draft.module !== task.module || draft.equipmentId !== task.equipmentId)) { reportError('No se puede cambiar el módulo o equipo de una programación con controles realizados. Creá otra para conservar su historial.'); return; }
-    const normalized = { ...draft, startsOn: task?.startsOn ?? (!task ? draft.due : undefined), anchorDay: !task || draft.due !== task.due ? parseDate(draft.due).getDate() : task.anchorDay, title: draft.title.trim(), notes: draft.notes.trim() };
-    if (!await save(workspace => ({ ...workspace, tasks: task ? workspace.tasks.map(item => item.id === task.id ? normalized : item) : [...workspace.tasks, normalized] }))) return;
-    toast(task ? 'Planificación actualizada.' : 'Control programado.'); onClose();
+    if (!canPlan(user, draft.module)) return;
+    if (!draft.title.trim() || !forms.some(f => f.id === draft.formId)) { reportError('Elegí un formulario y un nombre para el control.'); return; }
+    if (canAdmin(user) && (!draft.assignedToIds?.length || draft.assignedToIds.some(id => !people.some(p => p.id === id)))) { reportError('Elegí al menos un responsable activo.'); return; }
+    if (task && data.records.some(r => r.taskId === task.id) && (draft.module !== task.module || draft.formId !== taskFormId(task))) { reportError('No se puede cambiar el formulario de una programación con registros.'); return; }
+    const normalized = { ...draft, assignedTo: draft.assignedToIds?.[0] ?? '', ...(canAdmin(user) && draft.awaitingAssignment ? { active: true, awaitingAssignment: false } : {}), title: draft.title.trim(), notes: draft.notes.trim(),
+      startsOn: task?.startsOn ?? (!task ? draft.due : undefined),
+      anchorDay: !task || draft.due !== task.due ? parseDate(draft.due).getDate() : task.anchorDay };
+    if (await save(workspace => ({ ...workspace, tasks: task ? workspace.tasks.map(item => item.id === task.id ? normalized : item) : [...workspace.tasks, normalized] }))) {
+      toast(task ? 'Programación actualizada.' : 'Control programado.'); onClose();
+    }
   }
-  function changeModule(module: ModuleId) {
-    const equipmentId = '';
-    setDraft(current => ({ ...current, module, equipmentId, assignedTo: defaultResponsible(data, module, equipmentId), frequency: catalog.find(item => item.id === module)?.frequency ?? 'Mensual' }));
-  }
-  if (creating === 'equipment') return <EquipmentForm initialModule={draft.module} onSaved={equipment => setDraft(current => ({ ...current, module: equipment.module, equipmentId: equipment.id, assignedTo: equipment.responsibleId ?? defaultResponsible(data, equipment.module) }))} onClose={() => setCreating(null)} />;
-  if (creating === 'module') return <ModuleForm onSaved={module => setDraft(current => ({ ...current, module: module.id, equipmentId: '', assignedTo: module.responsibleId ?? '', frequency: module.frequency }))} onClose={() => setCreating(null)} />;
-  return <Modal title={task ? 'Editar control programado' : 'Programar control'} subtitle="Elegí el módulo, la fecha y la persona responsable." onClose={onClose}><form onSubmit={submit}><div className="modal-body">
-    <Field label="Nombre del control" required><input required maxLength={120} value={draft.title} onChange={event => set('title', event.target.value)} placeholder="Ej. Control mensual del grupo electrógeno" /></Field>
-    <div className="form-grid">
-      <Field label="Módulo" required><select value={draft.module} onChange={event => changeModule(event.target.value as ModuleId)}>{catalog.filter(module => allowed(user, module.id)).map(module => <option key={module.id} value={module.id}>{module.name}</option>)}</select></Field>
-      <Field label="Equipo / sector" hint="Opcional. Podés programar un control general del módulo."><select value={draft.equipmentId} onChange={event => setDraft(current => ({ ...current, equipmentId: event.target.value, assignedTo: defaultResponsible(data, current.module, event.target.value) }))}><option value="">General del módulo (sin equipo / sector)</option>{data.equipment.filter(item => item.module === draft.module).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
-      <Field label="Responsable del control" required hint="La asignación no reemplaza los permisos. El registro identificará a quien lo realice."><select required value={draft.assignedTo} onChange={event => set('assignedTo', event.target.value)}><option value="">Elegir responsable</option>{draft.assignedTo && !eligible.some(member => member.id === draft.assignedTo) && <option value={draft.assignedTo}>Responsable anterior sin acceso activo</option>}{eligible.map(member => <option key={member.id} value={member.id}>{member.name} · {member.role}</option>)}</select></Field>
-      <Field label="Periodicidad" required><select value={draft.frequency} onChange={event => set('frequency', event.target.value as Task['frequency'])}>{frequencies.map(frequency => <option key={frequency}>{frequency}</option>)}</select></Field>
-      <Field label="Próxima fecha" required><input type="date" required value={draft.due} onChange={event => set('due', event.target.value)} /></Field>
-    </div>
-    {remote && draft.frequency !== 'Única' && <Field label="Regla de próxima fecha confirmada por CER" required hint="Quincenal equivale a cada 15 días. Si CER usa fechas fijas, no confirmar esta regla."><select required value={draft.scheduleBasis ?? ''} onChange={event => set('scheduleBasis', event.target.value as Task['scheduleBasis'])}><option value="">Elegir regla confirmada</option><option value="planned">Desde la fecha prevista</option><option value="completion">Desde la fecha realizada</option></select></Field>}
-    {canManage(user) && <div className="inline-create-actions"><button type="button" className="text-button" onClick={() => setCreating('module')}><Icon name="Plus" size={15} />Crear módulo</button><button type="button" className="text-button" onClick={() => setCreating('equipment')}><Icon name="Plus" size={15} />Crear equipo o sector</button></div>}
-    {!data.equipment.some(item => item.module === draft.module) && <p className="inline-notice" role="status">Este módulo todavía no tiene equipos o sectores. Podés programar un control general del módulo.</p>}
-    {eligible.length <= 1 && <p className="muted small-text">Para asignar otra persona, habilitá su acceso a este módulo en Administración → Personas y permisos.</p>}
-    <Field label="Indicaciones"><textarea rows={3} value={draft.notes} onChange={event => set('notes', event.target.value)} /></Field>
-    {task?.cancelledFrom && <p className="inline-notice">Programación cancelada desde {task.cancelledFrom}. Sus registros anteriores se conservan.</p>}
-    {saveError && <p className="form-error" role="alert">{saveError}</p>}
-  </div><footer className="modal-footer"><button type="button" className="button secondary" disabled={submitting} onClick={onClose}>Cancelar</button><button className="button primary" disabled={submitting}><Icon name="CalendarDays" size={16} />{submitting ? 'Guardando…' : task ? 'Guardar cambios' : 'Programar control'}</button></footer></form></Modal>;
+  return <Modal title={task ? 'Editar programación' : 'Programar control'} subtitle="Elegí el módulo, formulario y responsables." onClose={onClose}>
+    <form onSubmit={submit}><div className="modal-body">
+      <Field label="Nombre del control" required><input required maxLength={120} value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} /></Field>
+      <Field label="Módulo" required><select disabled={Boolean(task && taskAssignees(task).length && !canAdmin(user))} value={draft.module} onChange={e => changeModule(e.target.value as ModuleId)}>{modules.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>
+      <Field label="Formulario" required><select required disabled={Boolean(task && taskAssignees(task).length && !canAdmin(user))} value={draft.formId ?? ''} onChange={e => setDraft({ ...draft, formId: e.target.value })}><option value="">Elegir formulario</option>{forms.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></Field>
+      {canAdmin(user) ? <fieldset className="form-builder-section"><legend>Responsables del control</legend><p className="muted">Cualquiera de las personas seleccionadas puede completar la misma instancia.</p>
+        {people.map(person => <label className="checkbox-line" key={person.id}><input type="checkbox" checked={draft.assignedToIds?.includes(person.id) ?? false} onChange={() => toggle(person.id)} />{person.name} · {person.role}</label>)}
+      </fieldset> : <p className="inline-notice">{task && taskAssignees(task).length ? 'Responsables asignados: ' + taskAssignees(task).map(id => data.users.find(p => p.id === id)?.name ?? 'Sin asignar').join(', ') : 'Quedará pendiente de asignación por el administrador.'}</p>}
+      <div className="form-grid"><Field label="Periodicidad de programación" required><select value={draft.frequency} onChange={e => setDraft({ ...draft, frequency: e.target.value as Task['frequency'] })}>{frequencies.map(f => <option key={f}>{f}</option>)}</select></Field>
+        <Field label="Próxima fecha" required><input type="date" required value={draft.due} onChange={e => setDraft({ ...draft, due: e.target.value })} /></Field></div>
+      {draft.frequency !== 'Única' && <Field label="Regla de próxima fecha" required><select required value={draft.scheduleBasis ?? ''} onChange={e => setDraft({ ...draft, scheduleBasis: e.target.value as Task['scheduleBasis'] })}><option value="">Elegir regla</option><option value="planned">Desde la fecha prevista</option><option value="completion">Desde la fecha realizada</option></select></Field>}
+      <Field label="Indicaciones"><textarea rows={3} value={draft.notes} onChange={e => setDraft({ ...draft, notes: e.target.value })} /></Field>
+      {saveError && <p className="form-error" role="alert">{saveError}</p>}
+    </div><footer className="modal-footer"><button type="button" className="button secondary" onClick={onClose}>Cancelar</button><button className="button primary" disabled={submitting}><Icon name="CalendarDays" size={16} />{submitting ? 'Guardando…' : 'Guardar programación'}</button></footer></form>
+  </Modal>;
 }

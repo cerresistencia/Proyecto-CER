@@ -7,7 +7,6 @@ const task = (id: string, due: string): Task => ({
   id,
   title: id,
   module: 'generator',
-  equipmentId: 'equipment-1',
   assignedTo: 'nurse-1',
   frequency: 'Mensual',
   due,
@@ -19,7 +18,6 @@ const record = (id: string, taskId: string, result: MaintenanceRecord['result'])
   id,
   taskId,
   module: 'generator',
-  equipmentId: 'equipment-1',
   date: '2026-10-01',
   createdAt: '2026-10-01T12:00:00.000Z',
   userId: 'nurse-1',
@@ -58,8 +56,7 @@ describe('convención anual confirmada por CER', () => {
     ];
     const workspace: Workspace = {
       version: 2,
-      equipment: [{ id: 'equipment-1', name: 'Grupo principal', code: 'GE-001', module: 'generator', location: 'Sala técnica', model: 'P44E', serial: '03664', status: 'Operativo' }],
-      users: [{ id: 'nurse-1', name: 'Enfermería', email: 'enfermeria@example.com', role: 'Enfermería', modules: ['generator'], active: true, initials: 'EN' }],
+      users: [{ id: 'nurse-1', name: 'Enfermero', email: 'enfermeria@example.com', role: 'Enfermero', modules: ['generator'], active: true, initials: 'EN' }],
       tasks,
       records: [record('record-ok', 'compliant', 'ok'), record('record-failed', 'failed', 'attention')],
       auditEvents: [],

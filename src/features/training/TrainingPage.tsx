@@ -1,7 +1,7 @@
 import { TrainingModuleFilters } from './TrainingModuleFilters';
 import { useState } from 'react';
 import { Badge, Empty, Icon, PageHeader } from '../../components';
-import { canManage } from '../../domain';
+import { canAdmin } from '../../domain';
 import { useApp } from '../../store';
 import type { Training } from '../../types';
 
@@ -11,7 +11,7 @@ export function TrainingPage({ onEdit }: { onEdit: (material?: Training) => void
   const [type, setType] = useState('Todos');
   const [module, setModule] = useState('');
   const [submodule, setSubmodule] = useState('');
-  const admin = canManage(user);
+  const admin = canAdmin(user);
   const available = data.training.filter(material => admin || material.published);
   const materials = available.filter(material => (!module || material.category === module) && (!submodule || material.submodule === submodule) && (type === 'Todos' || material.type === type) && `${material.title} ${material.description} ${material.category} ${material.submodule ?? ''}`.toLowerCase().includes(query.toLowerCase()));
 

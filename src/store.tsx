@@ -2,6 +2,7 @@ import {createContext,useContext,useEffect,useRef,useState,type ReactNode} from 
 import type {Workspace,TeamUser} from './types';
 import {createSeed} from './data';
 import {workspaceRepository,type WorkspaceRepository} from './infrastructure/persistence';
+import {taskAssignees} from './modules/controlForms';
 import {normalizeWorkspace} from './workspace';
 import {supabase} from './infrastructure/supabase/client';
 interface Store {data:Workspace;user:TeamUser;userId:string;setUserId:(id:string)=>void;update:(action:(data:Workspace)=>Workspace)=>Promise<boolean>;toast:(message:string)=>void;saving:boolean;storageError:string;remote:boolean;refresh:()=>Promise<void>;signOut:()=>Promise<void>;}
@@ -37,5 +38,6 @@ export function AppProvider({children,repository=workspaceRepository}:{children:
  if(!data)return <div className="app-loading"><img src="/cer-logo.png" width={80} height={68} alt="CER"/><span className="spinner"/><p>Preparando tu espacio de trabajo…</p></div>;
  const user=data.users.find(x=>x.id===userId && x.active)??(!remote?data.users.find(x=>x.active && x.role==='Administrador'):undefined);
  if(!user)return <main className="auth-page"><section className="auth-card"><h1>Acceso no habilitado</h1><p>Contactá a Administración.</p><button className="button secondary" onClick={()=>void supabase?.auth.signOut()}>Cerrar sesión</button></section></main>;
- return <Context.Provider value={{data,user,userId:user.id,setUserId:id=>{if(!remote)setUser(id);},update,toast,saving,storageError,remote,refresh,signOut:async()=>{await supabase?.auth.signOut();}}}>{children}{message && <div className="toast" role="status"><span className="toast-check">✓</span>{message}<button aria-label="Cerrar notificación" onClick={()=>setMessage('')}>×</button></div>}</Context.Provider>;
+ const effectiveUser={...user,modules:[...new Set([...user.modules,...data.tasks.filter(t=>!t.archivedAt && taskAssignees(t).includes(user.id)).map(t=>t.module)])]};
+ return <Context.Provider value={{data,user:effectiveUser,userId:user.id,setUserId:id=>{if(!remote)setUser(id);},update,toast,saving,storageError,remote,refresh,signOut:async()=>{await supabase?.auth.signOut();}}}>{children}{message && <div className="toast" role="status"><span className="toast-check">✓</span>{message}<button aria-label="Cerrar notificación" onClick={()=>setMessage('')}>×</button></div>}</Context.Provider>;
 }

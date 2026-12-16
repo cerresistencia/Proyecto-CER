@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Avatar, Field, Icon, Modal, ModuleIcon, Photo } from '../../components';
-import { moduleById, workspaceModules } from '../../data';
-import { allowed, canModifyRecord, pendingTaskInstances, formatDate, today, uid } from '../../domain';
-import { controlOptions, evidenceCategories, recordModuleMeta } from '../../modules/recordModules';
+import { moduleById } from '../../data';
+import { activeForms, activeModules, formModule, recordFormId, taskFormId, taskAssignees, workspaceForms } from '../../modules/controlForms';
+import { allowed, canCorrectRecord, pendingTaskInstances, formatDate, today, uid } from '../../domain';
+import { controlOptions, evidenceCategories } from '../../modules/recordModules';
 import { useApp } from '../../store';
 import type { Attachment, Field as ControlField, FormSection, MaintenanceRecord, ModuleId, Task, Values } from '../../types';
 import { createMaintenanceRecord, registerRecordInWorkspace } from './application/registerRecord';
@@ -55,19 +56,24 @@ function EvidenceUpload({ label, category, photos, onAdd, onRemove }: { label: s
   return <div className="evidence-slot" onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); onAdd(event.dataTransfer.files, category); }}><div className="evidence-slot-heading"><span><Icon name="Camera" size={18} /></span><div><strong>{label}</strong><small>Cualquier formato · hasta 5 MB por archivo · también podés arrastrarlos</small></div><label className="button secondary small">Agregar<input type="file" aria-label={`Agregar ${label.toLowerCase()}`} multiple onChange={event => { onAdd(event.target.files, category); event.target.value = ''; }} /></label></div>{selected.length > 0 && <div className="evidence-thumbnails">{selected.map(photo => <div key={photo.id}><Photo attachment={photo} /><button type="button" aria-label={`Quitar ${photo.name}`} onClick={() => onRemove(photo.id)}><Icon name="X" size={13} /></button></div>)}</div>}</div>;
 }
 
-export function OperationalRecordForm({ initialModule, initialEquipment, task, sourceRecord, onClose }: { initialModule?: ModuleId; initialEquipment?: string; task?: Task; sourceRecord?: MaintenanceRecord; onClose: () => void }) {
+function canCompleteTask(user: import('../../types').TeamUser, task?: Task) {
+  return Boolean(task && (user.role !== 'Enfermero' || taskAssignees(task).includes(user.id)));
+}
+
+export function OperationalRecordForm({ initialModule, task, sourceRecord, onClose }: { initialModule?: ModuleId; task?: Task; sourceRecord?: MaintenanceRecord; onClose: () => void }) {
   const { data, user, update, toast,remote } = useApp();
-  const catalog = workspaceModules(data);
-  const available = catalog.filter(module => allowed(user, module.id));
+  const available = activeModules(data).filter(module => allowed(user, module.id));
   const initialModuleId = sourceRecord?.module ?? task?.module ?? initialModule ?? available[0]?.id ?? 'generator';
-  const initialEquipmentId = sourceRecord?.equipmentId ?? task?.equipmentId ?? initialEquipment ?? '';
+  const initialFormId = sourceRecord ? recordFormId(sourceRecord) : task ? taskFormId(task) : activeForms(data, initialModuleId)[0]?.id ?? '';
   const initialTaskId = sourceRecord?.taskId ?? task?.id ?? '';
   const initialDate = sourceRecord?.date ?? today();
   const [moduleId, setModuleId] = useState<ModuleId>(initialModuleId);
-  const [pendingModule, setPendingModule] = useState<ModuleId | null>(null);
-  const module = sourceRecord?.formDefinition ?? moduleById(moduleId, data.modules);
-  const meta = recordModuleMeta[moduleId] ?? { form: 'Registro de control', title: module.name, cadence: task?.frequency ?? module.frequency, guidance: module.description };
-  const [equipmentId, setEquipmentId] = useState(initialEquipmentId);
+  const [formId, setFormId] = useState(initialFormId);
+  const [pendingSelection, setPendingSelection] = useState<{ module: ModuleId; form: string } | null>(null);
+  const selectedForm = workspaceForms(data).find(f => f.id === formId);
+  const baseModule = moduleById(moduleId, data.modules);
+  const module = sourceRecord?.formDefinition ?? (selectedForm ? formModule(baseModule, selectedForm) : { ...baseModule, sections: [] });
+  const meta = { form: selectedForm?.name ?? module.formName ?? 'Control general', title: baseModule.name, cadence: selectedForm?.frequency ?? module.frequency, guidance: baseModule.description };
   const [taskId, setTaskId] = useState(initialTaskId);
   const [scheduledFor, setScheduledFor] = useState(sourceRecord?.scheduledFor ?? task?.due ?? '');
   const [date, setDate] = useState(initialDate);
@@ -76,7 +82,7 @@ export function OperationalRecordForm({ initialModule, initialEquipment, task, s
   const [result, setResult] = useState<'Conforme' | 'Con observaciones'>(sourceRecord?.result === 'attention' ? 'Con observaciones' : 'Conforme');
   const [photos, setPhotos] = useState<Attachment[]>(sourceRecord?.photos ?? []);
   const [duplicateApproved, setDuplicateApproved] = useState(false);
-  const [identificationOpen, setIdentificationOpen] = useState(!task && !sourceRecord && !initialEquipment);
+  const [identificationOpen, setIdentificationOpen] = useState(!task && !sourceRecord);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
@@ -84,12 +90,11 @@ export function OperationalRecordForm({ initialModule, initialEquipment, task, s
   const confirmationRef = useRef<HTMLDivElement>(null);
   const submitLock = useRef(false);
   const recordId = useRef(`CER-${new Date().getFullYear()}-${crypto.randomUUID()}`);
-  const equipment = data.equipment.find(item => item.id === equipmentId);
   const requiredFields = useMemo(() => module.sections.flatMap(section => section.fields).filter(field => !field.optional), [module]);
   const completedRequired = requiredFields.filter(field => values[field.id]?.trim()).length;
   const hasIssue = Object.values(values).includes('MAL') || result === 'Con observaciones';
-  const duplicates = findPotentialDuplicates(data.records, { module: moduleId, equipmentId, date, taskId: taskId || undefined, excludeRecordId: sourceRecord?.id });
-  const dirty = moduleId !== initialModuleId || equipmentId !== initialEquipmentId || taskId !== initialTaskId || date !== initialDate || notes !== (sourceRecord?.notes ?? '') || result !== (sourceRecord?.result === 'attention' ? 'Con observaciones' : 'Conforme') || JSON.stringify(values) !== JSON.stringify(sourceRecord?.values ?? {}) || photos.length !== (sourceRecord?.photos.length ?? 0) || photos.some((photo, index) => photo.id !== sourceRecord?.photos[index]?.id);
+  const duplicates = findPotentialDuplicates(data.records, { module: moduleId, formId, date, taskId: taskId || undefined, excludeRecordId: sourceRecord?.id });
+  const dirty = moduleId !== initialModuleId || formId !== initialFormId || taskId !== initialTaskId || date !== initialDate || notes !== (sourceRecord?.notes ?? '') || result !== (sourceRecord?.result === 'attention' ? 'Con observaciones' : 'Conforme') || JSON.stringify(values) !== JSON.stringify(sourceRecord?.values ?? {}) || photos.length !== (sourceRecord?.photos.length ?? 0) || photos.some((photo, index) => photo.id !== sourceRecord?.photos[index]?.id);
 
   useEffect(() => {
     if (!dirty) return;
@@ -128,30 +133,21 @@ export function OperationalRecordForm({ initialModule, initialEquipment, task, s
     else onClose();
   }
 
-  function changeModule(value: ModuleId) {
-    if (value === moduleId) return;
-    if (Object.values(values).some(Boolean) || photos.length || notes.trim()) {
-      setPendingModule(value);
-      return;
-    }
-    applyModule(value);
+  function selectForm(nextModule: ModuleId, nextForm: string) {
+    if (nextModule === moduleId && nextForm === formId) return;
+    const selection = { module: nextModule, form: nextForm };
+    if (Object.values(values).some(Boolean) || photos.length || notes.trim()) { setPendingSelection(selection); return; }
+    applySelection(selection);
   }
-
-  function applyModule(value: ModuleId) {
-    setModuleId(value);
-    setEquipmentId('');
-    setTaskId('');
-    setValues({});
-    setPhotos([]);
-    setNotes('');
-    setResult('Conforme');
-    setDuplicateApproved(false);
-    setPendingModule(null);
-    setError('');
+  function applySelection(selection: { module: ModuleId; form: string }) {
+    setModuleId(selection.module); setFormId(selection.form); setTaskId(''); setScheduledFor('');
+    setValues({}); setPhotos([]); setNotes(''); setResult('Conforme'); setDuplicateApproved(false);
+    setPendingSelection(null); setError('');
   }
 
   function validateForm() {
-    const identificationError = validateIdentification(equipmentId, date, today());
+    if (!selectedForm && !sourceRecord) { setIdentificationOpen(true); setError('Elegí un formulario de control.'); return false; }
+    const identificationError = validateIdentification(date, today());
     if (identificationError) {
       setIdentificationOpen(true);
       setError(identificationError);
@@ -172,7 +168,7 @@ export function OperationalRecordForm({ initialModule, initialEquipment, task, s
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (pendingModule) { setError('Confirmá o cancelá el cambio de formulario antes de guardar.'); return; }
+    if (pendingSelection) { setError('Confirmá o cancelá el cambio de formulario antes de guardar.'); return; }
     if (submitting || submitLock.current) return;
     if (!validateForm()) return;
     const closureError = validateClosure(hasIssue, notes);
@@ -188,14 +184,15 @@ export function OperationalRecordForm({ initialModule, initialEquipment, task, s
       setError('Confirmá que este control es independiente de los registros existentes para la misma fecha.');
       return;
     }
-    if (sourceRecord && !canModifyRecord(user, sourceRecord)) {
+    if (sourceRecord && !canCorrectRecord(user, sourceRecord)) {
       setError('Este registro ya no es la versión vigente y no puede rectificarse nuevamente.');
       return;
     }
+    if (!sourceRecord && taskId && !canCompleteTask(user, data.tasks.find(t => t.id === taskId))) { setError('Este control no está asignado a tu usuario.'); return; }
     submitLock.current = true;
     setSubmitting(true);
     const linkedTask = pendingTaskInstances(data.tasks).find(item => item.id === taskId && (!scheduledFor || item.due === scheduledFor));
-    const record = {...createMaintenanceRecord({ module: moduleId, equipmentId, taskId: taskId || undefined, scheduledFor: sourceRecord?.scheduledFor ?? linkedTask?.due, date, userId: user.id, hasIssue, values, notes, photos }, sourceRecord,new Date(),recordId.current),duplicateApproved};
+    const record = {...createMaintenanceRecord({ module: moduleId, formId, taskId: taskId || undefined, scheduledFor: sourceRecord?.scheduledFor ?? linkedTask?.due, date, userId: user.id, hasIssue, values, notes, photos }, sourceRecord,new Date(),recordId.current),duplicateApproved};
     const saved = await update(workspace => registerRecordInWorkspace(workspace, record, sourceRecord));
     if (!saved) {
       submitLock.current = false;
@@ -226,17 +223,21 @@ export function OperationalRecordForm({ initialModule, initialEquipment, task, s
           <aside className="operational-context">
             <div className="form-document"><ModuleIcon module={moduleId} /><div><small>{meta.form}</small><strong>{module.name}</strong></div></div>
             <p>{meta.guidance}</p>
-            <div className="closing-summary"><span><Icon name="ClipboardCheck" size={17} />Resumen del control</span><dl><div><dt>Fecha</dt><dd>{formatDate(date)}</dd></div><div><dt>Equipo</dt><dd>{equipment?.code ?? '—'}</dd></div><div><dt>Responsable</dt><dd>{user.name}</dd></div><div><dt>Verificaciones</dt><dd>{completedRequired}/{requiredFields.length}</dd></div></dl></div>
+            <div className="closing-summary"><span><Icon name="ClipboardCheck" size={17} />Resumen del control</span><dl><div><dt>Fecha</dt><dd>{formatDate(date)}</dd></div><div><dt>Formulario</dt><dd>{meta.form}</dd></div><div><dt>Responsable</dt><dd>{user.name}</dd></div><div><dt>Verificaciones</dt><dd>{completedRequired}/{requiredFields.length}</dd></div></dl></div>
             <div className="form-safety-note"><Icon name="ShieldCheck" size={16} /><span>{remote?'El registro conservará tu autoría y fecha.':'Prototipo frontend. Los datos se guardan únicamente en este navegador.'}</span></div>
           </aside>
 
           <div className="operational-workspace">
-            <div className="record-context-strip"><ModuleIcon module={moduleId} small /><div><strong>{task?.title ?? equipment?.name ?? module.name}</strong><small>{formatDate(date)} · {user.name}</small></div><button type="button" className="text-button" aria-expanded={identificationOpen} onClick={() => setIdentificationOpen(value => !value)}>{identificationOpen ? 'Ocultar datos' : 'Ver datos'}</button></div>
+            <div className="record-context-strip"><ModuleIcon module={moduleId} small /><div><strong>{task?.title ?? meta.form}</strong><small>{formatDate(date)} · {user.name}</small></div><button type="button" className="text-button" aria-expanded={identificationOpen} onClick={() => setIdentificationOpen(value => !value)}>{identificationOpen ? 'Ocultar datos' : 'Ver datos'}</button></div>
             {task?.notes && <p className="task-instructions preserve-lines">{task.notes}</p>}
             <div className="record-identification" hidden={!identificationOpen}>
-              {pendingModule && <div className="module-change-confirmation" role="alert"><strong>¿Cambiar a {moduleById(pendingModule, data.modules).name}?</strong><p>Las verificaciones, observaciones y archivos de este borrador se descartarán. Los registros guardados se conservan.</p><div><button type="button" className="button secondary small" onClick={() => setPendingModule(null)}>Seguir con este control</button><button type="button" className="button secondary small" onClick={() => applyModule(pendingModule)}>Cambiar formulario</button></div></div>}
-              <div className="form-grid operational-grid"><Field label="Módulo" required><select value={moduleId} disabled={Boolean(task || sourceRecord)} onChange={event => changeModule(event.target.value as ModuleId)}>{available.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field><Field label="Fecha del control" required><input type="date" required max={today()} disabled={Boolean(sourceRecord)} value={date} onChange={event => { setDate(event.target.value); setDuplicateApproved(false); }} /></Field><Field label="Equipo o sector" hint="Opcional. Podés registrar un control general del módulo."><select value={equipmentId} disabled={Boolean(task || sourceRecord)} onChange={event => { setEquipmentId(event.target.value); setTaskId(''); setDuplicateApproved(false); }}><option value="">General del módulo (sin equipo / sector)</option>{data.equipment.filter(item => item.module === moduleId).map(item => <option key={item.id} value={item.id}>{item.code} · {item.name}</option>)}</select></Field><Field label="Tarea programada" hint={sourceRecord ? 'La rectificación conserva la vinculación original.' : 'Si la vinculás, su próxima fecha se actualizará al guardar.'}><select value={taskId ? `${taskId}|${scheduledFor || pendingTaskInstances(data.tasks).find(item => item.id === taskId)?.due || ''}` : ''} disabled={Boolean(sourceRecord || task)} onChange={event => { const [id, due] = event.target.value.split('|'); setTaskId(id); setScheduledFor(due ?? ''); setDuplicateApproved(false); }}><option value="">Control fuera de programación</option>{pendingTaskInstances(data.tasks).filter(item => item.module === moduleId && item.equipmentId === equipmentId).map(item => <option key={`${item.id}-${item.due}`} value={`${item.id}|${item.due}`}>{item.title} · {formatDate(item.due)}</option>)}</select></Field></div>
-              {equipment && <div className="equipment-identity"><div><Icon name="Wrench" size={18} /><span><small>Equipo seleccionado</small><strong>{equipment.name}</strong></span></div><dl><div><dt>Código</dt><dd>{equipment.code}</dd></div><div><dt>Modelo</dt><dd>{equipment.model || 'Pendiente'}</dd></div><div><dt>Número</dt><dd>{equipment.serial || 'Pendiente'}</dd></div><div><dt>Ubicación</dt><dd>{equipment.location}</dd></div></dl></div>}
+              {pendingSelection && <div className="module-change-confirmation" role="alert"><strong>¿Cambiar el formulario?</strong><p>Se descartarán las respuestas y archivos de este borrador.</p><div><button type="button" className="button secondary small" onClick={() => setPendingSelection(null)}>Seguir con este control</button><button type="button" className="button secondary small" onClick={() => applySelection(pendingSelection)}>Cambiar formulario</button></div></div>}
+              <div className="form-grid operational-grid">
+                <Field label="Módulo" required><select value={moduleId} disabled={Boolean(task || sourceRecord)} onChange={e => { const id = e.target.value as ModuleId; selectForm(id, activeForms(data, id)[0]?.id ?? ''); }}>{available.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+                <Field label="Formulario" required><select value={formId} disabled={Boolean(task || sourceRecord)} onChange={e => selectForm(moduleId, e.target.value)}><option value="">Elegir formulario</option>{activeForms(data, moduleId).map(f => <option key={f.id} value={f.id}>{f.name}</option>)}{sourceRecord && !activeForms(data, moduleId).some(f => f.id === formId) && <option value={formId}>{meta.form}</option>}</select></Field>
+                <Field label="Fecha del control" required><input type="date" required max={today()} disabled={Boolean(sourceRecord)} value={date} onChange={e => { setDate(e.target.value); setDuplicateApproved(false); }} /></Field>
+                <Field label="Tarea programada"><select value={taskId ? `${taskId}|${scheduledFor}` : ''} disabled={Boolean(sourceRecord || task)} onChange={e => { const [id, due] = e.target.value.split('|'); setTaskId(id); setScheduledFor(due ?? ''); setDuplicateApproved(false); }}><option value="">Control fuera de programación</option>{pendingTaskInstances(data.tasks).filter(t => t.module === moduleId && taskFormId(t) === formId && canCompleteTask(user, t)).map(t => <option key={`${t.id}-${t.due}`} value={`${t.id}|${t.due}`}>{t.title} · {formatDate(t.due)}</option>)}</select></Field>
+              </div>
               <div className="responsible-card"><Avatar initials={user.initials} /><div><small>Quedará identificado como responsable del registro</small><strong>{user.name}</strong><span>{user.role}</span></div><Icon name="ShieldCheck" /></div>
               {sourceRecord && <div className="inline-notice soft"><Icon name="History" /><span>Estás creando la revisión {sourceRecord.revision + 1}. El registro original {sourceRecord.id} quedará preservado y marcado como rectificado.</span></div>}
               {!module.defined && <div className="inline-notice"><Icon name="CircleHelp" /><span>Este módulo conserva una ficha inicial. Su checklist definitivo todavía depende de la planilla específica de CER.</span></div>}
@@ -248,7 +249,7 @@ export function OperationalRecordForm({ initialModule, initialEquipment, task, s
             <section className="record-closure" aria-label="Resultado y observaciones">
               <div className="result-selector"><span><Icon name={hasIssue ? 'TriangleAlert' : 'CheckCircle2'} /><div><small>Resultado general</small><strong>{hasIssue ? 'Con observaciones' : 'Conforme'}</strong></div></span><select aria-label="Resultado general" value={Object.values(values).includes('MAL') ? 'Con observaciones' : result} disabled={Object.values(values).includes('MAL')} onChange={event => setResult(event.target.value as typeof result)}><option>Conforme</option><option>Con observaciones</option></select></div>
               <Field label="Observaciones" hint={hasIssue ? 'Obligatorio porque el control contiene una observación.' : 'Describí hallazgos, acciones realizadas o información para el próximo control.'}><textarea rows={4} placeholder="Escribí una observación clara para el equipo…" value={notes} onChange={event => setNotes(event.target.value)} /></Field>
-              {duplicates.length > 0 && <div className="duplicate-warning" role="alert"><Icon name="Copy" size={20} /><div><strong>Ya existe {duplicates.length === 1 ? 'un control' : `${duplicates.length} controles`} para este equipo y fecha</strong><span>{duplicates.map(item => item.id).join(' · ')}</span><label><input type="checkbox" checked={duplicateApproved} onChange={event => setDuplicateApproved(event.target.checked)} />Confirmo que este es un control independiente y deseo conservar ambos.</label></div></div>}
+              {duplicates.length > 0 && <div className="duplicate-warning" role="alert"><Icon name="Copy" size={20} /><div><strong>Ya existe {duplicates.length === 1 ? 'un control' : `${duplicates.length} controles`} para este formulario y fecha</strong><span>{duplicates.map(item => item.id).join(' · ')}</span><label><input type="checkbox" checked={duplicateApproved} onChange={event => setDuplicateApproved(event.target.checked)} />Confirmo que este es un control independiente y deseo conservar ambos.</label></div></div>}
               <details className="evidence-section compact-evidence" open={photos.length > 0 || undefined}><summary><Icon name="Camera" size={18} />Archivos del control{photos.length > 0 ? ` (${photos.length})` : ' · Si corresponde'}<Icon name="ChevronDown" size={16} /></summary>{evidenceCategories(moduleId).map(item => <EvidenceUpload key={item.category} {...item} photos={photos} onAdd={addPhotos} onRemove={id => setPhotos(current => current.filter(photo => photo.id !== id))} />)}</details>
               <p className="record-save-note">{taskId ? 'El control quedará vinculado a la tarea y actualizará su próxima fecha.' : 'Se guardará en el historial como control fuera de programación.'}</p>
             </section>

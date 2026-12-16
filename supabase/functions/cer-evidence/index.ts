@@ -65,7 +65,7 @@ Deno.serve(async request => {
     });
     const {data:identity,error:authError} = await caller.auth.getUser();
     if (authError || !identity.user) return respond(401,{message:'Iniciá sesión para cargar archivos.'});
-    const {data:profile,error:profileError} = await caller.from('cer_profiles').select('role,active,modules').eq('id',identity.user.id).single();
+    const {data:profile,error:profileError} = await caller.from('cer_profiles').select('active').eq('id',identity.user.id).single();
     if (profileError || !profile?.active) return respond(403,{message:'Tu perfil no está habilitado.'});
 
     const form = await boundedForm(request);
@@ -73,14 +73,11 @@ Deno.serve(async request => {
     if (typeof module !== 'string' || (!modules.has(module) && !/^custom-[a-f0-9-]{36}$/.test(module)) ||
         typeof operationId !== 'string' || !uuid.test(operationId) ||
         typeof photoId !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(photoId) || !(file instanceof File)) return respond(400,{message:'Revisá los datos del archivo.'});
-    if (profile.role !== 'Administrador' && !profile.modules.includes(module)) return respond(403,{message:'No tenés acceso a ese módulo.'});
+    const {data:definition,error:moduleError}=await caller.from('cer_modules').select('id').eq('id',module).maybeSingle();
+    if(moduleError || definition?.id!==module)return respond(403,{message:'No tenés acceso a ese módulo.'});
     if (!file.size || file.size > MAX_FILE_BYTES || file.name.length > 200) return respond(400,{message:'Adjuntá archivos de hasta 5 MB y nombres de hasta 200 caracteres.'});
     const isPhoto = ['image/jpeg','image/png','image/webp'].includes(file.type);
 
-    if (module.startsWith('custom-')) {
-      const {data:definition,error:moduleError}=await caller.from('cer_modules').select('id').eq('id',module).single();
-      if(moduleError || definition?.id!==module)return respond(400,{message:'Ese módulo no está disponible.'});
-    }
     if (isPhoto) await loadEngine();
     const bytes = new Uint8Array(await file.arrayBuffer());
     const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(b => b.toString(16).padStart(2,'0')).join('');

@@ -12,7 +12,10 @@ const origin='https://proyecto-cer.vercel.app';
 const actor='00000000-0000-4000-8000-000000000002',operation='00000000-0000-4000-8000-000000000005';
 function service({signedIn=true,active=true,modules=['generator'],existing=false,catalogModules=[]}={}){
  let handler,decodes=0,uploads=0;
- const caller={auth:{getUser:async()=>({data:{user:signedIn?{id:actor}:null},error:signedIn?null:{}})},from:table=>({select:()=>({eq:(_key,id)=>({single:async()=>table==='cer_modules'?{data:catalogModules.includes(id)?{id}:null,error:null}:{data:{role:'Enfermería',active,modules},error:null}})})})};
+ const caller={auth:{getUser:async()=>({data:{user:signedIn?{id:actor}:null},error:signedIn?null:{}})},from:table=>({select:()=>({eq:(_key,id)=>({
+  single:async()=>({data:{active},error:null}),
+  maybeSingle:async()=>({data:((modules.includes(id) && (!id.startsWith('custom-') || catalogModules.includes(id))))?{id}:null,error:null})
+ })})})};
  const storage={info:async()=>existing?{data:{size:12},error:null}:{error:{}},upload:async()=>{uploads++;return {error:null};}};
  const admin={storage:{from:()=>storage}};
  vm.runInNewContext(javascript,{Deno:{env:{get:key=>key==='SUPABASE_SERVICE_ROLE_KEY'?'server-only':key==='CER_APP_ORIGINS'?origin:'public'},readFile:async()=>new Uint8Array(),serve:fn=>{handler=fn;}},createClient:(_url,key)=>key==='server-only'?admin:caller,initializeImageEngine:async()=>{},optimizeImage:()=>{decodes++;return {bytes:new Uint8Array([1]),originalBytes:3,storedBytes:1,width:1,height:1};},MAX_INPUT_BYTES:5*1024*1024,TRANSFORM_VERSION:'webp-v1',Request,Response,File,Blob,CompressionStream,Uint8Array,URL,crypto,console});
@@ -43,7 +46,7 @@ test('fotos: servidor define la ruta del actor; un reintento reutiliza el objeto
 test('fotos: módulos nuevos requieren acceso de perfil y existencia en catálogo antes de procesar',async()=>{
  const module='custom-00000000-0000-4000-8000-000000000004';
  const allowed=service({modules:[module],catalogModules:[module]});assert.equal((await allowed.invoke(form({module}))).status,200);
- const missing=service({modules:[module]});assert.equal((await missing.invoke(form({module}))).status,400);assert.equal(missing.counts().decodes,0);
+ const missing=service({modules:[module]});assert.equal((await missing.invoke(form({module}))).status,403);assert.equal(missing.counts().decodes,0);
  const forbidden=service({catalogModules:[module]});assert.equal((await forbidden.invoke(form({module}))).status,403);assert.equal(forbidden.counts().decodes,0);
 });
 test('archivos: PDF, texto, planillas y formatos desconocidos se almacenan sin activar el motor de fotos',async()=>{

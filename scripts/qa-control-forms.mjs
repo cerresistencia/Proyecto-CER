@@ -1,0 +1,87 @@
+// Ejecutar contra Vite en modo demo aislado. Requiere Playwright disponible en el entorno de QA.
+import assert from 'node:assert/strict';
+const { chromium } = await import(process.env.PLAYWRIGHT_CORE_PATH || 'playwright-core');
+const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
+const base = process.env.QA_URL || 'http://127.0.0.1:4178';
+const errors = [];
+try {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    page.setDefaultTimeout(12000);
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto(base);
+    await page.getByRole('heading', { name: 'Módulos de control' }).waitFor();
+    if (viewport.width < 600) await page.getByRole('button', { name: /menú/i }).first().click();
+    await page.getByRole('link', { name: 'Administración', exact: true }).click();
+    await page.getByRole('link', { name: 'Módulos', exact: true }).click();
+    await page.getByRole('button', { name: 'Agregar módulo' }).click();
+    let dialog = page.getByRole('dialog');
+    await dialog.getByLabel(/Nombre del módulo/).fill('Climatización QA');
+    await dialog.getByRole('button', { name: 'Guardar módulo' }).click();
+    await page.getByText('Climatización QA', { exact: true }).waitFor();
+    const modulePanel = page.locator('section.panel').filter({ has: page.getByText('Climatización QA', { exact: true }) });
+    for (const [name, frequency] of [['Diario QA', 'Diaria'], ['Semanal QA', 'Semanal']]) {
+      await modulePanel.getByRole('button', { name: 'Agregar formulario' }).click();
+      dialog = page.getByRole('dialog');
+      await dialog.getByLabel(/Nombre del formulario/).fill(name);
+      await dialog.getByLabel(/Frecuencia habitual/).selectOption(frequency);
+      await dialog.getByLabel(/Nombre del campo 1.1/).fill('Verificación QA');
+      await dialog.getByRole('button', { name: 'Guardar formulario' }).click();
+      await modulePanel.getByText(name, { exact: true }).waitFor();
+    }
+    await page.reload();
+    await page.getByText('Climatización QA', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Abrir perfiles de demostración' }).click();
+    await page.getByRole('button', { name: /Supervisión CER/ }).click();
+    if (viewport.width < 600) await page.getByRole('button', { name: /menú/i }).first().click();
+    await page.getByRole('link', { name: 'Administración', exact: true }).click();
+    assert.equal(await page.getByRole('link', { name: 'Personas y permisos' }).count(), 0);
+    if (viewport.width < 600) await page.getByRole('button', { name: /menú/i }).first().click();
+    await page.getByRole('link', { name: /Planificación/ }).first().click();
+    await page.getByRole('button', { name: 'Programar control' }).click();
+    dialog = page.getByRole('dialog');
+    await dialog.getByLabel(/Nombre del control/).fill('Control compartido QA');
+    await dialog.getByLabel(/^Módulo/).selectOption({ label: 'Climatización QA' });
+    await dialog.getByLabel(/^Formulario/).selectOption({ label: 'Semanal QA' });
+    assert.equal(await dialog.getByRole('checkbox').count(), 0);
+    await dialog.getByRole('button', { name: 'Guardar programación' }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    await page.getByRole('button', { name: 'Abrir perfiles de demostración' }).click();
+    await page.getByRole('button', { name: /Administración CER/ }).click();
+    if (viewport.width < 600) await page.getByRole('button', { name: /menú/i }).first().click();
+    await page.getByRole('link', { name: /Planificación/ }).first().click();
+    await page.getByRole('button', { name: 'Editar programación' }).click();
+    dialog = page.getByRole('dialog');
+    await dialog.getByRole('checkbox', { name: /Enfermería/ }).check();
+    await dialog.getByRole('checkbox', { name: /Supervisión CER/ }).check();
+    await dialog.getByRole('button', { name: 'Guardar programación' }).click();
+    await page.getByRole('button', { name: 'Control compartido QA', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Abrir perfiles de demostración' }).click();
+    await page.getByRole('button', { name: /Enfermería/ }).click();
+    if (viewport.width < 600) await page.getByRole('button', { name: /menú/i }).first().click();
+    await page.getByRole('link', { name: /Planificación/ }).first().click();
+    assert.equal(await page.getByRole('button', { name: 'Programar control' }).count(), 0);
+    assert.equal(await page.getByRole('link', { name: 'Administración', exact: true }).count(), 0);
+    await page.getByRole('button', { name: 'Realizar Control compartido QA' }).click();
+    dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'OK', exact: true }).first().click();
+    await dialog.getByRole('button', { name: 'Guardar control' }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    if (viewport.width < 600) await page.getByRole('button', { name: /menú/i }).first().click();
+    await page.getByRole('link', { name: 'Historial', exact: true }).first().click();
+    await page.getByText('Semanal QA', { exact: true }).first().waitFor();
+    await page.reload();
+    await page.getByText('Semanal QA', { exact: true }).first().waitFor();
+    await page.getByRole('button', { name: /Ver control .* de Semanal QA/ }).first().click();
+    dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: 'Eliminar', exact: true }).click();
+    await dialog.getByLabel(/Motivo de eliminación/).fill('Control duplicado durante la prueba');
+    await dialog.getByRole('button', { name: 'Confirmar eliminación' }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    assert.equal(await page.getByRole('button', { name: /Ver control .* de Semanal QA/ }).count(), 0);
+    console.log('OK', viewport.width, 'formularios, programación compartida, permisos de enfermero, eliminación y persistencia');
+    await context.close();
+  }
+  assert.deepEqual(errors, []);
+} finally { await browser.close(); }

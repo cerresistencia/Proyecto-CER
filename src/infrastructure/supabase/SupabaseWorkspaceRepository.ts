@@ -11,6 +11,7 @@ export class SupabaseWorkspaceRepository implements WorkspaceRepository {
   if(error)throw new Error(backendMessage(error));
   if(!data || !Array.isArray(data.users))throw new Error('Tu cuenta todavía no tiene un perfil activo de CER. Contactá a Administración.');
   const workspace=data as Workspace;
+  workspace.tasks=workspace.tasks.map(t=>({...t,assignedTo:t.assignedTo??''}));
   workspace.records=workspace.records.map(r=>({...r,photos:r.photos.map(photo=>({...photo,data:new Blob()}))}));
   this.snapshot=workspace;return workspace;
  }

@@ -21,7 +21,7 @@ export function primaryNavigation(_user: TeamUser): Page[] {
 }
 
 /** Conserva enlaces anteriores sin mantener pantallas duplicadas. */
-export function canonicalDestination(page: Page): { page: Page; view?: string } {
+export function canonicalDestination(page: Page | 'equipment'): { page: Page; view?: string } {
   if (page === 'equipment') return { page: 'dashboard' };
   if (page === 'summary') return { page: 'records', view: 'recent' };
   if (page === 'reports') return { page: 'planning', view: 'annual' };

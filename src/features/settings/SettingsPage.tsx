@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Field, Icon, PageHeader } from '../../components';
-import { canManage } from '../../domain';
+import { canAdmin } from '../../domain';
 import { usePersistentSave } from '../../hooks/usePersistentSave';
 import { useApp } from '../../store';
 
@@ -8,7 +8,7 @@ export function SettingsPage({ embedded = false }: { embedded?: boolean }) {
   const { data, user, toast,remote } = useApp();
   const { save, submitting, saveError } = usePersistentSave();
   const [draft, setDraft] = useState(data.settings);
-  const admin = canManage(user);
+  const admin = canAdmin(user);
   const dirty = draft.organization !== data.settings.organization || draft.location !== data.settings.location || draft.advanceDays !== data.settings.advanceDays;
 
   async function submit(event: FormEvent) {

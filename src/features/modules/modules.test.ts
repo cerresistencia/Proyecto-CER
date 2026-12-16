@@ -1,35 +1,35 @@
-import { describe,it,expect } from 'vitest';
-import { createSeed,createGeneralModule,workspaceModules } from '../../data';
-import { canPlan,visibleData } from '../../domain';
+import { describe, it, expect } from 'vitest';
+import { createSeed, createGeneralModule, workspaceModules } from '../../data';
+import { canPlan, visibleData } from '../../domain';
 import { normalizeWorkspace } from '../../workspace';
-import { defaultResponsible } from './moduleResponsibility';
-import { createMaintenanceRecord,registerRecordInWorkspace } from '../records/application/registerRecord';
-import { calendarControls } from '../planning/calendarEvents';
-const id='custom-00000000-0000-4000-8000-000000000004' as const;
-describe('módulos y responsables configurables',()=>{
- it('agrega módulos sin perder formularios anteriores y conserva permisos al recargar',()=>{
-  const data=createSeed();data.modules=[createGeneralModule(id,'Climatización')];
-  data.users.find(user=>user.role==='Enfermería')!.modules.push(id);
-  const restored=normalizeWorkspace(data)!;
-  expect(workspaceModules(restored)).toHaveLength(9);
-  expect(workspaceModules(restored).find(module=>module.id==='generator')?.sections[0].fields[0].id).toBe('radiator');
-  expect(restored.users.find(user=>user.role==='Enfermería')?.modules).toContain(id);
- });
- it('propone el responsable de equipo sobre el del módulo y no habilita cuentas sin acceso',()=>{
-  const data=createSeed();const admin=data.users.find(user=>user.role==='Administrador')!;
-  const operator={...admin,id:'operator',name:'María Técnica',role:'Operador' as const,modules:[id]};data.users.push(operator);
-  data.modules=[{...createGeneralModule(id,'Climatización'),responsibleId:admin.id}];
-  data.equipment.push({...data.equipment[0],id:'climate',module:id,responsibleId:operator.id});
-  expect(defaultResponsible(data,id,'climate')).toBe(operator.id);expect(canPlan(operator)).toBe(true);
-  expect(visibleData(data,operator).equipment.map(item=>item.id)).toEqual(['climate']);
-  operator.active=false;expect(defaultResponsible(data,id,'climate')).toBe('');
- });
- it('guarda una copia del formulario y permite encontrar controles realizados en calendario',()=>{
-  const data=createSeed();data.records=[];data.modules=[createGeneralModule(id,'Climatización')];
-  const record=createMaintenanceRecord({module:id,equipmentId:data.equipment[0].id,date:'2026-11-05',userId:data.users[0].id,hasIssue:false,values:{work:'Mantenimiento general'},notes:'',photos:[]});
-  const next=registerRecordInWorkspace(data,record);next.modules=[{...next.modules![0],name:'Nombre posterior'}];
-  expect(next.records[0].formDefinition?.name).toBe('Climatización');
-  const events=calendarControls(next,[],'2026-11-01','2026-11-30');expect(events).toHaveLength(1);expect(events[0].record?.id).toBe(record.id);
-  expect(calendarControls(next,[],'2026-11-01','2026-11-30',false)).toHaveLength(0);
- });
+import { activeForms, taskAssignees, taskFormId, workspaceForms } from '../../modules/controlForms';
+import { createMaintenanceRecord, registerRecordInWorkspace } from '../records/application/registerRecord';
+
+const id = 'custom-00000000-0000-4000-8000-000000000004' as const;
+describe('módulos y formularios', () => {
+  it('conserva formularios y permisos al recargar', () => {
+    const data = createSeed();
+    data.modules = [...workspaceModules(data), createGeneralModule(id, 'Climatización')];
+    data.users.find(u => u.role === 'Enfermero')!.modules.push(id);
+    const restored = normalizeWorkspace(data)!;
+    expect(workspaceModules(restored)).toHaveLength(9);
+    expect(restored.users.find(u => u.role === 'Enfermero')?.modules).toContain(id);
+  });
+  it('permite formularios independientes y responsables compartidos', () => {
+    const data = createSeed(), form = workspaceForms(data)[0];
+    data.forms = [...workspaceForms(data), { ...form, id: 'weekly', name: 'Semanal', frequency: 'Semanal' }];
+    expect(activeForms(data, form.module)).toHaveLength(2);
+    const task = { ...data.tasks[0], formId: 'weekly', assignedToIds: data.users.slice(0, 2).map(u => u.id) };
+    expect(taskFormId(task)).toBe('weekly'); expect(taskAssignees(task)).toHaveLength(2);
+    expect(canPlan(data.users[1])).toBe(false);
+    expect(visibleData({ ...data, tasks: [task] }, data.users[1]).tasks).toHaveLength(1);
+  });
+  it('conserva una copia de los campos al editar el formulario', () => {
+    const data = createSeed(); data.records = [];
+    const form = workspaceForms(data)[0];
+    const record = createMaintenanceRecord({ module: form.module, formId: form.id, date: '2026-11-05', userId: data.users[0].id, hasIssue: false, values: {}, notes: '', photos: [] });
+    const next = registerRecordInWorkspace(data, record);
+    next.forms = workspaceForms(data).map(f => f.id === form.id ? { ...f, name: 'Nombre posterior' } : f);
+    expect(next.records[0].formDefinition?.formName).toBe(form.name);
+  });
 });

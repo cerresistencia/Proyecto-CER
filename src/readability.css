@@ -109,7 +109,7 @@ textarea { touch-action: manipulation; }
 
 /* Catálogos, personas y capacitación */
 .module-card h3,
-.equipment-card h3 { font-size: 1rem; }
+.module-card h3 { font-size: 1rem; }
 .module-card p,
 .location,
 .role-card p,

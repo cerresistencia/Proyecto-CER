@@ -20,8 +20,9 @@ Deno.serve(async(request:Request)=>{
   if(mode==='reset'){
    if(typeof input?.userId!=='string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(input.userId))return response(400,'Elegí un integrante válido.');
    if(input.userId.toLowerCase()===identity.user.id.toLowerCase())return response(403,'Tu propia contraseña debe cambiarse desde el acceso personal.');
-   const {data:target,error:targetError}=await caller.from('cer_profiles').select('id,email,active').eq('id',input.userId).single();
+   const {data:target,error:targetError}=await caller.from('cer_profiles').select('id,email,active,owner_protected').eq('id',input.userId).single();
    if(targetError || !target)return response(404,'No se encontró ese integrante.');
+   if(target.owner_protected)return response(403,'La cuenta propietaria administra su acceso desde su sesión.');
    if(!target.active)return response(409,'El perfil está inactivo. Activá y guardá su perfil antes de generar el acceso.');
    const admin=createClient(url,secret,{auth:{persistSession:false}});
    const {data:account,error:accountError}=await admin.auth.admin.getUserById(target.id);
@@ -34,7 +35,7 @@ Deno.serve(async(request:Request)=>{
   const {data:catalog,error:catalogError}=await caller.from('cer_modules').select('id');
   if(catalogError)return response(503,'No se pudo consultar el catálogo de módulos. Intentá nuevamente.');
   const modules=(catalog??[]).map((item:{id:string})=>item.id);
-  if(!input || typeof input.name!=='string' || input.name.trim().length<2 || input.name.trim().length>150 || typeof input.email!=='string' || input.email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email) || typeof input.role!=='string' || !['Administrador','Enfermería','Operador'].includes(input.role) || !Array.isArray(input.modules) || input.modules.length>300 || input.modules.some((m:unknown)=>typeof m!=='string' || !modules.includes(m)) || (input.role!=='Administrador' && !input.modules.length))return response(400,'Revisá los datos.');
+  if(!input || typeof input.name!=='string' || input.name.trim().length<2 || input.name.trim().length>150 || typeof input.email!=='string' || input.email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email) || typeof input.role!=='string' || !['Administrador','Supervisor','Enfermero'].includes(input.role) || !Array.isArray(input.modules) || input.modules.length>300 || input.modules.some((m:unknown)=>typeof m!=='string' || !modules.includes(m)) || (input.role==='Enfermero' && !input.modules.length))return response(400,'Revisá los datos.');
   const admin=createClient(url,secret,{auth:{persistSession:false}});
   const email=input.email.trim().toLowerCase();
   const password=mode==='temporary'?INITIAL_PASSWORD:undefined;

@@ -12,8 +12,8 @@ describe('navegación consolidada y enlaces existentes', () => {
     }
   });
   it('una consulta de sector mantiene su identidad al compartir o recargar el enlace', () => {
-    const hash = routeHash({ page: 'records', module: 'osmosis', equipmentId: 'planta 1 / A&B' });
-    expect(parseRoute(hash)).toMatchObject({ page: 'records', module: 'osmosis', equipmentId: 'planta 1 / A&B' });
+    const hash = routeHash({ page: 'records', module: 'osmosis' });
+    expect(parseRoute(hash)).toMatchObject({ page: 'records', module: 'osmosis' });
   });
   it('las vistas se conservan al recargar y no se mezclan entre secciones', () => {
     expect(parseRoute('#planning?view=calendar')).toMatchObject({ page: 'planning', view: 'calendar' });

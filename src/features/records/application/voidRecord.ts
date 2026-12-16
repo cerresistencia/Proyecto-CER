@@ -11,7 +11,7 @@ export function voidRecordInWorkspace(workspace: Workspace, user: TeamUser, id: 
   return {
     ...workspace,
     records: workspace.records.map(item => item.id === id ? { ...item, status: 'voided', voidedAt: new Date().toISOString(), voidedBy: user.id, voidReason: reason.trim() } : item),
-    tasks: workspace.tasks.map(task => task.id === record.taskId && !covered && !isCancelledDate(task, date)
+    tasks: workspace.tasks.map(task => task.id === record.taskId && !task.archivedAt && !covered && !isCancelledDate(task, date)
       ? { ...task, reopenedDates: [...new Set([...(task.reopenedDates ?? []), date])].sort() } : task),
     auditEvents: [auditEvent(user.id, 'record.voided', id, `Anuló el registro. Motivo: ${reason.trim()}`), ...workspace.auditEvents],
   };

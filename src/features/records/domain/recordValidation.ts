@@ -9,7 +9,7 @@ export function findMissingRequiredField(module: Module, values: Values): Field 
     .find(field => !field.optional && !values[field.id]?.trim());
 }
 
-export function validateIdentification(_equipmentId: string, date: string, maximumDate: string) {
+export function validateIdentification(date: string, maximumDate: string) {
   if (!date || date > maximumDate) return 'Seleccioná una fecha válida, hasta hoy.';
   return undefined;
 }

@@ -1,11 +1,12 @@
+import { formModule, recordFormId, taskFormId, workspaceForms } from '../../../modules/controlForms';
 import { moduleById } from '../../../data';
-import { advanceTask, canModifyRecord, isCancelledDate, uid } from '../../../domain';
+import { advanceTask, canCorrectRecord, isCancelledDate, uid } from '../../../domain';
 import type { Attachment, MaintenanceRecord, ModuleId, Values, Workspace } from '../../../types';
 import { auditEvent } from '../../../workspace';
 
 export interface RecordDraft {
   module: ModuleId;
-  equipmentId: string;
+  formId?: string;
   taskId?: string;
   scheduledFor?: string;
   date: string;
@@ -25,7 +26,7 @@ export function createMaintenanceRecord(
   return {
     id,
     module: draft.module,
-    equipmentId: draft.equipmentId,
+    formId: draft.formId ?? sourceRecord?.formId,
     taskId: draft.taskId,
     scheduledFor: sourceRecord?.scheduledFor ?? draft.scheduledFor,
     date: draft.date,
@@ -45,18 +46,18 @@ export function registerRecordInWorkspace(workspace: Workspace, record: Maintena
   if (sourceRecord) {
     const current = workspace.records.find(item => item.id === sourceRecord.id);
     const actor = workspace.users.find(item => item.id === record.userId);
-    if (!current || !actor || !canModifyRecord(actor, current)) throw new Error('No tenés permiso para rectificar este registro vigente.');
+    if (!current || !actor || !canCorrectRecord(actor, current)) throw new Error('No tenés permiso para rectificar este registro vigente.');
   }
   const linked = workspace.tasks.find(item => item.id === record.taskId);
   const scheduledFor = sourceRecord ? sourceRecord.scheduledFor : record.taskId ? record.scheduledFor ?? linked?.due : undefined;
   if (!sourceRecord && record.taskId) {
-    if (!linked || linked.module !== record.module || linked.equipmentId !== record.equipmentId || (!linked.active && !linked.reopenedDates?.includes(scheduledFor!)) || isCancelledDate(linked, scheduledFor!) || isCancelledDate(linked, record.date)) throw new Error('Ese control fue cancelado o su programación ya no está activa. Actualizá la planificación.');
+    if (!linked || linked.module !== record.module || taskFormId(linked) !== recordFormId(record) || (!linked.active && !linked.reopenedDates?.includes(scheduledFor!)) || isCancelledDate(linked, scheduledFor!) || isCancelledDate(linked, record.date)) throw new Error('Ese control fue cancelado o su programación ya no está activa. Actualizá la planificación.');
     if (scheduledFor !== linked.due && !linked.reopenedDates?.includes(scheduledFor!)) throw new Error('La fecha prevista ya no está pendiente. Actualizá la planificación.');
   }
   return {
     ...workspace,
     records: [
-      { ...record, scheduledFor, formDefinition: sourceRecord?.formDefinition ?? moduleById(record.module, workspace.modules) },
+      { ...record, formId: recordFormId(record), scheduledFor, formDefinition: sourceRecord?.formDefinition ?? (() => { const module = moduleById(record.module, workspace.modules); const form = workspaceForms(workspace).find(f => f.id === recordFormId(record)); return form ? formModule(module, form) : module; })() },
       ...workspace.records.map(item => item.id === sourceRecord?.id
         ? { ...item, status: 'superseded' as const, supersededById: record.id }
         : item),
