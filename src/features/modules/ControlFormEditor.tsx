@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { Field, Icon, Modal } from '../../components';
-import { frequencies, workspaceModules } from '../../data';
+import { frequencies, moduleById } from '../../data';
 import { canManage, uid } from '../../domain';
 import { usePersistentSave } from '../../hooks/usePersistentSave';
 import { useApp } from '../../store';
 import type { ControlForm, ModuleId } from '../../types';
 import { FormDefinitionEditor, validateFormDefinition } from './FormDefinitionEditor';
-import { workspaceForms } from '../../modules/controlForms';
+import { activeForms, activeModules, workspaceForms } from '../../modules/controlForms';
 
 export function ControlFormEditor({ module, form, onClose }: { module: ModuleId; form?: ControlForm; onClose: () => void }) {
   const { data, user, toast } = useApp();
@@ -32,7 +32,7 @@ export function ControlFormEditor({ module, form, onClose }: { module: ModuleId;
     <form onSubmit={submit}><div className="modal-body">
       <Field label="Nombre del formulario" required><input required maxLength={100} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} placeholder="Ej. Control semanal" /></Field>
       <Field label="Frecuencia habitual del formulario" hint="La fecha y repetición se configuran al programar."><select value={draft.frequency} onChange={e => setDraft({ ...draft, frequency: e.target.value as ControlForm['frequency'] })}>{frequencies.map(f => <option key={f}>{f}</option>)}</select></Field>
-      <FormDefinitionEditor sections={draft.sections} catalog={workspaceModules(data)} onChange={sections => setDraft({ ...draft, sections })} />
+      <FormDefinitionEditor sections={draft.sections} catalog={activeForms(data).filter(item => item.id !== draft.id && activeModules(data).some(m => m.id === item.module)).map(item => ({ ...item, name: `${moduleById(item.module, data.modules).name} · ${item.name}` }))} onChange={sections => setDraft({ ...draft, sections })} />
       {saveError && <p className="form-error" role="alert">{saveError}</p>}
     </div><footer className="modal-footer"><button type="button" className="button secondary" onClick={onClose}>Cancelar</button><button className="button primary" disabled={submitting}><Icon name="Check" size={16} />Guardar formulario</button></footer></form>
   </Modal>;

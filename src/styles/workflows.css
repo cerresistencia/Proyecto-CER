@@ -274,3 +274,13 @@
   .evidence-slot-heading { flex-wrap:wrap; }
   .form-builder .form-grid { grid-template-columns:1fr; }
 }
+
+.module-admin-card { scroll-margin-top:24px; }
+.module-admin-heading { background:var(--surface-soft, #f7f9fc); }
+.module-admin-heading h2 { margin:0;font-size:17px;line-height:1.5; }
+.module-form-row { padding-left:48px; }
+.module-form-row h3 { margin:0;font-size:15px;line-height:1.5; }
+.module-admin-row .module-kind-label { margin:0 0 3px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em; }
+.module-form-actions { flex-wrap:wrap; }
+.module-form-actions p { flex-basis:100%;margin:0;font-size:14px;color:#63798d; }
+@media(max-width:700px) { .module-form-row { padding-left:28px; } }

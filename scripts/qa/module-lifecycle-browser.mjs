@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+export async function moduleLifecycleFlow(page,{width,name,assignee,screenshotPrefix}){
+ const navigate=async link=>{if(width<600)await page.getByRole('button',{name:/menú/i}).first().click();await page.getByRole('link',link==='Planificación'?{name:/^Planificación/}:{name:link,exact:true}).first().click();};
+ const administration=async()=>{await navigate('Administración');await page.getByRole('link',{name:'Módulos',exact:true}).click();};
+ const source=name+' origen',target=name+' destino',sourceForm=name+' formulario origen',targetForm=name+' formulario destino';
+ const panel=label=>page.locator('section.module-admin-card').filter({has:page.getByRole('heading',{name:label,exact:true})});
+ await administration();
+ async function createModule(label){
+  await page.getByRole('button',{name:'Agregar módulo',exact:true}).click();let d=page.getByRole('dialog');await d.getByLabel(/Nombre del módulo/).fill(label);await d.getByRole('button',{name:'Guardar módulo',exact:true}).click();await d.waitFor({state:'hidden'});
+  await panel(label).getByRole('heading',{name:label,exact:true}).waitFor();assert.equal(await panel(label).getByRole('heading',{level:3}).count(),0);await panel(label).getByText('Módulo',{exact:true}).waitFor();await panel(label).getByText(/El módulo está guardado/).waitFor();
+ }
+ await createModule(source);await panel(source).getByRole('button',{name:'Agregar formulario',exact:true}).click();let d=page.getByRole('dialog');await d.getByLabel(/Nombre del formulario/).fill(sourceForm);await d.getByLabel(/Nombre del campo 1.1/).fill('Campo exclusivo '+name);await d.getByRole('button',{name:'Guardar formulario',exact:true}).click();await d.waitFor({state:'hidden'});
+ await createModule(target);await page.reload();await panel(target).getByRole('heading',{name:target,exact:true}).waitFor();
+ await panel(target).getByRole('button',{name:'Agregar formulario',exact:true}).click();d=page.getByRole('dialog');await d.getByLabel(/Nombre del formulario/).fill(targetForm);await d.getByLabel(/Frecuencia habitual/).selectOption('Mensual');
+ const copy=d.getByLabel('Copiar campos de otro formulario');await copy.selectOption({label:source+' · '+sourceForm});assert.equal(await d.getByLabel(/Nombre del campo 1.1/).inputValue(),'Campo exclusivo '+name);assert.equal(await d.getByLabel(/Nombre del formulario/).inputValue(),targetForm);assert.equal(await d.getByLabel(/Frecuencia habitual/).inputValue(),'Mensual');
+ assert.equal(await copy.getByRole('option',{name:target,exact:true}).count(),0);await d.getByRole('button',{name:'Guardar formulario',exact:true}).click();await d.waitFor({state:'hidden'});await panel(target).getByRole('heading',{name:targetForm,exact:true,level:3}).waitFor();
+ await navigate('Planificación');await page.getByRole('button',{name:'Programar control',exact:true}).click();d=page.getByRole('dialog');await d.getByLabel(/Nombre del control/).fill(name+' programación');await d.getByLabel(/^Módulo/).selectOption({label:target});await d.getByLabel(/^Formulario/).selectOption({label:targetForm});await d.getByRole('checkbox',{name:assignee+' · Administrador',exact:true}).check();await d.getByLabel(/Periodicidad de programación/).selectOption('Única');await d.getByRole('button',{name:'Guardar programación',exact:true}).click();await d.waitFor({state:'hidden'});
+ await page.getByRole('button',{name:name+' programación',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:'Eliminar programación',exact:true}).click();d=page.getByRole('dialog');await d.getByLabel(/^Motivo/).fill('Retiro de programación técnica de prueba');await d.getByRole('button',{name:'Confirmar eliminación',exact:true}).click();await d.waitFor({state:'hidden'});
+ await administration();await panel(target).getByRole('button',{name:'Eliminar módulo',exact:true}).click();d=page.getByRole('dialog');await d.getByLabel(/^Motivo/).fill('Retiro de módulo con programación ya archivada');await d.getByRole('button',{name:'Confirmar eliminación',exact:true}).click();await d.waitFor({state:'hidden'});assert.equal(await page.getByRole('heading',{name:target,exact:true}).count(),0);await panel(source).getByRole('heading',{name:sourceForm,exact:true}).waitFor();
+ await page.reload();assert.equal(await page.getByRole('heading',{name:target,exact:true}).count(),0);await panel(source).getByRole('heading',{name:sourceForm,exact:true}).waitFor();assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ await panel(source).scrollIntoViewIfNeeded();
+ await page.screenshot({animations:'disabled',path:`${screenshotPrefix}-${width}.png`});
+ return {width,moduleCreation:true,modulePersists:true,copyActualFormFields:true,moduleFormHierarchy:true,archiveWithPreviouslyArchivedTask:true,archivePersists:true};
+}

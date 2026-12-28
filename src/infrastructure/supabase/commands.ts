@@ -24,6 +24,7 @@ export function workspaceCommands(before:Workspace,after:Workspace):WorkspaceCom
   for(const item of after[key])if(changed(before[key].find(row=>row.id===item.id),item) && !(key==='tasks' && advanced.has(item.id))){
    if(key==='tasks'){
     const task=item as Workspace['tasks'][number],old=before.tasks.find(row=>row.id===task.id);
+    if(archivedModules.has(task.module) || archivedForms.has(taskFormId(task)))continue;
     if(old){
      if(!old.archivedAt && task.archivedAt){if(!archivedModules.has(task.module) && !archivedForms.has(taskFormId(task)))commands.push({kind:'archive-task',data:{id:task.id,reason:task.archiveReason}});continue;}
      const added=(task.cancellations??[]).filter(entry=>!old.cancellations?.some(previous=>previous.date===entry.date));
