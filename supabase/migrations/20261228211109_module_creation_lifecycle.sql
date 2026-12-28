@@ -250,32 +250,5 @@ end $function$
 ;
 
 
--- Reparar exclusivamente módulos nacidos ocultos al copiar la plantilla archivada.
--- No restaurar ningún módulo archivado explícitamente ni tocar sus controles.
-create table cer_private.module_lifecycle_repairs (
- module_id text primary key references public.cer_modules(id) on delete restrict,
- previous_definition jsonb not null,
- recovered_at timestamptz not null default now(),
- migration text not null default '20261228211109_module_creation_lifecycle'
-);
-alter table cer_private.module_lifecycle_repairs enable row level security;
-revoke all on cer_private.module_lifecycle_repairs from public,anon,authenticated;
-insert into cer_private.module_lifecycle_repairs(module_id,previous_definition)
-select m.id,m.definition from public.cer_modules m join public.cer_modules template on template.id='general'
-where m.id like 'custom-%'
- and coalesce((m.definition->>'archived')::boolean,false)
- and nullif(m.definition->>'archivedAt','') is not null
- and m.definition->>'archivedAt'=template.definition->>'archivedAt'
- and exists(select 1 from public.cer_audit_events a where a.entity_id=m.id and a.action='module.saved' and a.occurred_at>(m.definition->>'archivedAt')::timestamptz)
- and not exists(select 1 from public.cer_audit_events a where a.entity_id=m.id and a.action='module.archived')
- and not exists(select 1 from public.cer_forms f where f.module=m.id)
- and not exists(select 1 from public.cer_tasks t where t.module=m.id)
- and not exists(select 1 from public.cer_records r where r.module=m.id);
-do $$declare repaired integer;begin
- update public.cer_modules m set definition=m.definition-array['archived','archivedAt','archiveReason']
- from cer_private.module_lifecycle_repairs r where m.id=r.module_id;
- get diagnostics repaired=row_count;
- if repaired>0 then update public.cer_settings set revision=revision+1 where id;end if;
-end$$;
-
+-- No modificar ni recuperar módulos existentes. Solo corregir operaciones futuras.
 commit;

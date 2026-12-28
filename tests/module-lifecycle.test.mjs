@@ -1,6 +1,6 @@
 import {test,before,after} from 'node:test';import assert from 'node:assert/strict';import {readFile,readdir} from 'node:fs/promises';import {PGlite} from '@electric-sql/pglite';
 const admin='00000000-0000-4000-8000-000000000001',supervisor='00000000-0000-4000-8000-000000000002',nurse='00000000-0000-4000-8000-000000000003';
-const target='custom-00000000-0000-4000-8000-000000000011',hidden='custom-00000000-0000-4000-8000-000000000012',intentional='custom-00000000-0000-4000-8000-000000000013',fresh='custom-00000000-0000-4000-8000-000000000014';let db,oldRecord,oldArchivedAt;
+const target='custom-00000000-0000-4000-8000-000000000011',hidden='custom-00000000-0000-4000-8000-000000000012',intentional='custom-00000000-0000-4000-8000-000000000013',fresh='custom-00000000-0000-4000-8000-000000000014';let db,oldRecord,oldArchivedAt,previousModules;
 async function user(id,sql,args=[]){await db.exec('begin;set local role authenticated;');try{await db.query("select set_config('request.jwt.claim.sub',$1,true)",[id]);const r=await db.query(sql,args);await db.exec('commit');return r.rows;}catch(e){await db.exec('rollback');throw e;}}
 const apply=async(id,c)=>user(id,'select cer_apply_changes($1,(select revision from cer_settings),$2::jsonb)',[crypto.randomUUID(),JSON.stringify(c)]);
 const moduleCmd=(id,name)=>({kind:'module',data:{id,name,description:'Prueba',frequency:'Mensual'}});
@@ -25,16 +25,15 @@ before(async()=>{
    await apply(supervisor,[{kind:'archive-module',data:{id:intentional,reason:'Archivo explícito conservado'}}]);
    await db.query("update cer_modules set definition=jsonb_set(definition,'{archivedAt}',(select definition->'archivedAt' from cer_modules where id='general')) where id=$1",[intentional]);
   }
+  if(file.startsWith('20261228211109'))previousModules=(await db.query('select id,definition from cer_modules order by id')).rows;
   await db.exec(await readFile(new URL(file,dir),'utf8'));
  }
 });
 after(async()=>{await db?.close();});
-test('recupera solo módulos ocultados por el error, sin restaurar eliminaciones explícitas',async()=>{
- const rows=(await db.query('select id,definition from cer_modules where id in ($1,$2)',[hidden,intentional])).rows;
- assert.equal(rows.find(r=>r.id===hidden).definition.archivedAt,undefined);assert.equal(rows.find(r=>r.id===hidden).definition.archived,undefined);
- assert.equal(rows.find(r=>r.id===intentional).definition.archived,true);
- const repairs=(await db.query('select * from cer_private.module_lifecycle_repairs')).rows;assert.equal(repairs.length,1);assert.equal(repairs[0].module_id,hidden);assert.equal(repairs[0].previous_definition.archived,true);
- await assert.rejects(()=>user(nurse,'select * from cer_private.module_lifecycle_repairs'),/permission denied/);
+test('la corrección no recupera ni modifica módulos existentes',async()=>{
+ assert.deepEqual((await db.query('select id,definition from cer_modules order by id')).rows,previousModules);
+ for(const id of [hidden,intentional])assert.equal((await db.query('select definition from cer_modules where id=$1',[id])).rows[0].definition.archived,true);
+ assert.equal((await db.query("select to_regclass('cer_private.module_lifecycle_repairs') relation")).rows[0].relation,null);
 });
 test('crear un módulo con la plantilla archivada lo guarda activo, sin crear un formulario',async()=>{
  await apply(supervisor,[moduleCmd(fresh,'Nuevo módulo')]);const row=(await db.query('select definition from cer_modules where id=$1',[fresh])).rows[0];assert.equal(row.definition.archivedAt,undefined);assert.equal(row.definition.archived,undefined);assert.equal(row.definition.name,'Nuevo módulo');
