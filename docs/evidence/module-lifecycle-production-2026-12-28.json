@@ -34,5 +34,9 @@
     "existingWarnings": [
       "auth_leaked_password_protection"
     ]
+  },
+  "postReleaseBackup": {
+    "run": "52392691478",
+    "conclusion": "success"
   }
 }

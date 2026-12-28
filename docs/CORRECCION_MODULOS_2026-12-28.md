@@ -40,7 +40,7 @@ La migración final se ensayó en Supabase dentro de una transacción con rollba
 - 145 pruebas automáticas aprobadas. 59 Vitest y 86 Node.
 - Integración con todas las migraciones. Creación con plantilla archivada, estados anteriores intactos, enfermería sin permiso de eliminación, archivo con programación previa archivada e históricos conservados.
 - Playwright local a 1440 × 900 y 390 × 844. Guardado como módulo, persistencia al recargar, copia de campos reales, jerarquía módulo/formulario y eliminación con una programación ya archivada. Sin errores JavaScript en esos recorridos.
-- Respaldo previo `52387115639` aprobado.
+- Respaldo previo `52387115639` aprobado. Respaldo final `52392691478` aprobado, después de limpiar las pruebas y comprobar que los módulos existentes permanecían intactos.
 
 ## Evidencia y estado de producción
 
