@@ -1,0 +1,57 @@
+{
+  "project": "pnqsvmtmkceznoswpgfz",
+  "executedAt": "2026-12-28T21:46:56.569Z",
+  "result": "PASS",
+  "browser": [
+    {
+      "width": 1440,
+      "moduleCreation": true,
+      "modulePersists": true,
+      "copyActualFormFields": true,
+      "moduleFormHierarchy": true,
+      "archiveWithPreviouslyArchivedTask": true,
+      "archivePersists": true,
+      "correctCommands": true,
+      "consoleErrors": 0
+    },
+    {
+      "width": 390,
+      "moduleCreation": true,
+      "modulePersists": true,
+      "copyActualFormFields": true,
+      "moduleFormHierarchy": true,
+      "archiveWithPreviouslyArchivedTask": true,
+      "archivePersists": true,
+      "correctCommands": true,
+      "consoleErrors": 0
+    }
+  ],
+  "before": {
+    "authUsers": 6,
+    "formFingerprint": "8de13c78dee23403277c2b0d452ba15a",
+    "forms": 15,
+    "moduleFingerprint": "ebe520cd60f2cee691a75c113cd1bd0f",
+    "modules": 18,
+    "profiles": 6,
+    "recordFingerprint": "c19331ac7859e73c9574b733eff4daca",
+    "records": 7,
+    "roleFingerprint": "ba62241077aade095ff201ac8f3bb0ac",
+    "taskFingerprint": "7dd196174f71ae3c21c2d54a0212a2ec",
+    "tasks": 13
+  },
+  "after": {
+    "authUsers": 6,
+    "formFingerprint": "8de13c78dee23403277c2b0d452ba15a",
+    "forms": 15,
+    "moduleFingerprint": "ebe520cd60f2cee691a75c113cd1bd0f",
+    "modules": 18,
+    "profiles": 6,
+    "recordFingerprint": "c19331ac7859e73c9574b733eff4daca",
+    "records": 7,
+    "roleFingerprint": "ba62241077aade095ff201ac8f3bb0ac",
+    "taskFingerprint": "7dd196174f71ae3c21c2d54a0212a2ec",
+    "tasks": 13
+  },
+  "fixturesCleaned": true,
+  "existingModulesUnchanged": true
+}

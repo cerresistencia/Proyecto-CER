@@ -1,0 +1,38 @@
+{
+  "checkedAt": "2026-12-28T21:46:41.919Z",
+  "project": "pnqsvmtmkceznoswpgfz",
+  "url": "https://proyecto-cer.vercel.app",
+  "revision": "ea88f46",
+  "migration": "20261228211109",
+  "existingModulesUnchanged": true,
+  "historicalRecordsUnchanged": true,
+  "rolesUnchanged": true,
+  "recoveryApplied": false,
+  "before": {
+    "lastMigration": "20261216222415",
+    "moduleFingerprint": "ebe520cd60f2cee691a75c113cd1bd0f",
+    "recordFingerprint": "c19331ac7859e73c9574b733eff4daca",
+    "roleFingerprint": "ba62241077aade095ff201ac8f3bb0ac"
+  },
+  "after": {
+    "lastMigration": "20261228211109",
+    "moduleFingerprint": "ebe520cd60f2cee691a75c113cd1bd0f",
+    "recordFingerprint": "c19331ac7859e73c9574b733eff4daca",
+    "roleFingerprint": "ba62241077aade095ff201ac8f3bb0ac"
+  },
+  "publicHttpVerified": true,
+  "publicBundleModuleHierarchy": true,
+  "publicBundleActualFormTemplates": true,
+  "liveQaResult": "PASS",
+  "existingModuleFormTaskRecordRoleFingerprintsUnchanged": true,
+  "preReleaseBackup": {
+    "run": "52387115639",
+    "conclusion": "success"
+  },
+  "securityAudit": {
+    "newWarnings": 0,
+    "existingWarnings": [
+      "auth_leaked_password_protection"
+    ]
+  }
+}
