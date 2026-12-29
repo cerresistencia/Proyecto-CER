@@ -9,3 +9,14 @@ export function archiveInWorkspace(data: Workspace, kind: 'module' | 'form' | 't
     tasks: data.tasks.map(t => kind === 'task' && t.id === id || kind === 'form' && taskFormId(t) === id || kind === 'module' && t.module === id ? { ...archived(t), active: false } : t),
   };
 }
+
+export function archiveDependencies(data: Workspace, kind: 'module' | 'form' | 'task', id: string) {
+  const tasks = data.tasks.filter(t => kind === 'module' ? t.module === id : kind === 'form' ? taskFormId(t) === id : t.id === id);
+  const records = data.records.filter(r => kind === 'module' ? r.module === id : kind === 'form' ? (r.formId ?? `legacy-${r.module}`) === id : r.taskId === id);
+  return {
+    forms: kind === 'module' ? workspaceForms(data).filter(f => f.module === id).length : 0,
+    activeTasks: tasks.filter(t => !t.archivedAt && (t.active || t.reopenedDates?.length)).length,
+    archivedTasks: tasks.filter(t => Boolean(t.archivedAt)).length,
+    historicalRecords: records.length,
+  };
+}

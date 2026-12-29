@@ -1,6 +1,7 @@
 import { Field as InputField, Icon } from '../../components';
 import { uid } from '../../domain';
 import type { Field, FormSection } from '../../types';
+import type { FormCopySource } from './formCopySources';
 
 export function validateFormDefinition(sections: FormSection[]): string | undefined {
   if (!sections.length || sections.length > 12) return 'El formulario debe tener entre 1 y 12 secciones.';
@@ -12,14 +13,14 @@ export function validateFormDefinition(sections: FormSection[]): string | undefi
   return undefined;
 }
 
-export function FormDefinitionEditor({ sections, catalog, onChange }: { sections: FormSection[]; catalog: { id: string; name: string; sections: FormSection[] }[]; onChange: (sections: FormSection[]) => void }) {
+export function FormDefinitionEditor({ sections, sources, onChange }: { sections: FormSection[]; sources: FormCopySource[]; onChange: (sections: FormSection[]) => void }) {
   const updateSection = (index: number, patch: Partial<FormSection>) => onChange(sections.map((section, i) => i === index ? { ...section, ...patch } : section));
   function updateField(sectionIndex: number, fieldIndex: number, patch: Partial<Field>) {
     updateSection(sectionIndex, { fields: sections[sectionIndex].fields.map((field, i) => i === fieldIndex ? { ...field, ...patch } : field) });
   }
   return <section className="form-builder" aria-label="Configuración del formulario">
     <h3>Campos del formulario</h3>
-    <InputField label="Copiar campos de otro formulario" hint="Solo copia los campos del formulario elegido. No cambia su módulo, nombre ni frecuencia. Los registros anteriores se conservan."><select value="" onChange={event => { const template = catalog.find(module => module.id === event.target.value); if (template) onChange(structuredClone(template.sections)); }}><option value="">Elegir formulario para copiar…</option>{catalog.map(module => <option key={module.id} value={module.id}>{module.name}</option>)}</select></InputField>
+    <InputField label="Copiar campos de otro formulario" hint="Solo copia los campos del formulario elegido. No cambia su módulo, nombre ni frecuencia. Los registros anteriores se conservan."><select value="" onChange={event => { const template = sources.find(form => form.formId === event.target.value); if (template) onChange(structuredClone(template.sections)); }}><option value="">Elegir formulario para copiar…</option>{[...new Set(sources.map(form => form.moduleId))].map(moduleId => <optgroup key={moduleId} label={`Formularios de ${sources.find(form => form.moduleId === moduleId)!.moduleName}`}>{sources.filter(form => form.moduleId === moduleId).map(form => <option key={form.formId} value={form.formId}>{form.formName}</option>)}</optgroup>)}</select></InputField>
     {sections.map((section, sectionIndex) => <fieldset className="form-builder-section" key={sectionIndex}>
       <legend>Sección {sectionIndex + 1}</legend>
       <InputField label={`Título de sección ${sectionIndex + 1}`} required><input required maxLength={100} value={section.title} onChange={event => updateSection(sectionIndex, { title: event.target.value })} /></InputField>

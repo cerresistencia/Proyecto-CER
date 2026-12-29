@@ -1,0 +1,32 @@
+{
+  "executedAt": "2026-12-29T17:25:59.224Z",
+  "browser": [
+    {
+      "width": 1440,
+      "moduleCreation": true,
+      "emptyModuleArchive": true,
+      "modulePersists": true,
+      "copyActualFormFields": true,
+      "formArchiveWithoutDependencies": true,
+      "formArchivePersists": true,
+      "moduleFormHierarchy": true,
+      "archiveWithPreviouslyArchivedTask": true,
+      "archivePersists": true,
+      "consoleErrors": 0
+    },
+    {
+      "width": 390,
+      "moduleCreation": true,
+      "emptyModuleArchive": true,
+      "modulePersists": true,
+      "copyActualFormFields": true,
+      "formArchiveWithoutDependencies": true,
+      "formArchivePersists": true,
+      "moduleFormHierarchy": true,
+      "archiveWithPreviouslyArchivedTask": true,
+      "archivePersists": true,
+      "consoleErrors": 0
+    }
+  ],
+  "result": "PASS"
+}

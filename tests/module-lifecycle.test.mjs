@@ -41,13 +41,33 @@ test('crear un módulo con la plantilla archivada lo guarda activo, sin crear un
 });
 test('archivar un módulo con tareas ya archivadas conserva historial, fechas y permisos',async()=>{
  await assert.rejects(()=>apply(nurse,[{kind:'archive-module',data:{id:target,reason:'No tiene permisos suficientes'}}]),/SUPERVISOR_REQUIRED/);
- const oldTask=(await db.query("select data||jsonb_build_object('id',id,'module',module,'formId',form_id,'assignedToIds',assigned_to_ids) d from cer_tasks where id='old'")).rows[0].d;
- await assert.rejects(()=>apply(supervisor,[{kind:'archive-module',data:{id:target,reason:'Intento anterior con comando redundante'}},{kind:'task',data:oldTask}]),/INVALID_FORM/);
+ const before=(await user(supervisor,'select cer_workspace() workspace'))[0].workspace;
+ const oldTask=before.tasks.find(t=>t.id==='old');
+ const archive={kind:'archive-module',data:{id:target,reason:'Retirar el módulo conservando el historial'}};
+ const redundant={kind:'task',data:{...oldTask,active:false,archivedAt:'2026-12-29T10:00:00Z',archiveReason:'Archivo desde un cliente anterior'}};
+ await assert.rejects(()=>apply(supervisor,[archive,{...redundant,data:{...redundant.data,title:'Cambio ajeno al archivo'}}]),/ARCHIVE_TASK_MISMATCH/);
  assert.equal((await db.query("select definition->>'archivedAt' as archived_time from cer_modules where id=$1",[target])).rows[0].archived_time,null);
- await apply(supervisor,[{kind:'archive-module',data:{id:target,reason:'Retirar el módulo conservando el historial'}}]);
+ for(const patch of [{active:true},{archivedAt:null},{assignedToIds:[]},{id:'nonexistent-task'},{formId:'another-form'}]) {
+  await assert.rejects(()=>apply(supervisor,[archive,{...redundant,data:{...redundant.data,...patch}}]),/ARCHIVE_TASK_MISMATCH/);
+ }
+ await assert.rejects(()=>apply(nurse,[archive,redundant]),/SUPERVISOR_REQUIRED/);
+ await apply(supervisor,[archive,redundant]);
  assert.equal((await db.query('select definition->>\'archived\' status from cer_modules where id=$1',[target])).rows[0].status,'true');assert.equal((await db.query("select data->>'archivedAt' as archived_time from cer_tasks where id='old'")).rows[0].archived_time,oldArchivedAt);
  assert.equal((await db.query("select (data->>'active')::boolean active from cer_tasks where id='active'")).rows[0].active,false);
  assert.deepEqual((await db.query("select to_jsonb(r) r from cer_records r where id='history'")).rows[0].r,oldRecord);
  assert.equal((await db.query("select count(*)::int n from cer_audit_events where entity_id=$1 and action='module.archived'",[target])).rows[0].n,1);
  await assert.rejects(()=>user(nurse,"select cer_private.apply_changes_without_execution_context(gen_random_uuid(),0,'[]')"),/permission denied/);
+});
+
+test('un formulario con historial puede archivarse desde un lote antiguo y mantiene su módulo',async()=>{
+ const formId='f-with-history';await apply(admin,[{kind:'form',data:{id:formId,module:fresh,name:'Formulario con historial',frequency:'Única',defined:true,sections:[{title:'Control',fields:[{id:'state',label:'Estado',type:'check'}]}]}},{kind:'task',data:{id:'form-child',module:fresh,formId,title:'Control',assignedToIds:[admin],frequency:'Única',due:'2026-01-01',active:true,notes:''}}]);
+ const e=(await user(admin,'select cer_begin_control($1) e',[formId]))[0].e;
+ await apply(admin,[{kind:'record',data:{id:'form-history',module:fresh,formId,executionId:e.id,date:'2026-01-01',result:'ok',values:{state:'OK'},notes:'',photos:[]}}]);
+ await apply(supervisor,[{kind:'archive-task',data:{id:'form-child',reason:'Programación ya archivada'}}]);
+ const before=(await user(supervisor,'select cer_workspace() workspace'))[0].workspace;
+ const child=before.tasks.find(t=>t.id==='form-child'),snapshot=(await db.query("select to_jsonb(r) data from cer_records r where id='form-history'")).rows[0].data;
+ await apply(supervisor,[{kind:'archive-form',data:{id:formId,reason:'Archivo seguro del formulario'}},{kind:'task',data:{...child,active:false,archivedAt:'2026-12-29T10:00:00Z',archiveReason:'Archivo de formulario'}}]);
+ assert.ok((await db.query('select archived_at from cer_forms where id=$1',[formId])).rows[0].archived_at);
+ assert.deepEqual((await db.query("select to_jsonb(r) data from cer_records r where id='form-history'")).rows[0].data,snapshot);
+ assert.equal((await db.query("select definition->>'archivedAt' timestamp from cer_modules where id=$1",[fresh])).rows[0].timestamp,null);
 });

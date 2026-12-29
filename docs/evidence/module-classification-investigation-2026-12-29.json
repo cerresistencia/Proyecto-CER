@@ -1,0 +1,88 @@
+{
+  "executedAt": "2026-12-29T17:29:08.995Z",
+  "project": "pnqsvmtmkceznoswpgfz",
+  "modules": [
+    {
+      "active_tasks": 0,
+      "archived_tasks": 1,
+      "attachments": 0,
+      "audit_events": 4,
+      "execution_contexts": 0,
+      "form_details": [
+        {
+          "archived": false,
+          "id": "legacy-custom-5c9a44ae-4dea-4a3a-96f2-6dc75e43db0c",
+          "name": "Control general"
+        }
+      ],
+      "forms": 1,
+      "id": "custom-5c9a44ae-4dea-4a3a-96f2-6dc75e43db0c",
+      "legacy_equipment": 0,
+      "name": "1612**",
+      "profile_access_references": 1,
+      "records": 0
+    },
+    {
+      "active_tasks": 1,
+      "archived_tasks": 0,
+      "attachments": 0,
+      "audit_events": 3,
+      "execution_contexts": 0,
+      "form_details": [
+        {
+          "archived": false,
+          "id": "form-13df5bda-9daa-4955-a590-38b23319cf40",
+          "name": "ejemplo"
+        }
+      ],
+      "forms": 1,
+      "id": "custom-147ce815-37d7-4558-a13b-9c09aea39769",
+      "legacy_equipment": 0,
+      "name": "29_12_26",
+      "profile_access_references": 0,
+      "records": 0
+    },
+    {
+      "active_tasks": 0,
+      "archived_tasks": 2,
+      "attachments": 0,
+      "audit_events": 7,
+      "execution_contexts": 0,
+      "form_details": [
+        {
+          "archived": false,
+          "id": "form-65f05325-da82-4185-a5a7-49c1829301c0",
+          "name": "FORM_2"
+        },
+        {
+          "archived": false,
+          "id": "form-703633d9-4112-400b-9b76-025aae3024e3",
+          "name": "FORM_1"
+        }
+      ],
+      "forms": 2,
+      "id": "custom-7e03f98c-1ffb-42e3-8f4d-db257ac77cc1",
+      "legacy_equipment": 0,
+      "name": "TEST_26_12",
+      "profile_access_references": 1,
+      "records": 0
+    }
+  ],
+  "integrity": [
+    {
+      "compatibility_deployed": false,
+      "orphan_forms": 0,
+      "orphan_record_forms": 0,
+      "orphan_task_forms": 0
+    }
+  ],
+  "rehearsal": {
+    "result": "PASS",
+    "baselineFailure": "INVALID_FORM",
+    "correctedModuleBatches": 2,
+    "correctedFormBatches": 3,
+    "rollback": true,
+    "originalArchiveDatesPreserved": true,
+    "dataFingerprintsUnchanged": true
+  }
+}

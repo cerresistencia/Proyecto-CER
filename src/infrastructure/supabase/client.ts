@@ -11,6 +11,8 @@ export const supabase=backendMode==='supabase' && url && key ? createClient(url,
 export function backendMessage(error:unknown):string {
  const message=error && typeof error==='object' && 'message' in error ? String(error.message) : '';
  const code=error && typeof error==='object' && 'code' in error ? String(error.code) : '';
+ if(/ARCHIVE_TASK_MISMATCH/.test(message))return 'La eliminación incluye una edición de programación diferente del archivo. No se guardó ningún cambio. Actualizá los datos y repetí la eliminación.';
+ if(code==='23503')return /cer_records|cer_attachments/.test(message)?'Este elemento tiene controles o archivos vinculados. Se conservaron sus datos. La referencia debe revisarse antes de retirarlo.':/cer_tasks|cer_forms/.test(message)?'Este elemento tiene formularios o programaciones vinculadas que requieren revisión. No se modificaron sus datos.':'Una referencia relacionada impidió retirar este elemento. No se modificaron sus datos. Contactá a Administración para revisar esa dependencia.';
  if(/EXECUTION_FORM_CHANGED/.test(message))return 'El formulario cambió mientras lo completabas. Conservá tus respuestas y volvé a abrir el control para usar la versión vigente.';
  if(/EXECUTION_REQUIRED|EXECUTION_INVALID|EXECUTION_MISMATCH|TASK_FORM_LOCKED/.test(message))return 'El control debe conservar su módulo, formulario y fecha prevista. Volvé a abrirlo desde la programación correspondiente.';
  if(/RECORD_NOT_CURRENT/.test(message))return 'Este registro ya fue rectificado o anulado. Recargá los datos para consultar su versión vigente.';
