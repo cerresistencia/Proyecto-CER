@@ -46,6 +46,7 @@ El cliente tiene razón sobre la ausencia de programaciones activas en los dos p
 | Archivo con historial de ejecuciones | Aprobado en PostgreSQL local, conservando exactamente las filas históricas y sus definiciones |
 | API manipulada y usuario sin permiso | Rechazados; no modifican los datos |
 | Dos módulos reales y tres formularios reales con el lote antiguo corregido | Aprobado en una transacción de Supabase íntegramente revertida |
+| Web pública y Supabase, escritorio/móvil, incluidos mensajes de rechazo y reintento | Aprobado en ambos tamaños |
 | Huellas de datos originales antes/después de la integración real | Iguales; cuenta y datos técnicos eliminados al terminar |
 
 La prueba reversible también conservó las fechas originales de archivo de las programaciones. Se reprodujo primero `INVALID_FORM` con la función anterior, se comprobó la corrección temporal y se revirtieron tanto los datos como la función. La migración definitiva se verifica por separado al publicar.
@@ -54,4 +55,12 @@ Evidencia inicial: [investigación](evidence/module-classification-investigation
 
 ## Estado de publicación
 
-Implementación preparada y comprobada. Respaldo previo y publicación de la corrección en curso. Este apartado se actualizará con el resultado real, el commit y la verificación posterior. Los módulos del cliente permanecen intactos.
+Publicada en [la web de CER](https://proyecto-cer.vercel.app). El commit de código `816741f` superó la compilación de Vercel y la migración `20261229171929` quedó aplicada. Se repitieron los ensayos reversibles de los dos módulos reales y sus tres formularios con la función definitiva; todos aprobados.
+
+El [respaldo previo](https://github.com/cerresistencia/Proyecto-CER/actions/runs/52574833098) finalizó correctamente. La prueba real posterior a la publicación aprobó en escritorio y móvil, incluidas creación, asociación, recarga, archivo de formularios, archivo de módulos vacíos o con tareas archivadas, visualización de un rechazo simulado y reintento. No se registraron excepciones JavaScript no controladas en esos recorridos. El error de referencia se simula deliberadamente en la respuesta de red; no se generó una referencia inválida en producción.
+
+Las huellas de módulos, formularios, tareas y registros, los roles, y los conteos de perfiles y usuarios coinciden con los del comienzo de la integración. Permanecen 21 módulos, 16 formularios, 14 programaciones, 7 registros y 6 cuentas/perfiles. Se retiraron únicamente la cuenta y los elementos técnicos creados para QA. `1612**`, `TEST_26_12` y `29_12_26` permanecen sin modificaciones, junto con sus referencias de auditoría y acceso.
+
+Evidencia posterior: [navegador publicado](evidence/module-lifecycle-live-2026-12-29.json), [confirmación de la entrega](evidence/module-classification-release-2026-12-29.json) y [revisión separada de permisos e integridad](REVISION_SEGURIDAD_MODULOS_2026-12-29.md). La lectura de logs internos por el conector de Vercel no estuvo disponible por falta de acceso a la cuenta CER; el despliegue se verificó mediante el estado de la integración GitHub, los archivos públicos y los recorridos de navegador contra producción.
+
+No se afirma ausencia de cualquier defecto. No se capturó la solicitud original del navegador del cliente. La reproducción, la corrección y los resultados descritos corresponden a los escenarios efectivamente ejecutados. El aviso previo sobre el tamaño del JavaScript sigue presente y queda fuera de este pedido.

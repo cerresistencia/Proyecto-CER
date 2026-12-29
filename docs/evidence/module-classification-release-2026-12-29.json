@@ -1,0 +1,70 @@
+{
+  "checkedAt": "2026-12-29T17:37:12.970Z",
+  "codeCommit": "816741f",
+  "productionUrl": "https://proyecto-cer.vercel.app",
+  "backup": {
+    "conclusion": "success",
+    "createdAt": "2026-12-29T17:27:26Z",
+    "status": "completed",
+    "updatedAt": "2026-12-29T17:33:07Z",
+    "url": "https://github.com/cerresistencia/Proyecto-CER/actions/runs/52574833098"
+  },
+  "deployment": {
+    "state": "success",
+    "statuses": [
+      {
+        "context": "Vercel – proyecto-cer",
+        "state": "success",
+        "target_url": "https://vercel.com/cerresistencia-8456/proyecto-cer/FJY8BcP2anGb7n6BHx3e5zp6bxoU"
+      }
+    ]
+  },
+  "checks": {
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "vitest": 62,
+    "nodeTests": 87,
+    "build": "PASS",
+    "buildWarning": "Existing JavaScript chunks exceed 500 kB"
+  },
+  "postMigrationRealCases": {
+    "modules": 2,
+    "forms": 3,
+    "result": "PASS",
+    "allTestChangesRolledBack": true
+  },
+  "database": {
+    "anonymous_internal_execute": false,
+    "authenticated_internal_execute": false,
+    "corrected_function": true,
+    "migration_applied": true
+  },
+  "http": {
+    "status": 200,
+    "asset": "/assets/index-DYX35NNc.js",
+    "assetStatus": 200,
+    "correctedAssets": true
+  },
+  "browser": {
+    "result": "PASS",
+    "widths": [
+      1440,
+      390
+    ],
+    "pageErrors": 0,
+    "simulatedDependencyErrorExplained": true
+  },
+  "preservation": {
+    "allOriginalFingerprintsUnchanged": true,
+    "originalModuleDependenciesUnchanged": true,
+    "fixturesCleaned": true,
+    "counts": {
+      "modules": 21,
+      "forms": 16,
+      "tasks": 14,
+      "records": 7,
+      "profiles": 6,
+      "authUsers": 6
+    }
+  }
+}

@@ -12,7 +12,7 @@
       "moduleFormHierarchy": true,
       "archiveWithPreviouslyArchivedTask": true,
       "archivePersists": true,
-      "consoleErrors": 0
+      "pageErrors": 0
     },
     {
       "width": 390,
@@ -25,7 +25,7 @@
       "moduleFormHierarchy": true,
       "archiveWithPreviouslyArchivedTask": true,
       "archivePersists": true,
-      "consoleErrors": 0
+      "pageErrors": 0
     }
   ],
   "result": "PASS"
