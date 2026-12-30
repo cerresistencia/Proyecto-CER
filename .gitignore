@@ -15,3 +15,6 @@ coverage/
 rclone.conf
 age-identity*
 /supabase/functions/cer-evidence/wasm/
+
+# Production QA captures can contain staff data and remain local.
+/output/playwright/archived-modules/live-*.png

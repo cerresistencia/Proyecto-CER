@@ -1,0 +1,107 @@
+{
+  "checkedAt": "2026-12-30T22:00:54.218Z",
+  "codeCommit": "d2f4f4a",
+  "clientDocument": "CER_261230.docx",
+  "clientDocumentImagesReviewed": 4,
+  "tests": {
+    "lint": "PASS",
+    "typecheck": "PASS",
+    "vitest": 67,
+    "nodeTests": 99,
+    "build": "PASS",
+    "existingBuildWarning": "JavaScript chunks exceed 500 kB"
+  },
+  "databaseRehearsal": {
+    "activeModules": 5,
+    "archivedModules": 16,
+    "result": "PASS",
+    "allTestWritesRolledBack": true
+  },
+  "backup": {
+    "conclusion": "success",
+    "createdAt": "2026-12-30T14:30:33Z",
+    "status": "completed",
+    "updatedAt": "2026-12-30T14:33:16Z",
+    "url": "https://github.com/cerresistencia/Proyecto-CER/actions/runs/52770486354"
+  },
+  "lastRequestedBackup": {
+    "conclusion": "",
+    "createdAt": "2026-12-30T21:37:23Z",
+    "status": "queued",
+    "url": "https://github.com/cerresistencia/Proyecto-CER/actions/runs/52845073050"
+  },
+  "functionRollbackCopyPrepared": true,
+  "functions": [
+    {
+      "name": "cer-evidence",
+      "version": 10,
+      "status": "ACTIVE",
+      "verifyJwt": true,
+      "sourceFingerprint": "9bc8ddba0eff101242c06d7b43aeb949732c9ca8f71275bbdf48b5be56c6a306"
+    },
+    {
+      "name": "cer-invite",
+      "version": 8,
+      "status": "ACTIVE",
+      "verifyJwt": true,
+      "sourceFingerprint": "d5286b410363a34a8704a7fb594b3302d0e7e7c1db36654713bfd1345582a1d8"
+    }
+  ],
+  "frontendPublished": true,
+  "database": {
+    "anonymous_operability_execute": false,
+    "authenticated_internal_execute": false,
+    "migration_applied": true
+  },
+  "deployment": {
+    "commit": "d2f4f4a",
+    "state": "success",
+    "statuses": [
+      {
+        "context": "Vercel – proyecto-cer",
+        "state": "success",
+        "url": "https://vercel.com/cerresistencia-8456/proyecto-cer/H2NbTMtcThN93jtjo31oPTWGPzoL"
+      }
+    ]
+  },
+  "http": {
+    "status": 200,
+    "asset": "/assets/index-DagNKKhP.js",
+    "correctedAssets": true
+  },
+  "productionBrowser": {
+    "result": "PASS",
+    "widths": [
+      1440,
+      390
+    ],
+    "roles": [
+      "Administrador",
+      "Enfermero"
+    ],
+    "pageErrors": 0
+  },
+  "api": {
+    "legacyAssignmentCannotOperate": true,
+    "archivedWritesRejected": true,
+    "historyReadable": true,
+    "invitationRejectedBeforeAccountCreation": true,
+    "newEvidenceRejected": true,
+    "activeAccessCreationPreserved": true,
+    "activeFileUploadPreserved": true,
+    "activePhotoOptimizationPreserved": true,
+    "historicalRecordUnchanged": true
+  },
+  "originalDataUnchanged": true,
+  "originalCounts": {
+    "modules": 21,
+    "forms": 16,
+    "tasks": 14,
+    "records": 7,
+    "profiles": 6,
+    "auditEvents": 105,
+    "storageObjects": 1
+  },
+  "realScreenshotsPublished": false,
+  "realScreenshotsLocalDirectory": "output/playwright/archived-modules"
+}

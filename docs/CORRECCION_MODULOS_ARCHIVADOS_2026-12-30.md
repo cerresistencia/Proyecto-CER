@@ -33,7 +33,7 @@ No se introdujeron filtros por nombres ni listas de módulos particulares.
 
 ## Historial y permisos
 
-No se borran módulos, formularios, registros ni eventos de auditoría. Tampoco se limpian masivamente las asociaciones de acceso guardadas. Las referencias anteriores de un perfil se conservan como autorización histórica, sin habilitar operaciones nuevas.
+No se borran módulos, formularios, registros ni eventos de auditoría. Tampoco se limpian masivamente las asociaciones de acceso guardadas. Las referencias anteriores de un perfil se conservan como referencias históricas, sin habilitar nuevos controles, formularios ni programaciones. Las rectificaciones y anulaciones de registros anteriores mantienen los permisos y la auditoría existentes; no reabren tareas de un módulo archivado.
 
 La validación rechaza agregar una referencia archivada que el perfil no tenía. Al editar otros datos de un perfil se permite conservar una referencia histórica idéntica; esa referencia no pasa la validación operativa. Para personas cuyo acceso procedía únicamente de una programación, la lectura histórica de un módulo archivado conserva ese vínculo anterior. Los módulos activos mantienen la regla de acceso anterior.
 
@@ -56,6 +56,16 @@ Lint y TypeScript aprobados. `npm test` aprobó 166 pruebas, 67 Vitest y 99 Node
 
 ## Publicación y límites
 
-Implementación y pruebas locales completadas. Publicación y comprobación final pendientes; este apartado se actualizará con los resultados reales. El respaldo nuevo está en cola de GitHub; existe un respaldo automático exitoso del mismo día y se conservaron las funciones originales para reversión.
+Publicada en [CER](https://proyecto-cer.vercel.app), con código funcional del commit `d2f4f4a`, compilación de Vercel aprobada y migración `20261230213005` aplicada. `cer-invite` quedó en versión 8 y `cer-evidence` en versión 10, ambas con verificación de sesión activada como antes.
+
+La integración de la web local con Supabase y la prueba posterior sobre la web pública aprobaron en 1440×900 y 390×844, con Administrador y Enfermero. Las opciones se compararon con el conjunto completo de módulos activos, no con una lista de nombres particulares. Se aprobaron los rechazos por API y también la creación de un acceso temporal, la carga de un archivo y el procesamiento de una imagen PNG a WebP en un módulo activo.
+
+Se retiraron únicamente las cuentas, módulos, programaciones, registros y archivos técnicos creados por las pruebas, con límites por identificadores y autoría. Las huellas de datos originales coinciden con el inventario inicial: 21 módulos, 16 formularios, 14 programaciones, 7 registros, 6 perfiles/cuentas, 105 eventos de auditoría y un objeto de Storage. Los cinco módulos activos y los 16 archivados mantienen exactamente sus estados y asociaciones anteriores.
+
+El [respaldo automático de hoy](https://github.com/cerresistencia/Proyecto-CER/actions/runs/52770486354) terminó correctamente a las 14:33 UTC. El [respaldo adicional solicitado](https://github.com/cerresistencia/Proyecto-CER/actions/runs/52845073050) seguía en cola de GitHub al cerrar la verificación; no se presenta como terminado. Se guardó además una copia privada de las funciones originales para reversión. La publicación no actualiza filas operativas.
+
+[Evidencia de integración](evidence/archived-modules-supabase-local-2026-12-30.json), [pruebas sobre producción](evidence/archived-modules-live-2026-12-30.json) y [confirmación de publicación](evidence/archived-modules-release-2026-12-30.json). Las capturas reales se conservan localmente en `output/playwright/archived-modules/live-2026-12-30-*.png` y se excluyen de Git porque pueden mostrar datos del personal y el repositorio es público. Las capturas de demostración sí están incluidas.
+
+El rechazo inicial por tamaño al subir la función de archivos se resolvió empaquetando localmente con Docker ya instalado. Se preservó el motor de imágenes y se verificó su ejecución real. No hubo cambios en capacitaciones, roles, credenciales del cliente ni módulos existentes.
 
 No se afirma ausencia de cualquier defecto del sistema. El aviso previo de JavaScript superior a 500 kB sigue fuera del alcance de este pedido. Las pruebas de roles y datos se limitan a los escenarios indicados y se registrará por separado la comprobación de la web publicada.

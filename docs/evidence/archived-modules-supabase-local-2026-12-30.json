@@ -1,0 +1,120 @@
+{
+  "checkedAt": "2026-12-30T21:52:06.717Z",
+  "project": "pnqsvmtmkceznoswpgfz",
+  "frontendUrl": "http://127.0.0.1:4179",
+  "result": "PASS",
+  "browser": [
+    {
+      "width": 1440,
+      "activeModuleAvailable": true,
+      "archivedAccessOptionAbsent": true,
+      "newAndEditedScheduleOptionsActive": true,
+      "archivedCalendarAbsent": true,
+      "archivedAnnualAbsent": true,
+      "historyPreserved": true,
+      "reloadPreserved": true,
+      "nurseLegacyHistoryPreserved": true,
+      "nurseArchivedOperationAbsent": true,
+      "pageErrors": 0
+    },
+    {
+      "width": 390,
+      "activeModuleAvailable": true,
+      "archivedAccessOptionAbsent": true,
+      "newAndEditedScheduleOptionsActive": true,
+      "archivedCalendarAbsent": true,
+      "archivedAnnualAbsent": true,
+      "historyPreserved": true,
+      "reloadPreserved": true,
+      "nurseLegacyHistoryPreserved": true,
+      "nurseArchivedOperationAbsent": true,
+      "pageErrors": 0
+    }
+  ],
+  "api": {
+    "legacyAssignmentCannotOperate": true,
+    "archivedWritesRejected": true,
+    "historyReadable": true,
+    "invitationRejectedBeforeAccountCreation": true,
+    "newEvidenceRejected": true,
+    "activeAccessCreationPreserved": true,
+    "activeFileUploadPreserved": true,
+    "activePhotoOptimizationPreserved": true,
+    "historicalRecordUnchanged": true
+  },
+  "before": {
+    "cer_modules": {
+      "fingerprint": "cbb2b8732dbca1daa274cd8098ce0ccb",
+      "n": 21
+    },
+    "cer_forms": {
+      "fingerprint": "d2cb7b56f26af404954094ae5d6804f2",
+      "n": 16
+    },
+    "cer_tasks": {
+      "fingerprint": "1b600c640adbae82c044752975c5b091",
+      "n": 14
+    },
+    "cer_records": {
+      "fingerprint": "c19331ac7859e73c9574b733eff4daca",
+      "n": 7
+    },
+    "cer_profiles": {
+      "fingerprint": "736969fd07421cfeb56978a7f7a0db21",
+      "n": 6
+    },
+    "cer_audit_events": {
+      "fingerprint": "40f5a63ce4ff36067f258128670f55c0",
+      "n": 105
+    },
+    "storage": {
+      "fingerprint": "7e10a649182694122334d46e429f4717",
+      "n": 1
+    },
+    "authUsers": 6
+  },
+  "technicalFixtureIds": {
+    "accounts": [
+      "cb5a23c6-8b35-4bb2-b1c2-5e9fe2e270ce",
+      "2d18ff78-96a5-4240-8b37-cef30beb2480",
+      "a8fc5d92-847f-4917-a005-ff193cebfc4d"
+    ],
+    "modules": [
+      "custom-710fa383-f7bf-4e69-b5c9-ec04ac7f2244",
+      "custom-ada6f490-c2fc-41bb-a535-5ceff0dcd89d"
+    ]
+  },
+  "after": {
+    "cer_modules": {
+      "fingerprint": "cbb2b8732dbca1daa274cd8098ce0ccb",
+      "n": 21
+    },
+    "cer_forms": {
+      "fingerprint": "d2cb7b56f26af404954094ae5d6804f2",
+      "n": 16
+    },
+    "cer_tasks": {
+      "fingerprint": "1b600c640adbae82c044752975c5b091",
+      "n": 14
+    },
+    "cer_records": {
+      "fingerprint": "c19331ac7859e73c9574b733eff4daca",
+      "n": 7
+    },
+    "cer_profiles": {
+      "fingerprint": "736969fd07421cfeb56978a7f7a0db21",
+      "n": 6
+    },
+    "cer_audit_events": {
+      "fingerprint": "40f5a63ce4ff36067f258128670f55c0",
+      "n": 105
+    },
+    "storage": {
+      "fingerprint": "7e10a649182694122334d46e429f4717",
+      "n": 1
+    },
+    "authUsers": 6
+  },
+  "fixturesCleaned": true,
+  "originalDataUnchanged": true
+}
