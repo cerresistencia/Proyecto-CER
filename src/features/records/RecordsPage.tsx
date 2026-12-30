@@ -54,7 +54,7 @@ export function RecordsPage({ actions, initialModule, initialRecent = false }: {
         <button className="button secondary small" aria-expanded={moreFilters} aria-controls="advanced-record-filters" onClick={() => setMoreFilters(value => !value)}><Icon name="SlidersHorizontal" size={16} />Más filtros{advancedCount > 0 && <span className="count-pill">{advancedCount}</span>}</button>
       </div>
       <div id="advanced-record-filters" className="date-filters" hidden={!moreFilters}>
-        <ModuleSelect value={module} onChange={value => { setModule(value); setPage(1); }} />
+        <ModuleSelect scope="history" value={module} onChange={value => { setModule(value); setPage(1); }} />
         <select aria-label="Filtrar por resultado" value={result} onChange={event => { setResult(event.target.value); setPage(1); }}><option value="all">Todos los resultados</option><option value="ok">Conforme</option><option value="attention">Con observaciones</option></select>
         <label>Desde<input type="date" value={from} onChange={event => { setFrom(event.target.value); setPage(1); }} /></label>
         <label>Hasta<input type="date" value={to} min={from} onChange={event => { setTo(event.target.value); setPage(1); }} /></label>

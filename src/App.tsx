@@ -10,7 +10,7 @@ import { ControlSelection } from './features/records/ControlSelection';
 import type { ControlExecution } from './features/records/executionContext';
 import { beginControl } from './infrastructure/supabase/beginControl';
 import { backendMessage } from './infrastructure/supabase/client';
-import { taskFormId } from './modules/controlForms';
+import { isModuleActive, operationalTasks, taskFormId } from './modules/controlForms';
 import { OperationalRecordForm } from './features/records/OperationalRecordForm';
 import { RecordDetail } from './features/records/RecordDetail';
 import { RecordsPage } from './features/records/RecordsPage';
@@ -80,7 +80,8 @@ export default function App() {
   const actions: AppActions = {
     navigate,
     newRecord: (module, task) => {
-      if (module && !allowed(user, module)) return;
+      if (module && (!allowed(user, module) || !isModuleActive(data, module))) return;
+      if (task && (task.archivedAt || !isModuleActive(data, task.module))) return;
       if (!task) { setDialog({ type: 'record-selection', module }); return; }
       if (openingRecord.current) return;
       openingRecord.current = true;
@@ -90,15 +91,15 @@ export default function App() {
         .finally(() => { openingRecord.current = false; });
     },
     viewRecord: record => { if (allowed(user, record.module)) setDialog({ type: 'record-detail', record }); },
-    editTask: task => { if (canPlan(user, task?.module)) setDialog({ type: 'task', task }); },
+    editTask: task => { if ((!task || !task.archivedAt && isModuleActive(data,task.module)) && canPlan(user, task?.module)) setDialog({ type: 'task', task }); },
     viewTask: (task, context) => { if (allowed(user, task.module)) setDialog({ type: 'task-detail', task, context }); },
-    cancelTask: (task, date) => { if (canPlan(user, task.module)) setDialog({ type: 'cancel-task', task, date }); },
+    cancelTask: (task, date) => { if (!task.archivedAt && isModuleActive(data,task.module) && canPlan(user, task.module)) setDialog({ type: 'cancel-task', task, date }); },
     editUser: selectedUser => { if (canAdmin(user)) setDialog({ type: 'user', user: selectedUser }); },
     editTraining: material => { if (canAdmin(user)) setDialog({ type: 'training', material }); },
   };
 
   const closeDialog = () => setDialog(null);
-  const overdue = pendingTaskInstances(visible.tasks).filter(task => task.due < today()).length;
+  const overdue = pendingTaskInstances(operationalTasks(visible)).filter(task => task.due < today()).length;
 
   function changeProfile(userId: string) {
     setUserId(userId);

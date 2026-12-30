@@ -73,8 +73,8 @@ Deno.serve(async request => {
     if (typeof module !== 'string' || (!modules.has(module) && !/^custom-[a-f0-9-]{36}$/.test(module)) ||
         typeof operationId !== 'string' || !uuid.test(operationId) ||
         typeof photoId !== 'string' || !/^[a-zA-Z0-9_-]{1,100}$/.test(photoId) || !(file instanceof File)) return respond(400,{message:'Revisá los datos del archivo.'});
-    const {data:definition,error:moduleError}=await caller.from('cer_modules').select('id').eq('id',module).maybeSingle();
-    if(moduleError || definition?.id!==module)return respond(403,{message:'No tenés acceso a ese módulo.'});
+    const {data:definition,error:moduleError}=await caller.from('cer_modules').select('id,definition').eq('id',module).maybeSingle();
+    if(moduleError || definition?.id!==module || definition.definition?.archived || definition.definition?.archivedAt)return respond(403,{message:'No tenés acceso a ese módulo.'});
     if (!file.size || file.size > MAX_FILE_BYTES || file.name.length > 200) return respond(400,{message:'Adjuntá archivos de hasta 5 MB y nombres de hasta 200 caracteres.'});
     const isPhoto = ['image/jpeg','image/png','image/webp'].includes(file.type);
 

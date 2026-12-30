@@ -1,7 +1,7 @@
 import type { AppActions } from '../../app/actions';
 import { Fragment, useMemo, useState } from 'react';
 import { DownloadButton, Icon, ModuleIcon } from '../../components';
-import { workspaceModules } from '../../data';
+import { activeModules } from '../../modules/controlForms';
 import { allowed, visibleData } from '../../domain';
 import { exportAnnualProgram } from '../../export';
 import { useApp } from '../../store';
@@ -31,14 +31,15 @@ function ReportMetric({ icon, label, value, tone }: { icon: string; label: strin
 
 export function ReportsPage({ actions }: { actions: AppActions }) {
   const { data, user, toast } = useApp();
-  const catalog = workspaceModules(data);
+  const catalog = activeModules(data);
   const visible = visibleData(data, user);
   const [year, setYear] = useState(currentReportYear);
   const [module, setModule] = useState<string>('all');
   const [busy, setBusy] = useState(false);
+  const currentModule = catalog.some(item => item.id === module) ? module : 'all';
   const yearTasks = useMemo(
-    () => visible.tasks.filter(task => module === 'all' || task.module === module),
-    [visible.tasks, module],
+    () => visible.tasks.filter(task => currentModule === 'all' || task.module === currentModule),
+    [visible.tasks, currentModule],
   );
   const annual = useMemo(() => buildAnnualReport({ ...data, records: visible.records }, yearTasks, year), [data, visible.records, yearTasks, year]);
   const currentMonth = currentReportYear() === year ? new Date().getMonth() : -1;
@@ -61,7 +62,7 @@ export function ReportsPage({ actions }: { actions: AppActions }) {
         <h2 id="program-title" className="annual-section-title">Cronograma anual <span>F-PME-00</span></h2>
         <div className="program-toolbar">
           <div className="year-switcher"><button className="icon-button" aria-label="Año anterior" onClick={() => setYear(value => value - 1)}><Icon name="ChevronLeft" /></button><span><small>Año del informe</small><strong>{year}</strong></span><button className="icon-button" aria-label="Año siguiente" onClick={() => setYear(value => value + 1)}><Icon name="ChevronRight" /></button></div>
-          <label className="program-module-filter"><span>Módulo</span><select aria-label="Filtrar programa por módulo" value={module} onChange={event => setModule(event.target.value)}><option value="all">Todos los módulos</option>{catalog.filter(item => allowed(user, item.id)).map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
+          <label className="program-module-filter"><span>Módulo</span><select aria-label="Filtrar programa por módulo" value={currentModule} onChange={event => setModule(event.target.value)}><option value="all">Todos los módulos</option>{catalog.filter(item => allowed(user, item.id)).map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
           <button className="button secondary small" onClick={() => setYear(currentReportYear())}><Icon name="CalendarDays" size={15} />Ir al año actual</button>
         </div>
 

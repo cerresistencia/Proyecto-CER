@@ -1,5 +1,5 @@
 import { taskAssignees, taskFormId, workspaceForms } from '../../modules/controlForms';
-import { workspaceModules } from '../../data';
+import { activeModules, operationalTasks, isModuleActive } from '../../modules/controlForms';
 import { addDays, addMonths, nextDate, nextTaskDate, parseDate, today, isCancelledDate, iso } from '../../domain';
 import type { MaintenanceRecord, Task, TeamUser, Workspace } from '../../types';
 
@@ -97,7 +97,7 @@ function recordsForTask(records: MaintenanceRecord[], taskId: string, year: numb
 
 export function buildAnnualReport(data: Workspace, tasks: Task[], year: number) {
   const currentDate = today();
-  const activeTasks = tasks.filter(task => task.active || task.cancelledFrom || task.cancellations?.length || data.records.some(record => record.taskId === task.id));
+  const activeTasks = operationalTasks(data,tasks).filter(task => task.active || task.cancelledFrom || task.cancellations?.length || data.records.some(record => record.taskId === task.id));
   const rows = activeTasks.map<AnnualRow>(task => {
     const occurrences = annualOccurrences(task, year);
     const months = reportMonths.map((_, month) => {
@@ -125,7 +125,7 @@ export function buildAnnualReport(data: Workspace, tasks: Task[], year: number) 
     };
   });
 
-  const groups = workspaceModules(data).flatMap<AnnualGroup>(module => {
+  const groups = activeModules(data).flatMap<AnnualGroup>(module => {
     const moduleRows = rows.filter(row => row.task.module === module.id);
     return moduleRows.length ? [{ id: module.id, name: module.name, rows: moduleRows }] : [];
   });
@@ -136,7 +136,7 @@ export function buildAnnualReport(data: Workspace, tasks: Task[], year: number) 
     recorded: cells.reduce((total, cell) => total + cell.recorded, 0),
     attention: cells.reduce((total, cell) => total + cell.attention, 0),
     overdue: cells.reduce((total, cell) => total + cell.overdue, 0),
-    unlinkedRecords: data.records.filter(record => record.status === 'active' && record.date.startsWith(String(year)) && !record.taskId).length,
+    unlinkedRecords: data.records.filter(record => isModuleActive(data,record.module) && record.status === 'active' && record.date.startsWith(String(year)) && !record.taskId).length,
   };
 
   return { groups, summary };

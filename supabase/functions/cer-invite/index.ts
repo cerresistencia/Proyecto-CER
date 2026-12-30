@@ -32,9 +32,9 @@ Deno.serve(async(request:Request)=>{
    if(resetError)return response(503,'No se pudo generar el acceso temporal. Intentá nuevamente.');
    return response(200,'Contraseña temporal generada. Entregala personalmente al integrante.',{email:target.email,temporaryPassword:password});
   }
-  const {data:catalog,error:catalogError}=await caller.from('cer_modules').select('id');
+  const {data:catalog,error:catalogError}=await caller.from('cer_modules').select('id,definition');
   if(catalogError)return response(503,'No se pudo consultar el catálogo de módulos. Intentá nuevamente.');
-  const modules=(catalog??[]).map((item:{id:string})=>item.id);
+  const modules=(catalog??[]).filter((item:{id:string;definition?:{archived?:boolean;archivedAt?:string}})=>!item.definition?.archived && !item.definition?.archivedAt).map((item:{id:string})=>item.id);
   if(!input || typeof input.name!=='string' || input.name.trim().length<2 || input.name.trim().length>150 || typeof input.email!=='string' || input.email.length>254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email) || typeof input.role!=='string' || !['Administrador','Supervisor','Enfermero'].includes(input.role) || !Array.isArray(input.modules) || input.modules.length>300 || input.modules.some((m:unknown)=>typeof m!=='string' || !modules.includes(m)) || (input.role==='Enfermero' && !input.modules.length))return response(400,'Revisá los datos.');
   const admin=createClient(url,secret,{auth:{persistSession:false}});
   const email=input.email.trim().toLowerCase();

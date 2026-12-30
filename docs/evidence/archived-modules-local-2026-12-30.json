@@ -1,0 +1,28 @@
+{
+  "executedAt": "2026-12-30T21:46:25.567Z",
+  "browser": [
+    {
+      "width": 1440,
+      "activeModuleAvailable": true,
+      "archivedAccessOptionAbsent": true,
+      "newAndEditedScheduleOptionsActive": true,
+      "archivedCalendarAbsent": true,
+      "archivedAnnualAbsent": true,
+      "historyPreserved": true,
+      "reloadPreserved": true,
+      "pageErrors": 0
+    },
+    {
+      "width": 390,
+      "activeModuleAvailable": true,
+      "archivedAccessOptionAbsent": true,
+      "newAndEditedScheduleOptionsActive": true,
+      "archivedCalendarAbsent": true,
+      "archivedAnnualAbsent": true,
+      "historyPreserved": true,
+      "reloadPreserved": true,
+      "pageErrors": 0
+    }
+  ],
+  "result": "PASS"
+}

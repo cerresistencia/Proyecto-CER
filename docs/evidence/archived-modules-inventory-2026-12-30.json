@@ -1,0 +1,161 @@
+{
+  "checkedAt": "2026-12-30T21:35:47.291Z",
+  "modules": [
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-28T19:24:37.237327+00:00",
+      "id": "crash",
+      "name": "Carro de paro"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-28T19:15:22.368279+00:00",
+      "id": "custom-0d07417d-ba72-476a-9143-63f71339a10d",
+      "name": "GAEL"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-29T22:08:20.347456+00:00",
+      "id": "custom-147ce815-37d7-4558-a13b-9c09aea39769",
+      "name": "29_12_26"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-28T22:42:39.718218+00:00",
+      "id": "custom-3c4d7dfa-dbaa-476a-b8c2-2695d5701c14",
+      "name": "222222222222222222222222222222"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-29T22:08:05.97827+00:00",
+      "id": "custom-5c9a44ae-4dea-4a3a-96f2-6dc75e43db0c",
+      "name": "1612**"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-28T19:15:22.368279+00:00",
+      "id": "custom-5fe199e3-40c9-4d8e-a2e9-01c7b5447f99",
+      "name": "28/12 testing"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-28T10:20:57.268419+00:00",
+      "id": "custom-6930b8bb-7f42-47f0-8213-48a0b88d213d",
+      "name": "test"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-29T09:03:45.213147+00:00",
+      "id": "custom-6ada5a07-9245-46b8-81a1-398616545bbb",
+      "name": "Marcha Grupo Electrógeno"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-28T22:41:06.283411+00:00",
+      "id": "custom-7c87ec71-ffa9-4dbf-8145-30218a7221fa",
+      "name": "1111111111111111111"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-29T22:07:50.475053+00:00",
+      "id": "custom-7e03f98c-1ffb-42e3-8f4d-db257ac77cc1",
+      "name": "TEST_26_12"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-28T10:20:49.454872+00:00",
+      "id": "custom-86c4e894-3e67-492d-b267-8f89527ab625",
+      "name": "qa-plan-9a99516b restringido"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-28T19:15:22.368279+00:00",
+      "id": "custom-8b378d66-ff4f-4793-b010-c8d10145d593",
+      "name": "ejemplo"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-28T10:20:38.31251+00:00",
+      "id": "custom-c582d510-2774-47d5-bfe8-3fd30e96abed",
+      "name": "qa-plan-9a99516b operativo"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-28T19:15:22.368279+00:00",
+      "id": "custom-ce81fa03-07b0-4738-a1eb-23987f12dbdd",
+      "name": "test2812"
+    },
+    {
+      "active_tasks": 1,
+      "archived": false,
+      "archived_at": null,
+      "id": "electrical",
+      "name": "Electricidad"
+    },
+    {
+      "active_tasks": 2,
+      "archived": false,
+      "archived_at": null,
+      "id": "fumigation",
+      "name": "Fumigación"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-28T19:15:22.368279+00:00",
+      "id": "general",
+      "name": "Otros mantenimientos"
+    },
+    {
+      "active_tasks": 2,
+      "archived": false,
+      "archived_at": null,
+      "id": "generator",
+      "name": "Grupo electrógeno"
+    },
+    {
+      "active_tasks": 0,
+      "archived": false,
+      "archived_at": null,
+      "id": "loop",
+      "name": "Loop y bombas"
+    },
+    {
+      "active_tasks": 1,
+      "archived": false,
+      "archived_at": null,
+      "id": "osmosis",
+      "name": "Ósmosis y mixer"
+    },
+    {
+      "active_tasks": 0,
+      "archived": true,
+      "archived_at": "2026-12-28T19:15:13.221866+00:00",
+      "id": "rooms",
+      "name": "Salas"
+    }
+  ],
+  "snapshot": {
+    "audit": "40f5a63ce4ff36067f258128670f55c0",
+    "authUsers": 6,
+    "forms": "d2cb7b56f26af404954094ae5d6804f2",
+    "modules": "cbb2b8732dbca1daa274cd8098ce0ccb",
+    "profiles": "736969fd07421cfeb56978a7f7a0db21",
+    "records": "c19331ac7859e73c9574b733eff4daca",
+    "tasks": "1b600c640adbae82c044752975c5b091"
+  }
+}

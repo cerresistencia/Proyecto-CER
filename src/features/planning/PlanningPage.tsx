@@ -8,7 +8,7 @@ import { ModuleSelect, SearchField } from '../../shared/ui/filters';
 import { SectionTabs } from '../../shared/ui/SectionTabs';
 import { useApp } from '../../store';
 import { calendarControls } from './calendarEvents';
-import { taskAssignees, taskFormId, workspaceForms } from '../../modules/controlForms';
+import { activeModules, operationalTasks, taskAssignees, taskFormId, workspaceForms } from '../../modules/controlForms';
 import { ReportsPage } from '../reports/ReportsPage';
 
 const views = [{ value: 'list', label: 'Pendientes' }, { value: 'calendar', label: 'Calendario' }, { value: 'annual', label: 'Cronograma' }];
@@ -25,9 +25,11 @@ export function PlanningPage({ actions, initialView, onViewChange }: { actions: 
   const [query, setQuery] = useState('');
   const [month, setMonth] = useState(parseDate(today()));
   const [expandedDay, setExpandedDay] = useState('');
-  const baseTasks = data.tasks.filter(task => (task.active || task.reopenedDates?.length) && (module === 'all' || task.module === module) && task.title.toLowerCase().includes(query.trim().toLowerCase()));
+  const currentModule = activeModules(data).some(item => item.id === module) ? module : 'all';
+  const dailyTasks = operationalTasks(data);
+  const baseTasks = dailyTasks.filter(task => (task.active || task.reopenedDates?.length) && (currentModule === 'all' || task.module === currentModule) && task.title.toLowerCase().includes(query.trim().toLowerCase()));
   const effectiveStatus = view === 'list' && status === 'Realizado' ? 'all' : status;
-  const drafts = canManage(user) ? data.tasks.filter(t => t.awaitingAssignment && !t.archivedAt && (module === 'all' || t.module === module) && t.title.toLowerCase().includes(query.trim().toLowerCase())) : [];
+  const drafts = canManage(user) ? dailyTasks.filter(t => t.awaitingAssignment && !t.archivedAt && (currentModule === 'all' || t.module === currentModule) && t.title.toLowerCase().includes(query.trim().toLowerCase())) : [];
   const pendingTasks = pendingTaskInstances(baseTasks);
   const tasks = pendingTasks.filter(task => effectiveStatus === 'all' || taskStatus(task, data.settings.advanceDays) === effectiveStatus).sort((a, b) => a.due.localeCompare(b.due));
   const year = month.getFullYear();
@@ -35,7 +37,7 @@ export function PlanningPage({ actions, initialView, onViewChange }: { actions: 
   const calendarStart = new Date(start);
   calendarStart.setDate(1 - (start.getDay() + 6) % 7);
   const calendarDays = Array.from({ length: 42 }, (_, index) => addDays(iso(calendarStart), index));
-  const allCalendarEvents = calendarControls(data, baseTasks, calendarDays[0], calendarDays[41], true, module, query);
+  const allCalendarEvents = calendarControls(data, baseTasks, calendarDays[0], calendarDays[41], true, currentModule, query);
   const eventStatus = (event: typeof allCalendarEvents[number]) => event.record ? 'Realizado' : taskStatus({ ...event.task!, due: event.date, active: true }, data.settings.advanceDays);
   const events = allCalendarEvents.filter(event => effectiveStatus === 'all' || eventStatus(event) === effectiveStatus);
   const monthControls = allCalendarEvents.filter(event => parseDate(event.date).getMonth() === month.getMonth());
@@ -49,7 +51,7 @@ export function PlanningPage({ actions, initialView, onViewChange }: { actions: 
     </PageHeader>
     <SectionTabs label="Vistas de planificación" page="planning" value={view ?? 'list'} items={availableViews} onChange={onViewChange} />
     {view === 'annual' ? <ReportsPage actions={actions} /> : <section className="panel planning-workspace">
-      <div className="filter-bar"><SearchField value={query} onChange={setQuery} placeholder="Buscar control…" /><ModuleSelect value={module} onChange={setModule} /></div>
+      <div className="filter-bar"><SearchField value={query} onChange={setQuery} placeholder="Buscar control…" /><ModuleSelect value={currentModule} onChange={setModule} /></div>
       <div className="queue-filters" aria-label="Estado de los controles">{visibleStatuses.map(item => <button key={item} aria-pressed={effectiveStatus === item} onClick={() => setStatus(item)}>{statusLabels[item]}<span>{countStatus(item)}</span></button>)}</div>
       {view === 'list' && drafts.length > 0 && <section className="detail-section"><h3>Programaciones pendientes de asignación</h3>{drafts.map(t => <div className="scheduled-date-row" key={t.id}><button className="task-title-link" onClick={() => actions.viewTask(t)}>{t.title}</button><button className="button secondary small" onClick={() => actions.editTask(t)}>Editar programación</button></div>)}</section>}
       {view === 'list' ? <div className="planning-task-list">{tasks.length ? tasks.map(task => <article className="planning-task-row" key={`${task.id}-${task.due}`}>

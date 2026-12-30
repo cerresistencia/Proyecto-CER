@@ -27,6 +27,7 @@ export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (!modules.some(module => module.id === draft.module) || task?.archivedAt) { reportError('El módulo o la programación están archivados y no pueden utilizarse.'); return; }
     if (!canPlan(user, draft.module)) return;
     if (!draft.title.trim() || !forms.some(f => f.id === draft.formId)) { reportError('Elegí un formulario y un nombre para el control.'); return; }
     if (canAdmin(user) && (!draft.assignedToIds?.length || draft.assignedToIds.some(id => !people.some(p => p.id === id)))) { reportError('Elegí al menos un responsable activo.'); return; }
@@ -38,6 +39,7 @@ export function TaskForm({ task, onClose }: { task?: Task; onClose: () => void }
       toast(task ? 'Programación actualizada.' : 'Control programado.'); onClose();
     }
   }
+  if (task && (task.archivedAt || !modules.some(module => module.id === task.module))) return <Modal title="Programación archivada" onClose={onClose}><div className="modal-body"><p>Esta programación no está disponible para nuevas operaciones. Sus controles anteriores siguen en el historial.</p></div></Modal>;
   return <Modal title={task ? 'Editar programación' : 'Programar control'} subtitle="Elegí el módulo, formulario y responsables." onClose={onClose}>
     <form onSubmit={submit}><div className="modal-body">
       <Field label="Nombre del control" required><input required maxLength={120} value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} /></Field>

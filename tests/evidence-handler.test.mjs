@@ -10,11 +10,11 @@ const source=readFileSync('supabase/functions/_shared/fileOptimization.ts','utf8
 const javascript=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.None}}).outputText;
 const origin='https://proyecto-cer.vercel.app';
 const actor='00000000-0000-4000-8000-000000000002',operation='00000000-0000-4000-8000-000000000005';
-function service({signedIn=true,active=true,modules=['generator'],existing=false,catalogModules=[]}={}){
+function service({signedIn=true,active=true,modules=['generator'],existing=false,catalogModules=[],archived=false,archivedAt=undefined}={}){
  let handler,decodes=0,uploads=0;
  const caller={auth:{getUser:async()=>({data:{user:signedIn?{id:actor}:null},error:signedIn?null:{}})},from:table=>({select:()=>({eq:(_key,id)=>({
   single:async()=>({data:{active},error:null}),
-  maybeSingle:async()=>({data:((modules.includes(id) && (!id.startsWith('custom-') || catalogModules.includes(id))))?{id}:null,error:null})
+  maybeSingle:async()=>({data:((modules.includes(id) && (!id.startsWith('custom-') || catalogModules.includes(id))))?{id,definition:{archived,archivedAt}}:null,error:null})
  })})})};
  const storage={info:async()=>existing?{data:{size:12},error:null}:{error:{}},upload:async()=>{uploads++;return {error:null};}};
  const admin={storage:{from:()=>storage}};
@@ -62,3 +62,5 @@ test('archivos: PDF, texto, planillas y formatos desconocidos se almacenan sin a
  const result=await response.json();assert.equal(result.mime,'application/octet-stream');assert.ok(result.path.endsWith('.bin'));assert.equal(result.storedBytes,3);
  const forbidden=service({modules:['loop']});assert.equal((await forbidden.invoke(form({type:'application/pdf'}))).status,403);assert.deepEqual(forbidden.counts(),{decodes:0,uploads:0});
 });
+
+test('archivos: asignaciones antiguas no habilitan cargas en módulos archivados',async()=>{for(const options of [{archived:true},{archivedAt:'2026-12-30T10:00:00Z'}]){const s=service(options);assert.equal((await s.invoke(form())).status,403);assert.deepEqual(s.counts(),{decodes:0,uploads:0});}});

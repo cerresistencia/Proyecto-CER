@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Field, Icon, Modal } from '../../components';
-import { workspaceModules } from '../../data';
+import { activeModules } from '../../modules/controlForms';
 import { initials, uid } from '../../domain';
 import { usePersistentSave } from '../../hooks/usePersistentSave';
 import { useApp } from '../../store';
@@ -10,7 +10,7 @@ import { TemporaryAccessResult, type TemporaryAccess } from './TemporaryAccessRe
 
 export function UserForm({ member, onClose }: { member?: TeamUser; onClose: () => void }) {
   const { data, user, toast,remote,refresh } = useApp();
-  const catalog = workspaceModules(data);
+  const catalog = activeModules(data);
   const [inviting,setInviting]=useState(false);
   const accessLock = useRef(false);
   const [access, setAccess] = useState<TemporaryAccess | null>(null);

@@ -1,11 +1,12 @@
 import { Icon } from '../../components';
 import { workspaceModules } from '../../data';
+import { activeModules } from '../../modules/controlForms';
 import { allowed } from '../../domain';
 import { useApp } from '../../store';
 
-export function ModuleSelect({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export function ModuleSelect({ value, onChange, scope = 'active' }: { value: string; onChange: (value: string) => void; scope?: 'active' | 'history' }) {
   const { data, user } = useApp();
-  const catalog = workspaceModules(data);
+  const catalog = scope === 'history' ? workspaceModules(data) : activeModules(data);
   return <select aria-label="Filtrar por módulo" value={value} onChange={event => onChange(event.target.value)}><option value="all">Todos los módulos</option>{catalog.filter(module => allowed(user, module.id)).map(module => <option key={module.id} value={module.id}>{module.name}</option>)}</select>;
 }
 
